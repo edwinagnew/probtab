@@ -38,6 +38,7 @@ const IndexPage = () => {
       family="",
       extraInfos = [],
       includes = [],
+      source = null,
     } = cls;
   
     dict[name] = {
@@ -47,6 +48,7 @@ const IndexPage = () => {
       family,
       extraInfos,
       includes,
+      source,
     };
   
     return dict;

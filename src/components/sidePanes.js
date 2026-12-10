@@ -64,6 +64,7 @@ export class NodeSidePaneComp extends Component {
           </li>
         ))}
       </ul>
+      {cls.source && <div className="small text-muted">Adapted from the <a href={cls.source.url}>{cls.source.name}</a>.</div>}
     </>
   );
 
@@ -103,7 +104,10 @@ export class NodeSidePaneComp extends Component {
   
                           <div style={{ marginLeft: 'auto', marginRight: 0, fontSize: 'small' }}>{complicatedness_dict[step.complicatedness]}</div>
                         </Accordion.Header>
-                        <Accordion.Body>{step.info ? <InlineTex texContent={step.info} /> : "Follows from definitions. Why not read them?"}</Accordion.Body>
+                        <Accordion.Body>
+                          {step.info ? <InlineTex texContent={step.info} /> : "Follows from definitions. Why not read them?"}
+                          <div className="small text-muted">Source: {step.source}</div>
+                        </Accordion.Body>
                       </Accordion.Item>
                     ))}
                   </Accordion>
