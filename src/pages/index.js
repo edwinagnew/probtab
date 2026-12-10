@@ -12,6 +12,7 @@ import '../styles/panel_styles.css';
 
 import comp_json from "../../knowledge/comp_classes.json"
 import {build_weighted_connectivities, makeTooltip, is_connected, best_connect} from "../utils"
+import { groupEqualClasses, contractConnectivities, tickedGroups, expandPath } from "../equalities"
 
 
 import { CheckFormComp } from "../components/checkForm";
@@ -55,11 +56,16 @@ const IndexPage = () => {
   const connectivities = build_weighted_connectivities();
   //console.log("connections:", connectivities);
 
+  // equal classes are contracted into groups so the inclusion graph has no cycles
+  const equalities = comp_json.relations.equalities;
+  const groupOf = groupEqualClasses(Object.keys(comp_dict), equalities);
+  const groupConnectivities = contractConnectivities(connectivities, groupOf);
+
 
   const [tickedNodes, setTickedNodes] = useState(["P", "NP", "BPP", "PSPACE"]); //these are the default selected nodes for now
   const [selectedNode, setSelectedNode] = useState(""); //for keeping track of selection
   const [selectedEdge, setSelectedEdge] = useState(""); //for keeping track of selection
-  const [pathDict, setPathDict] = useState({});
+  const [edgeDict, setEdgeDict] = useState({}); //edge id -> the classes it joins and the path explaining it
 
   const [openNodePanel, setOpenNodePanel] = useState(false);
   const [openEdgePanel, setOpenEdgePanel] = useState(false);
@@ -82,49 +88,46 @@ const IndexPage = () => {
 
   
 
+  //ticked classes grouped into the nodes that display them: group id -> ticked members
+  const tickedClasses = Object.keys(comp_dict).filter((name) => tickedNodes.includes(name));
+  const displayGroups = tickedGroups(tickedClasses, groupOf);
+
   //gets selections from select box and draws the nodes and relevant edges
   const updateGraphDisplay = () => {
 
-    //builds nodes from tickedNodes
-    const display_nodes = [];
-    for (const name in comp_dict) {
-      if (tickedNodes.includes(name)) {
-        display_nodes.push({ id: name, label: '*' + name + '*', title:makeTooltip(comp_dict[name].shortDescription) }); // makes label bold and tooltip shortdescription
-        //None of these work, but trying playing around with font.multi = html/markdown
-        //display_nodes.push({ id: name, label: <div>d:<InlineTex math={"e$$\\mathbf{" + name + "}$$"}/></div>, title:makeTooltip(comp_dict[name].shortDescription) }); // makes label latex and tooltip shortdescription
-        //display_nodes.push({ id: name, label: '$' + name + '$', title:makeTooltip(comp_dict[name].shortDescription) }); // makes label latex and tooltip shortdescription
-        //display_nodes.push({ id: name, label: <div>d {name} </div>, title:makeTooltip(comp_dict[name].shortDescription) }); // makes label latex and tooltip shortdescription
-      }
-    }
+    const display_nodes = [...displayGroups].map(([id, members]) => ({
+      id,
+      label: '*' + members.join(' = ') + '*', // makes label bold
+      title: makeTooltip(members.map((name) => comp_dict[name].shortDescription).join(' = ')),
+    }));
 
-   //gets relevant edges
+    //gets relevant edges
+    const displayed = [...displayGroups.keys()];
     const display_edges = [];
-    for (const n1 of display_nodes){
-      for (const n2 of display_nodes){
-          
-          //if(n1 !== n2 && is_connected_old(connectivities, tickedNodes, n1.id, n2.id)){
-          if(n1 !== n2 && is_connected(connectivities, n1.id, n2.id)){
-            //console.log("\nlooking for best path for ", n1.id, n2.id);
-            const [best_path, best_cost] = best_connect(connectivities, tickedNodes, n1.id, n2.id);
-            //console.log("got ", best_path, "\n");
-            if (best_cost >= 0){ //otherwise intentionally avoided
-              const name = n1.id + "_" + n2.id;
-              pathDict[name] = best_path;
-              setPathDict(pathDict);
-              display_edges.push( {from:n1.id, to:n2.id, id:name, path:best_path});
-            }
+    const newEdgeDict = {};
+    for (const n1 of displayed){
+      for (const n2 of displayed){
+        if(n1 !== n2 && is_connected(groupConnectivities, n1, n2)){
+          const [best_path, best_cost] = best_connect(groupConnectivities, displayed, n1, n2);
+          if (best_cost >= 0){ //otherwise intentionally avoided
+            const [from, to] = [displayGroups.get(n1), displayGroups.get(n2)];
+            const id = n1 + "_" + n2;
+            newEdgeDict[id] = { from, to, path: expandPath(best_path, from, to, equalities) };
+            display_edges.push({ from: n1, to: n2, id });
           }
+        }
       }
     }
 
     //sets nodes and edges
+    setEdgeDict(newEdgeDict);
     setGraph({
       nodes: display_nodes,
       edges: display_edges,
     });
 
   };
- 
+
   const events = {
     selectNode: ({ nodes }) => {
       const node = nodes[0];
@@ -162,7 +165,7 @@ const IndexPage = () => {
       
       const edge = edges[0];
 
-      const [nodeA, nodeB] = edge.split("_");
+      const [nodeA, nodeB] = graphRef.current.getConnectedNodes(edge);
       //console.log(nodeA, nodeB);
       const aPos = graphRef.current.getPosition(nodeA);
       const bPos = graphRef.current.getPosition(nodeB);
@@ -230,8 +233,8 @@ const IndexPage = () => {
 
           <GraphComp graphRef={graphRef} graph={graph} events={events}/>
 
-          <NodeSidePaneComp openPanel={openNodePanel} comp_dict={comp_dict} selectedNode={selectedNode} closePanel={closeNodePanel} sidePaneRef={sidePaneRef}/>
-          <EdgeSidePaneComp openPanel={openEdgePanel} pathDict={pathDict} selectedEdge={selectedEdge} closePanel={closeEdgePanel} sidePaneRef={sidePaneRef}/>
+          <NodeSidePaneComp openPanel={openNodePanel} comp_dict={comp_dict} selectedClasses={displayGroups.get(selectedNode) ?? []} closePanel={closeNodePanel} sidePaneRef={sidePaneRef}/>
+          <EdgeSidePaneComp openPanel={openEdgePanel} edgeDict={edgeDict} selectedEdge={selectedEdge} closePanel={closeEdgePanel} sidePaneRef={sidePaneRef}/>
           
           
           <CheckFormComp comp_dict={comp_dict} ticked={tickedNodes} changeFunc={handleNodeCheckboxChange}/>

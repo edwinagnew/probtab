@@ -8,41 +8,29 @@ import Offcanvas from 'react-bootstrap/Offcanvas';
 
 import { makeTexSafe } from '../utils';
 
+// Shows one class, or several equal classes merged into one node
 export class NodeSidePaneComp extends Component {
     render() {
-      const { selectedNode, comp_dict, openPanel, closePanel, sidePaneRef } = this.props;
-  
+      const { selectedClasses, comp_dict, openPanel, closePanel } = this.props;
+      const isMerged = selectedClasses.length > 1;
+
       return (
         <div>
           <Offcanvas show={openPanel} scroll={true} backdrop={false} onHide={closePanel} placement='end' id="offCanvasNodeComp">
-            {comp_dict[selectedNode] ? (
+            {selectedClasses.length > 0 ? (
               <>
                 <Offcanvas.Header closeButton>
-                  <Offcanvas.Title>{selectedNode}</Offcanvas.Title>
+                  <Offcanvas.Title>{selectedClasses.join(" = ")}</Offcanvas.Title>
                   <br></br>
-                  <div>({comp_dict[selectedNode].shortDescription})</div>
+                  <div>({selectedClasses.map((name) => comp_dict[name].shortDescription).join(" = ")})</div>
                 </Offcanvas.Header>
                 <Offcanvas.Body>
-                  <div className="panel-container">
-                    <div>Informally: {comp_dict[selectedNode].informalDefinition}</div>
-                    <br></br>
-                    <div>Formally: <InlineTex texContent={comp_dict[selectedNode].formalDefinition} /></div>
-                    <br></br>
-                    <div>Includes:</div>
-                    <ul>
-                      {comp_dict[selectedNode].includes.map((inc, index) => (
-                        <li key={index}>{inc}</li>
-                      ))}
-                    </ul>
-                    <div>Notes:</div>
-                    <ul>
-                      {comp_dict[selectedNode].extraInfos.map((info, index) => (
-                        <li key={index}>
-                          <InlineTex texContent={info} />
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                  {selectedClasses.map((name) => (
+                    <div className="panel-container" key={name}>
+                      {isMerged && <h5>{name}</h5>}
+                      <ClassDetails cls={comp_dict[name]} />
+                    </div>
+                  ))}
                 </Offcanvas.Body>
               </>
             ) : (
@@ -55,11 +43,37 @@ export class NodeSidePaneComp extends Component {
       );
     }
   }
-  
+
+  const ClassDetails = ({ cls }) => (
+    <>
+      <div>Informally: {cls.informalDefinition}</div>
+      <br></br>
+      <div>Formally: <InlineTex texContent={cls.formalDefinition} /></div>
+      <br></br>
+      <div>Includes:</div>
+      <ul>
+        {cls.includes.map((inc, index) => (
+          <li key={index}>{inc}</li>
+        ))}
+      </ul>
+      <div>Notes:</div>
+      <ul>
+        {cls.extraInfos.map((info, index) => (
+          <li key={index}>
+            <InlineTex texContent={info} />
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+
+  // e.g. ["PSPACE", "IP"] -> "\mathsf{PSPACE} = \mathsf{IP}"
+  const texClasses = (names) => names.map((name) => "\\mathsf{" + makeTexSafe(name) + "}").join(" = ");
 
   export class EdgeSidePaneComp extends Component {
     render() {
-      const { selectedEdge, pathDict, openPanel, closePanel, sidePaneRef } = this.props;
+      const { selectedEdge, edgeDict, openPanel, closePanel } = this.props;
+      const edge = edgeDict[selectedEdge];
   
       const complicatedness_dict = {
         0: "Trivial",
@@ -71,20 +85,20 @@ export class NodeSidePaneComp extends Component {
   
       return (
         <Offcanvas show={openPanel} scroll={true} backdrop={false} onHide={closePanel} placement='end' id="offCanvasEdgeComp">
-          {selectedEdge && pathDict && pathDict[selectedEdge] ? (
+          {edge ? (
             <>
               <Offcanvas.Header closeButton className="text-center">
-                <InlineTex texContent={"$$\\mathsf{" + makeTexSafe(selectedEdge.split("_")[0]) + "} \\subseteq \\mathsf{" + makeTexSafe(selectedEdge.split("_")[1]) + "}$$"} />
+                <InlineTex texContent={"$$" + texClasses(edge.from) + " \\subseteq " + texClasses(edge.to) + "$$"} />
               </Offcanvas.Header>
               <Offcanvas.Body>
                 <div className="panel-container" style={{ margin: "10px" }}>
                   Follows from:
                   <Accordion alwaysOpen={true}>
-                    {pathDict[selectedEdge].map((step, index) => (
+                    {edge.path.map((step, index) => (
                       <Accordion.Item eventKey={index.toString()} key={index}>
                         <Accordion.Header>
                           <div>
-                            <InlineTex texContent={"$$\\mathsf{" + makeTexSafe(step.from) + "} \\subseteq \\mathsf{" + makeTexSafe(step.to) + "}$$"} />
+                            <InlineTex texContent={"$$" + texClasses([step.from]) + (step.isEquality ? " = " : " \\subseteq ") + texClasses([step.to]) + "$$"} />
                           </div>
   
                           <div style={{ marginLeft: 'auto', marginRight: 0, fontSize: 'small' }}>{complicatedness_dict[step.complicatedness]}</div>

@@ -110,7 +110,7 @@ const SpecPage = () => {
                     //console.log("got ", best_path, "\n");
                     if (best_cost >= 0) { //otherwise intentionally avoided
                         const name = n1.id + "_" + n2.id;
-                        pathDict[name] = best_path;
+                        pathDict[name] = { from: [n1.id], to: [n2.id], path: best_path };
                         setPathDict(pathDict);
                         display_edges.push({ from: n1.id, to: n2.id, id: name, path: best_path, color: "green", width: 2 });
                     }
@@ -240,8 +240,8 @@ const SpecPage = () => {
 
 
 
-                <NodeSidePaneComp openPanel={openNodePanel} comp_dict={comp_dict} selectedNode={selectedNode} closePanel={closeNodePanel} sidePaneRef={sidePaneRef} />
-                <EdgeSidePaneComp openPanel={openEdgePanel} pathDict={pathDict} selectedEdge={selectedEdge} closePanel={closeEdgePanel} sidePaneRef={sidePaneRef} />
+                <NodeSidePaneComp openPanel={openNodePanel} comp_dict={comp_dict} selectedClasses={selectedNode ? [selectedNode] : []} closePanel={closeNodePanel} sidePaneRef={sidePaneRef} />
+                <EdgeSidePaneComp openPanel={openEdgePanel} edgeDict={pathDict} selectedEdge={selectedEdge} closePanel={closeEdgePanel} sidePaneRef={sidePaneRef} />
 
 
                 <CheckFormComp comp_dict={comp_dict} ticked={tickedNodes} changeFunc={handleNodeCheckboxChange} />
