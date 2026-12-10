@@ -6,7 +6,6 @@ import FormControl from 'react-bootstrap/FormControl';
 
 
 
-import "../utils"
 import "../styles/form_styles.css"
 
 export class CheckFormComp extends Component {

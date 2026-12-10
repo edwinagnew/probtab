@@ -7,21 +7,6 @@ const json_edges = comp_json["relations"]["inclusions"];
 
 
   
-  export function build_connectivities() {
-    //const edges = comp_json["relations"]["old_inclusions"];
-    //const edges = comp_json["relations"]["inclusions"];
-  
-    const cons = {};
-    for (const e of json_edges){
-      if (cons[e.from] === undefined){
-        cons[e.from] = [];
-      }
-      cons[e.from].push(e.to);
-    }
-  
-    return cons;
-  }
-
   export function build_weighted_connectivities() {
     //builds 2d dictionary 
   
@@ -36,36 +21,10 @@ const json_edges = comp_json["relations"]["inclusions"];
     return cons;
   }
   
-  //checks whether n1 is (recursively) connected to n2. To prevent double arrow, currents is list of nodes that will be drawn
-  export function is_connected_old(cons, currents, n1, n2) {
-    //basic falsity check for n1 having no connections
-    if ( !(n1 in cons) || cons[n1] == []){
-      return false;
-    }
-    //basic truth check that n1 is n2 or n1 is immediately connected to n2
-    if (n1 === n2 || cons[n1].includes(n2)){
-      return true;
-    }
-  
-    //to avoid double arrow, checks whether there is some n_mid that will also be drawn and is (truly) connected to n2
-    if (cons[n1].some( (n_mid) => currents.includes(n_mid) && is_connected(cons, [], n_mid, n2))){ 
-      return false;
-    }
-    //checks whether theres an n_mid (not in currents) such that n1->n_mid-*>n2
-    for (const n_mid of cons[n1]){
-      if (!(currents.includes(n_mid)) && is_connected(cons, currents, n_mid, n2)){ // n_mid shouldnt be displayed, otherwise gets double arrow
-        return true;
-      }
-    }
-  
-    return false;
-  
-  }
-
   export function is_connected(cons, n1, n2){
     
     //basic falsity check for n1 having no connections
-    if ( !(n1 in cons) || cons[n1] == []){
+    if (!(n1 in cons)){
       return false;
     }
     //basic truth check that n1 is immediately connected to n2
@@ -187,5 +146,5 @@ const json_edges = comp_json["relations"]["inclusions"];
   }
 
   export function makeTexSafe(text){
-    return text.replace('#', '\\#') // backslashs cause issues but need for P^{#P} -> P^{\\#P}. might need to add more stuff later
+    return text.replaceAll('#', '\\#') // backslashs cause issues but need for P^{#P} -> P^{\\#P}. might need to add more stuff later
   }
