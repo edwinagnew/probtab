@@ -110,30 +110,6 @@
 
     "relations":
     {
-        "old_inclusions":
-        [   
-            {"from": "L", "to": "P", "info": {}},
-            
-            
-            {"from": "NP", "to": "PH", "info": {}},
-            {"from": "coNP", "to": "PH", "info": {}},
-
-            {"from": "P", "to":"RP", "info":{}},
-            {"from": "RP", "to":"NP", "info":{}},
-            {"from": "P", "to":"coRP", "info":{}},
-            {"from": "coRP", "to":"coNP", "info":{}},
-            {"from": "RP", "to":"BPP", "info":{}},
-            {"from": "coRP", "to":"BPP", "info":{}},
-            {"from": "BPP", "to":"BQP", "info":{}},
-            {"from": "BQP", "to":"PP", "info":{}},
-            {"from": "NP", "to":"PP", "info":{}},
-            {"from": "coNP", "to":"PP", "info":{}},
-
-            
-            {"from": "PSPACE", "to": "EXP", "info": {}},
-            {"from": "PH", "to": "PSPACE", "info": {}},
-            {"from": "PP", "to": "PSPACE", "info": {}}
-        ],
         "_randomcomment": "shouldnt be exhaustive list of all inclusions. Should have some basic ones that can be easily checked",
         "inclusions":
         [
