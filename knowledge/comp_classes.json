@@ -176,6 +176,10 @@
 
 
         ],
+        "equalities":
+        [
+            {"classes":["PSPACE", "IP"], "complicatedness":3, "info":"Shamir's theorem. $$IP \\subseteq PSPACE$$ is the easy direction; $$PSPACE \\subseteq IP$$ uses arithmetisation of QBF", "source":"A. Shamir, IP = PSPACE, J. ACM 39(4), 1992"}
+        ],
         "collapses":
         [
             {"if": ["NP", "P"], "then": ["PH", "P"], "info":{"proof": "polynomial hierarchy collapse"}}
