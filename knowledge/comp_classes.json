@@ -48,7 +48,7 @@
         {
             "name": "BPP", "shortDescription":"Bounded-error probabilistic polynomial time",  "family":"Random",
             "informalDefinition":"Efficient probabilistically solvable problems",
-            "formalDefinition":"The class of languages $$L$$ such that there exists some probabilistic polynomial-time Turing machine $$M$$ such that:\n1. $$x \\in L \\implies Pr[M(x) = 1] \\geq 2/3$$\n2. $$x \\notin L \\implies Pr[M(x) = 1] \\leq 2/3$$",
+            "formalDefinition":"The class of languages $$L$$ such that there exists some probabilistic polynomial-time Turing machine $$M$$ such that:\n1. $$x \\in L \\implies Pr[M(x) = 1] \\geq 2/3$$\n2. $$x \\notin L \\implies Pr[M(x) = 1] \\leq 1/3$$",
             "extraInfos":[
                 "The choice of $$1/3$$ error probability is completely arbitrary. Smaller error probabilities can be achieved by repeated runs and taking a majority vote.",
                 "It is widely believed that $$P = BPP$$, which is known as the derandomisation conjecture. "
@@ -61,7 +61,7 @@
             "informalDefinition":"Probabilistic polynomial time where YES is always right",
             "formalDefinition":"The class of languages $$L$$ such that there exists some probabilistic polynomial-time Turing machine $$M$$ such that:\n1. $$x \\in L \\implies Pr[M(x) = 1] \\geq 1/2$$\n2. $$x \\notin L \\implies Pr[M(x) = 1] = 0$$",
             "extraInfos":[
-                "The choice of $$1/2$$ error probability is completely arbitrary. Smaller error probabilities can be achieved by repeated runs and taking a majority vote."
+                "The choice of $$1/2$$ error probability is completely arbitrary. Smaller error probabilities can be achieved by repeated runs, accepting if any run accepts."
             ],
             "includes":[]
         },
@@ -71,7 +71,7 @@
             "informalDefinition":"Probabilistic polynomial time where NO is always right",
             "formalDefinition":"The class of languages $$L$$ such that there exists some probabilistic polynomial-time Turing machine $$M$$ such that:\n1. $$x \\in L \\implies Pr[M(x) = 1] = 1$$\n2. $$x \\notin L \\implies Pr[M(x) = 1] \\leq 1/2$$",
             "extraInfos":[
-                "As with RP, the choice of $$1/2$$ error probability is completely arbitrary. Smaller error probabilities can be achieved by repeated runs and taking a majority vote."
+                "As with RP, the choice of $$1/2$$ error probability is completely arbitrary. Smaller error probabilities can be achieved by repeated runs, rejecting if any run rejects."
             ],
             "includes":["PIT"]
         },
@@ -80,7 +80,6 @@
             "name": "PP", "shortDescription":"Probabilistic polynomial time",  "family":"Random",
             "formalDefinition":"The class of languages $$L$$ such that there exists some probabilistic polynomial-time Turing machine $$M$$ such that:\n1. $$x \\in L \\implies Pr[M(x) = 1] > 1/2$$\n2. $$x \\notin L \\implies Pr[M(x) = 1] < 1/2$$",
             "extraInfos":[
-                "The choice of $$1/2$$ error probability is completely arbitrary. Other error probabilities can be achieved by repeated runs and taking a majority vote.",
                 "The difference between the YES probability and the NO probability may be arbtirary small. This is what allows the inclusion of NP and what makes this class intractable.",
                 "Equals PostBQP - quantum circuits with post-selection"
             ],
