@@ -21,13 +21,14 @@ import { GraphComp } from "../components/graph";
 import { ControlButtonComp } from "../components/controlPanel";
 import { NavComp } from "../components/mainNav";
 
+// width of the side panes (bootstrap's default offcanvas width), used to keep a selection visible beside them
+const SIDE_PANE_WIDTH = 400;
+
 const IndexPage = () => {
 
   const graphRef = useRef();
-  const sidePaneRef = useRef(null);
 
   //comp_dict is a dictionary with comp classes and keys and other info as values
-  //const comp_dict = build_dict_from_json();
   const comp_dict = comp_json.classes.reduce((dict, cls) => {
     const {
       name,
@@ -52,9 +53,7 @@ const IndexPage = () => {
   }, {});
 
   // connectivities is a list of outgoing arrows for every class
-  //const connectivities = build_connectivities();
   const connectivities = build_weighted_connectivities();
-  //console.log("connections:", connectivities);
 
   // equal classes are contracted into groups so the inclusion graph has no cycles
   const equalities = comp_json.relations.equalities;
@@ -71,16 +70,6 @@ const IndexPage = () => {
   const [openEdgePanel, setOpenEdgePanel] = useState(false);
 
   const [graph, setGraph] = useState({nodes: [], edges: []});
-  const [sidePaneWidth, setSidePaneWidth] = useState(0);
-
-  //called when sidePane activated in order to get width of side pane to adjust focusing. Buggy - takes 2/3 selections to kick in. Doesnt need to change after so maybe redo...
-  useEffect(() => {
-    if (sidePaneRef.current) {
-      // Update sidePaneWidth when the ref is available
-      setSidePaneWidth(sidePaneRef.current.offsetWidth);
-      //console.log('updated', sidePaneRef, sidePaneWidth);
-    }
-  }, [sidePaneRef.current]);
 
   useEffect(() => {
     updateGraphDisplay(); // Update the graph when tickedNodes changes
@@ -135,10 +124,7 @@ const IndexPage = () => {
   const events = {
     selectNode: ({ nodes }) => {
       const node = nodes[0];
-      //console.log("selected " + node);
 
-      //window.history.pushState({}, '', '/#' + node);
-      
       //hide tooltip (otherwise lingers)
       const tooltips = document.getElementsByClassName("vis-tooltip");
       if (tooltips.length === 1){
@@ -155,7 +141,7 @@ const IndexPage = () => {
       //focus onto selected node with offset to account for side pane
       graphRef.current.focus(node, {
         animation:{duration:450, easingFunction:"easeInOutQuad"}, 
-        offset: {x:-sidePaneWidth/4, y:0}
+        offset: {x:-SIDE_PANE_WIDTH/4, y:0}
       });
 
       //sets global stuff
@@ -170,7 +156,6 @@ const IndexPage = () => {
       const edge = edges[0];
 
       const [nodeA, nodeB] = graphRef.current.getConnectedNodes(edge);
-      //console.log(nodeA, nodeB);
       const aPos = graphRef.current.getPosition(nodeA);
       const bPos = graphRef.current.getPosition(nodeB);
 
@@ -178,7 +163,7 @@ const IndexPage = () => {
       graphRef.current.moveTo({ //zooms to halfway between two nodes
         position: {x:(aPos.x + bPos.x)/2, y:(aPos.y + bPos.y)/2},
         
-        offset: {x:-sidePaneWidth/4, y:0}, //same as for nodes so still buggy
+        offset: {x:-SIDE_PANE_WIDTH/4, y:0},
         animation: { 
           duration: 450,
           easingFunction: "easeInOutQuad"
@@ -189,15 +174,12 @@ const IndexPage = () => {
       setOpenEdgePanel(true);
     },
     deselectEdge: () => {
-      //console.log('deselected edge');
-      //setSelectedEdge("");
       closeEdgePanel();
     }
   };
 
   const closeNodePanel = () => {
     
-    console.log("closing");
     setSelectedNode("");
     setOpenNodePanel(false);
     
@@ -230,15 +212,10 @@ const IndexPage = () => {
 
           
 
-          {/* <Router>
-            <GraphComp path="/" graphRef={graphRef} graph={graph} events={events}/>
-            <SidePaneComp path="/classes/:node" openPanel={openPanel} comp_dict={comp_dict} selectedNode={selectedNode} closePanel={closePanel} sidePaneRef={sidePaneRef}/>
-          </Router> */}
-
           <GraphComp graphRef={graphRef} graph={graph} events={events}/>
 
-          <NodeSidePaneComp openPanel={openNodePanel} comp_dict={comp_dict} selectedClasses={displayGroups.get(selectedNode) ?? []} closePanel={closeNodePanel} sidePaneRef={sidePaneRef}/>
-          <EdgeSidePaneComp openPanel={openEdgePanel} edgeDict={edgeDict} selectedEdge={selectedEdge} closePanel={closeEdgePanel} sidePaneRef={sidePaneRef}/>
+          <NodeSidePaneComp openPanel={openNodePanel} comp_dict={comp_dict} selectedClasses={displayGroups.get(selectedNode) ?? []} closePanel={closeNodePanel}/>
+          <EdgeSidePaneComp openPanel={openEdgePanel} edgeDict={edgeDict} selectedEdge={selectedEdge} closePanel={closeEdgePanel}/>
           
           
           <CheckFormComp comp_dict={comp_dict} ticked={tickedNodes} changeFunc={handleNodeCheckboxChange}/>
