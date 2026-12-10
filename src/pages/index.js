@@ -119,6 +119,10 @@ const IndexPage = () => {
       }
     }
 
+    //closes side panes whose node or edge is no longer drawn
+    if (!displayGroups.has(selectedNode)) closeNodePanel();
+    if (!(selectedEdge in newEdgeDict)) closeEdgePanel();
+
     //sets nodes and edges
     setEdgeDict(newEdgeDict);
     setGraph({
