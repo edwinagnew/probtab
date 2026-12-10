@@ -48,7 +48,7 @@ export class NodeSidePaneComp extends Component {
     <>
       <div>Informally: {cls.informalDefinition}</div>
       <br></br>
-      <div>Formally: <InlineTex texContent={cls.formalDefinition} /></div>
+      <div style={{ whiteSpace: "pre-line" }}>Formally: <InlineTex texContent={cls.formalDefinition} /></div>
       <br></br>
       <div>Includes:</div>
       <ul>
