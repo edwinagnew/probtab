@@ -33,7 +33,7 @@ export const hypothesesParam = {
 // Once the page has loaded, restores `value` from the URL parameter `key` if there is one;
 // after that, writes `value` to the URL whenever it changes, without adding to the history.
 export function useUrlParam(key, value, restore, { parse, format }) {
-  const hasRestored = useRef(false);
+  const isFirstRun = useRef(true);
 
   useEffect(() => {
     const param = new URLSearchParams(window.location.search).get(key);
@@ -41,8 +41,8 @@ export function useUrlParam(key, value, restore, { parse, format }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- only on load
 
   useEffect(() => {
-    if (!hasRestored.current) {
-      hasRestored.current = true; // the value on load is the default, not a change
+    if (isFirstRun.current) {
+      isFirstRun.current = false; // the value on load is the default, not a change
       return;
     }
     const url = new URL(window.location.href);
