@@ -52,7 +52,7 @@
   padding: 5px;
   z-index: 2;
   position: absolute;
-  bottom: 250px;
+  bottom: 380px; /* above the presets and class list (form_styles.css) */
   margin: 10px;
 }
 

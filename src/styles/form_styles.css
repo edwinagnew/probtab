@@ -28,3 +28,18 @@
     font-size: 0.8em;
     vertical-align: baseline;
   }
+
+/* preset selections, just above the class list */
+.presets-container {
+    position: absolute;
+    z-index: 2;
+    bottom: 260px;
+    left: 10px;
+    max-width: 236px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 5px;
+    border-radius: 5px;
+    background-color: rgba(93, 93, 93, 0.118);
+}

@@ -113,5 +113,5 @@ export function useTickedClasses(initial) {
       return checked ? [...others, ...classes] : others;
     });
   };
-  return [ticked, changeTicked];
+  return [ticked, changeTicked, setTicked];
 }

@@ -15,6 +15,7 @@ import { CheckFormComp, useTickedClasses } from "../components/checkForm";
 import { ClassGraphComp, HYPOTHETICAL_COLOUR } from "../components/classGraph";
 import { ControlButtonComp } from "../components/controlPanel";
 import { NavComp } from "../components/mainNav";
+import { PresetsComp } from "../components/presets";
 
 //left: the known landscape, where hypotheses are drawn as arrows. right: everything that follows from them
 const SpecPage = () => {
@@ -22,7 +23,7 @@ const SpecPage = () => {
     const hypothesisGraphRef = useRef();
     const consequenceGraphRef = useRef();
 
-    const [tickedNodes, changeTicked] = useTickedClasses(["P", "NP", "BPP", "PSPACE", "EXP"]); //these are the default selected nodes for now
+    const [tickedNodes, changeTicked, setTickedNodes] = useTickedClasses(["P", "NP", "BPP", "PSPACE", "EXP"]); //these are the default selected nodes for now
     const [layoutKey, setLayoutKey] = useState(0);
     const [hypotheses, setHypotheses] = useState([]); //drawn inclusions, as {from, to}
 
@@ -58,6 +59,7 @@ const SpecPage = () => {
                     <ClassGraphComp tickedNodes={tickedNodes} onTick={changeTicked} inclusions={consequences} graphRef={consequenceGraphRef} layoutKey={layoutKey} />
                 </div>
 
+                <PresetsComp onChoose={setTickedNodes} />
                 <CheckFormComp comp_dict={comp_dict} ticked={tickedNodes} changeFunc={changeTicked} />
                 <ControlButtonComp graphRef={consequenceGraphRef} onResetLayout={() => setLayoutKey((key) => key + 1)}>
                     <Button onClick={() => hypothesisGraphRef.current.addEdgeMode()}>Draw hypothesis</Button>
