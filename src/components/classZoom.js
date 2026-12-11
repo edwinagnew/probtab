@@ -52,6 +52,7 @@ const measured = (diagram) => [
   ["caption", <Caption />],
 ];
 
+// how many problems a diagram holds
 const problemCount = ({ outer, shapes, zones }) =>
   [outer, ...shapes].reduce((sum, shape) => sum + shape.complete.length, 0) + zones.reduce((sum, zone) => sum + zone.problems.length + zone.more.length, 0);
 
@@ -67,7 +68,8 @@ function useSizes(elements) {
     const measure = () => {
       if (!isCurrent) return;
       const boxes = [...ref.current.children].map((element) => [element.dataset.key, { width: element.offsetWidth + 1, height: element.offsetHeight }]);
-      setMeasures(Object.fromEntries(boxes));
+      const next = Object.fromEntries(boxes);
+      setMeasures((previous) => (JSON.stringify(previous) === JSON.stringify(next) ? previous : next)); // unchanged: no new layout
     };
     measure();
     document.fonts.ready.then(measure);
