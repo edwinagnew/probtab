@@ -11,10 +11,11 @@ const SPREAD = Math.PI / 5.5; // angle between each side of the arrowhead and th
 const LINE_WIDTH = 1.4;
 
 // Draws the arrowheads of `edges` (each with from, to, color, arrowEnds: "to" and/or "from", and maybe a curve)
-// between `nodes` (each with id and the radii of its ellipse).
+// between `nodes` (each with id and the radii of its ellipse). Edges with an end that isn't among `nodes` are skipped.
 export function drawArrowheads(ctx, network, nodes, edges) {
   const radii = new Map(nodes.map((node) => [node.id, node.radii]));
   for (const edge of edges) {
+    if (!radii.has(edge.from) || !radii.has(edge.to)) continue;
     for (const end of edge.arrowEnds ?? []) {
       const [tail, head] = end === "to" ? [edge.from, edge.to] : [edge.to, edge.from];
       const [from, to] = [network.getPosition(edge.from), network.getPosition(edge.to)];
