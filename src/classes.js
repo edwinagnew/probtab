@@ -1,5 +1,6 @@
 import comp_json from "../knowledge/comp_classes.json";
 import { knownInclusions } from "./relations";
+import { problemFacts } from "./problems";
 
 //comp_dict is a dictionary with comp classes as keys and other info as values
 export const comp_dict = comp_json.classes.reduce((dict, cls) => {
@@ -55,4 +56,12 @@ export function mentionedClasses(text) {
   const segments = withoutUrls.split("$$"); // odd segments are TeX
   const forms = segments.flatMap((segment, i) => [...segment.matchAll(i % 2 ? texPattern : plainPattern)].map((match) => match[1]));
   return [...new Set(forms.map((form) => classOfForm.get(form)))];
+}
+
+// whether a class matches a search: by name, description, family, or the problems recorded in it ("SAT" finds NP)
+export function matchesSearch(name, query) {
+  const cls = comp_dict[name];
+  const problems = problemFacts(name).map(({ problem }) => problem.name + " " + problem.shortDescription);
+  const text = [...forms(name), cls.shortDescription, cls.informalDefinition, cls.family, ...problems].join(" ");
+  return text.toLowerCase().includes(query.trim().toLowerCase());
 }

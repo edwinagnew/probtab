@@ -3,9 +3,11 @@ import React, { Component, useState } from 'react';
 import Form from 'react-bootstrap/Form';
 import FormControl from 'react-bootstrap/FormControl';
 import Button from 'react-bootstrap/Button';
+import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
+import Tooltip from 'react-bootstrap/Tooltip';
 import { InlineTex } from 'react-tex';
 
-import { texName } from '../classes';
+import { texName, matchesSearch } from '../classes';
 
 
 
@@ -29,9 +31,7 @@ export class CheckFormComp extends Component {
       const { searchQuery } = this.state;
       const { comp_dict, ticked, changeFunc } = this.props;
 
-      const filteredKeys = Object.keys(comp_dict).filter((cls) =>
-        cls.toLowerCase().includes(searchQuery.toLowerCase())
-      );
+      const filteredKeys = Object.keys(comp_dict).filter((cls) => matchesSearch(cls, searchQuery));
 
       // Create an object to group checkboxes by family
       const groupedCheckboxes = {};
@@ -71,7 +71,7 @@ export class CheckFormComp extends Component {
                   {groupedCheckboxes[family].map((cls) => (
                     <div key={`checkbox-${cls}`}>
                       <Form.Check
-                        label={<InlineTex texContent={"$$" + texName(cls) + "$$"} />}
+                        label={<ClassLabel name={cls} shortDescription={comp_dict[cls].shortDescription} />}
                         id={cls}
                         checked={ticked.includes(cls)}
                         onChange={(e) => changeFunc([cls], e.target.checked)}
@@ -86,6 +86,13 @@ export class CheckFormComp extends Component {
       )
     }
 }
+
+//a class's name, previewing its description on hover as the graph does
+const ClassLabel = ({ name, shortDescription }) => (
+  <OverlayTrigger placement="right" delay={{ show: 200, hide: 0 }} overlay={<Tooltip>{shortDescription}</Tooltip>}>
+    <span><InlineTex texContent={"$$" + texName(name) + "$$"} /></span>
+  </OverlayTrigger>
+);
 
 //button ticking every class in a family, or unticking them all if they're all ticked
 const FamilyToggle = ({ members, ticked, changeFunc }) => {
