@@ -1,0 +1,39 @@
+/* Speculate (pages/spec.js): hypotheses drawn on the left, their consequences on the right */
+
+.spec-mid,
+.spec-right {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+}
+
+.spec-mid {
+  left: 0;
+}
+
+.spec-right {
+  right: 0;
+  border-left: 1px solid rgba(0, 0, 0, 0.13);
+}
+
+/* what each graph shows, at its top */
+.spec-caption {
+  position: absolute;
+  z-index: 2;
+  top: 66px;
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  font-size: 0.85em;
+  color: #666666;
+  pointer-events: none; /* so it doesn't block dragging the graph */
+}
+
+/* hypotheses that hold but can't be drawn, as one of their classes isn't ticked */
+.hidden-hypotheses {
+  width: 0;
+  min-width: 100%; /* wraps to the buttons' width rather than widening them */
+  margin-top: 4px;
+  color: #e8590c; /* HYPOTHETICAL_COLOUR, as for drawn hypotheses */
+}

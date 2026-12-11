@@ -5,6 +5,7 @@ import 'vis-network/styles/vis-network.css';
 import 'katex/dist/katex.min.css';
 
 import '../styles/panel_styles.css';
+import '../styles/spec_styles.css';
 
 import Button from 'react-bootstrap/Button';
 
@@ -62,14 +63,16 @@ const SpecPage = () => {
     return (
         <main>
 
-            <div className="everything-container-black">
+            <div className="everything-container">
                 <NavComp />
 
                 <div className="spec-mid">
+                    <p className="spec-caption">Hypotheses — draw an arrow A → B to assume A ⊆ B</p>
                     <ClassGraphComp tickedNodes={tickedNodes} onTick={changeTicked} inclusions={known} graphRef={hypothesisGraphRef} layoutKey={layoutKey} extraEdges={hypothesisEdges} options={drawingOptions} />
                 </div>
 
                 <div className="spec-right">
+                    <p className="spec-caption">Consequences</p>
                     <ClassGraphComp tickedNodes={tickedNodes} onTick={changeTicked} inclusions={consequences} graphRef={consequenceGraphRef} layoutKey={layoutKey} />
                 </div>
 
