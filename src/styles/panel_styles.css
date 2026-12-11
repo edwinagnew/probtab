@@ -63,12 +63,24 @@ div.vis-tooltip {
   border-radius: 3px !important;
 }
 
-/* buttons in a class's description adding the classes it mentions to the graph */
+/* buttons just after a class mentioned in a description: add it to the graph (⊕) or open it (↗) */
 .mention-button {
-    padding: 0 5px;
-    margin-left: 4px;
-    font-size: 0.75em;
-    line-height: 1.4;
+    border: none;
+    background: none;
+    padding: 0 1px;
+    margin-left: 1px;
+    font-size: 0.85em;
+    line-height: 1;
+    vertical-align: super;
+    color: #000000;
+}
+
+.mention-button.drawn {
+    color: #888888;
+}
+
+.mention-button:hover {
+    color: #e8590c;
 }
 
 /* zoomed-in view of a class (components/classZoom.js): its problems as a Venn diagram */
@@ -109,18 +121,24 @@ div.vis-tooltip {
     border: 1px solid #555555;
     border-radius: 50%;
     background-color: rgba(255, 255, 255, 0.7);
+    overflow: hidden; /* clips the complete problems' cap to the ellipse */
 }
 
 .zoom-region-name {
     font-size: 1.4em;
 }
 
+/* the complete problems: a cap of the class's ellipse, its dotted lower edge curving up to the border */
 .zoom-complete {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding-bottom: 8px;
-    border-bottom: 1px dashed #BBBBBB;
+    align-self: stretch;
+    margin: -18px -36px 0;
+    padding: 18px 36px 14px;
+    border: 1px dashed #999999;
+    border-top: none;
+    border-radius: 0 0 50% 50% / 0 0 36px 36px;
 }
 
 .zoom-caption {

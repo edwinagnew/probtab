@@ -4,6 +4,7 @@ import { InlineTex } from "react-tex";
 
 import { classNames, texName } from "../classes";
 import { problemRegions, subclassesWithProblems } from "../problems";
+import { clickPoint } from "./details";
 
 const texClass = (name) => "$$" + texName(name) + "$$";
 
@@ -12,7 +13,7 @@ const ProblemList = ({ problems, open }) =>
     <div className="zoom-problems">
       {problems.map((problem) => (
         <button key={problem.name} className="problem-chip" title={problem.shortDescription}
-          onClick={(event) => open("problem", problem.name, { x: event.clientX, y: event.clientY })}>
+          onClick={(event) => open("problem", problem.name, clickPoint(event))}>
           {problem.name}
         </button>
       ))}

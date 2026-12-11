@@ -1,4 +1,4 @@
-/* floating popup windows (components/popup.js) */
+/* floating popup windows with tabs (components/popup.js) */
 .popup {
     position: fixed;
     display: flex;
@@ -21,33 +21,77 @@
 
 .popup-title {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     gap: 8px;
-    padding: 6px 10px;
+    padding: 6px 8px 0;
     border-bottom: 1px solid #E2E2E2;
+    background-color: #F7F7F7;
     cursor: move;
     user-select: none;
     touch-action: none;
 }
 
-.popup-title-text {
+.popup-tabs {
     flex: 1;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: thin;
 }
 
+.popup-tab {
+    display: flex;
+    align-items: center;
+    max-width: 240px;
+    padding: 2px 4px 2px 8px;
+    border: 1px solid transparent;
+    border-bottom: none;
+    border-radius: 5px 5px 0 0;
+    color: #777777;
+    white-space: nowrap;
+}
+
+.popup-tab.active {
+    background-color: #FFFFFF;
+    border-color: #E2E2E2;
+    color: #000000;
+    margin-bottom: -1px;
+    padding-bottom: 3px;
+}
+
+.popup-tab-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border: none;
+    background: none;
+    padding: 0;
+    color: inherit;
+}
+
+.popup-tab-close,
 .popup-close {
     border: none;
     background: none;
-    font-size: 1.3em;
     line-height: 1;
     padding: 0 4px;
-    color: #555555;
+    color: #777777;
+}
+
+.popup-close {
+    font-size: 1.3em;
+    align-self: center;
+    margin-bottom: 4px;
 }
 
 .popup-body {
     flex: 1;
     overflow: auto;
     padding: 12px 14px;
+}
+
+.close-all-popups {
+    position: fixed;
+    top: 66px;
+    right: 12px;
+    z-index: 1000;
 }

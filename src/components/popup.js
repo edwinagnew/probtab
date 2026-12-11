@@ -1,26 +1,27 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useMemo } from "react";
 
 import "../styles/popup_styles.css";
 
-export const DEFAULT_SIZE = { width: 440, height: 460 };
+const SIZE = { width: 560, height: 520 };
 const GAP = 24; // between a popup and the point it opened from
 
-// top-left corner for a popup of `size` opening beside `anchor` (a point on screen), kept on screen
-function besideAnchor(anchor, size) {
-  const fits = (x) => x >= 0 && x + size.width <= window.innerWidth;
+// top-left corner for a popup opening beside `anchor` (a point on screen), kept on screen
+function besideAnchor(anchor) {
+  const fits = (x) => x >= 0 && x + SIZE.width <= window.innerWidth;
   const right = anchor.x + GAP;
-  const left = anchor.x - GAP - size.width;
+  const left = anchor.x - GAP - SIZE.width;
   const x = fits(right) || !fits(left) ? right : left;
   return {
-    x: Math.max(0, Math.min(x, window.innerWidth - size.width)),
-    y: Math.max(0, Math.min(anchor.y - size.height / 3, window.innerHeight - size.height)),
+    x: Math.max(0, Math.min(x, window.innerWidth - SIZE.width)),
+    y: Math.max(0, Math.min(anchor.y - SIZE.height / 3, window.innerHeight - SIZE.height)),
   };
 }
 
-// A floating window, like gwern.net's popups: drag it by its title bar,
-// resize it from its corner, close it with ×.
-export const Popup = ({ title, anchor, size = DEFAULT_SIZE, zIndex, onClose, onFocus, children }) => {
-  const [position, setPosition] = useState(() => besideAnchor(anchor, size));
+// A floating window with tabs, like gwern.net's popups: drag it by its title bar,
+// resize it from its corner, close a tab or the whole window with ×.
+// tabs: [{id, title}]; children: the active tab's contents.
+export const Popup = ({ tabs, active, anchor, zIndex, onSelectTab, onCloseTab, onClose, onFocus, children }) => {
+  const [position, setPosition] = useState(() => besideAnchor(anchor));
   const dragOffset = useRef(null);
 
   const startDrag = (event) => {
@@ -33,9 +34,16 @@ export const Popup = ({ title, anchor, size = DEFAULT_SIZE, zIndex, onClose, onF
   };
 
   return (
-    <div className="popup" style={{ left: position.x, top: position.y, zIndex, ...size }} onPointerDown={onFocus}>
+    <div className="popup" style={{ left: position.x, top: position.y, zIndex, ...SIZE }} onPointerDown={onFocus}>
       <div className="popup-title" onPointerDown={startDrag} onPointerMove={drag} onPointerUp={() => (dragOffset.current = null)}>
-        <div className="popup-title-text">{title}</div>
+        <div className="popup-tabs">
+          {tabs.map((tab) => (
+            <div key={tab.id} className={"popup-tab" + (tab.id === active ? " active" : "")}>
+              <button className="popup-tab-title" onClick={() => onSelectTab(tab.id)}>{tab.title}</button>
+              {tabs.length > 1 && <button className="popup-tab-close" onClick={() => onCloseTab(tab.id)} aria-label="Close tab">×</button>}
+            </div>
+          ))}
+        </div>
         <button className="popup-close" onClick={onClose} aria-label="Close">×</button>
       </div>
       <div className="popup-body">{children}</div>
@@ -43,17 +51,55 @@ export const Popup = ({ title, anchor, size = DEFAULT_SIZE, zIndex, onClose, onF
   );
 };
 
-// The open popups ({id, kind, key, anchor}), in the order they were last focused.
-// Opening one that's already open brings it to the front.
+// The open popup windows, each {id, tabs: [{id, kind, key}], active: tab id, anchor},
+// in the order they were last focused (the last is in front).
+// Something opens in a new tab of the front window, or in a new window if anchor.separate (a shift-click);
+// opening something already open brings it to the front.
 export function usePopups() {
-  const [popups, setPopups] = useState([]);
-  const toFront = (list, popup) => [...list.filter((other) => other.id !== popup.id), popup];
+  const [windows, setWindows] = useState([]);
+  const nextId = useRef(0);
 
-  const open = (kind, key, anchor) =>
-    setPopups((list) => toFront(list, list.find((popup) => popup.id === kind + ":" + key) ?? { id: kind + ":" + key, kind, key, anchor }));
-  const close = (id) => setPopups((list) => list.filter((popup) => popup.id !== id));
-  const focus = (id) => setPopups((list) => (list[list.length - 1]?.id === id ? list : toFront(list, list.find((popup) => popup.id === id))));
-  const closeWhere = (predicate) => setPopups((list) => (list.some(predicate) ? list.filter((popup) => !predicate(popup)) : list));
+  // only use setWindows, so they never change (and can be effect dependencies)
+  const actions = useMemo(() => {
+    const toFront = (list, win) => [...list.filter((other) => other.id !== win.id), win];
+    const withoutTab = (win, tabId) => {
+      const tabs = win.tabs.filter((tab) => tab.id !== tabId);
+      const index = win.tabs.findIndex((tab) => tab.id === tabId);
+      const active = win.active === tabId ? tabs[Math.min(index, tabs.length - 1)]?.id : win.active;
+      return { ...win, tabs, active };
+    };
+    const nonEmpty = (list) => list.filter((win) => win.tabs.length > 0);
 
-  return { popups, open, close, focus, closeWhere };
+    const open = (kind, key, anchor) =>
+      setWindows((list) => {
+        const id = kind + ":" + key;
+        const holder = list.find((win) => win.tabs.some((tab) => tab.id === id));
+        if (holder) return toFront(list, { ...holder, active: id });
+        const tab = { id, kind, key };
+        const front = list[list.length - 1];
+        if (front && !anchor.separate) return toFront(list, { ...front, tabs: [...front.tabs, tab], active: id });
+        return [...list, { id: nextId.current++, tabs: [tab], active: id, anchor }];
+      });
+    const close = (winId) => setWindows((list) => list.filter((win) => win.id !== winId));
+    const closeAll = () => setWindows([]);
+    const closeTab = (winId, tabId) => setWindows((list) => nonEmpty(list.map((win) => (win.id === winId ? withoutTab(win, tabId) : win))));
+    const selectTab = (winId, tabId) => setWindows((list) => list.map((win) => (win.id === winId ? { ...win, active: tabId } : win)));
+    const focus = (winId) => setWindows((list) => (list[list.length - 1]?.id === winId ? list : toFront(list, list.find((win) => win.id === winId))));
+    const closeTabsWhere = (predicate) =>
+      setWindows((list) => {
+        const doomed = list.flatMap((win) => win.tabs.filter(predicate).map((tab) => [win.id, tab.id]));
+        if (doomed.length === 0) return list;
+        return nonEmpty(list.map((win) => doomed.filter(([winId]) => winId === win.id).reduce((w, [, tabId]) => withoutTab(w, tabId), win)));
+      });
+    // closes the front window's active tab (the whole window, if it's the only one)
+    const closeFront = () =>
+      setWindows((list) => {
+        const front = list[list.length - 1];
+        return front ? nonEmpty([...list.slice(0, -1), withoutTab(front, front.active)]) : list;
+      });
+
+    return { open, close, closeAll, closeTab, selectTab, focus, closeTabsWhere, closeFront };
+  }, []);
+
+  return { windows, ...actions };
 }

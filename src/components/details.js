@@ -7,7 +7,7 @@ import { InlineTex } from 'react-tex';
 import Accordion from 'react-bootstrap/Accordion';
 import Button from 'react-bootstrap/Button';
 
-import { comp_dict, texName, mentionedClasses } from '../classes';
+import { comp_dict, texName, splitAtMentions } from '../classes';
 import { problemFacts } from '../problems';
 
 const texClass = (name) => "$$" + texName(name) + "$$";
@@ -21,29 +21,24 @@ export const RichText = ({ text }) => (
   <InlineTex texContent={text.replace(/\[([^[\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>')} />
 );
 
-// where a click happened, for opening a popup beside it
-const clickPoint = (event) => ({ x: event.clientX, y: event.clientY });
+// where a click happened, for opening a popup beside it (in a window of its own, if shift was held)
+export const clickPoint = (event) => ({ x: event.clientX, y: event.clientY, separate: event.shiftKey });
 
-// a popup's title for a class, e.g. "NP (Nondeterministic polynomial time)"
-export const ClassTitle = ({ name }) => (
-  <><InlineTex texContent={texClass(name)} /> <span className="text-muted small">({comp_dict[name].shortDescription})</span></>
-);
+// a description of class `name`, with a button just after each other class it mentions:
+// one adding it to the graph, or (if it's drawn already) opening it
+const Described = ({ text, name, ticked, onMention }) =>
+  splitAtMentions(text, [name]).map(({ text, mention }, index) => (
+    <React.Fragment key={index}>
+      <RichText text={text} />
+      {mention && <MentionButton name={mention} drawn={ticked.includes(mention)} onMention={onMention} />}
+    </React.Fragment>
+  ));
 
-// a description of class `name`, with a button for each other class it mentions:
-// "+" adds it to the graph, "✓" (already drawn) opens it
-const Described = ({ text, name, ticked, onMention }) => (
-  <>
-    <RichText text={text} />
-    {mentionedClasses(text).filter((other) => other !== name).map((other) => {
-      const drawn = ticked.includes(other);
-      return (
-        <Button key={other} variant={drawn ? "outline-secondary" : "outline-dark"} size="sm" className="mention-button"
-          title={drawn ? "Open it" : "Add to the graph"} onClick={(event) => onMention(other, clickPoint(event))}>
-          {drawn ? "✓ " : "+ "}<InlineTex texContent={texClass(other)} />
-        </Button>
-      );
-    })}
-  </>
+const MentionButton = ({ name, drawn, onMention }) => (
+  <button className={"mention-button" + (drawn ? " drawn" : "")} title={(drawn ? "Open " : "Add to the graph: ") + name}
+    aria-label={(drawn ? "Open " : "Add to the graph: ") + name} onClick={(event) => onMention(name, clickPoint(event))}>
+    {drawn ? "↗" : "⊕"}
+  </button>
 );
 
 // a class's definitions, problems and notes. open(kind, key, point) opens another popup
@@ -54,6 +49,7 @@ export const ClassDetails = ({ name, ticked, onMention, open }) => {
   return (
     <>
       <Button variant="outline-dark" size="sm" className="float-end ms-2" onClick={(event) => open("zoom", name, clickPoint(event))}>Zoom in</Button>
+      <div className="text-muted mb-2">{cls.shortDescription}</div>
       <div>Informally: {describe(cls.informalDefinition)}</div>
       <br></br>
       <div style={{ whiteSpace: "pre-line" }}>Formally: {describe(cls.formalDefinition)}</div>

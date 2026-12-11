@@ -50,12 +50,42 @@ const plainPattern = wordsPattern(classOfForm.keys());
 // in TeX, one-letter names (L, P, R) are usually variables, e.g. "x \in L"
 const texPattern = wordsPattern([...classOfForm.keys()].filter((form) => form.length > 1));
 
-// the classes a description mentions, in order, e.g. "Contained in $$P^{\#P}$$ [Toda 1991]" -> ["P^{#P}"]
-export function mentionedClasses(text) {
-  const withoutUrls = text.replace(/\]\([^)]*\)/g, "]");
-  const segments = withoutUrls.split("$$"); // odd segments are TeX
-  const forms = segments.flatMap((segment, i) => [...segment.matchAll(i % 2 ? texPattern : plainPattern)].map((match) => match[1]));
-  return [...new Set(forms.map((form) => classOfForm.get(form)))];
+// a description's pieces: TeX ($$...$$), links ([text](url)), and plain text between them
+const TOKENS = /\$\$[\s\S]*?\$\$|\[[^[\]]+\]\([^)\s]*\)|[^$[]+|[$[]/g;
+
+// Splits a description just after the first mention of each class not in `exclude`
+// (after the whole formula, for a mention in TeX), e.g.
+// "Along with NP, forms..." -> [{text: "Along with NP", mention: "NP"}, {text: ", forms..."}]
+export function splitAtMentions(text, exclude = []) {
+  const seen = new Set(exclude);
+  const parts = [];
+  let current = "";
+  const cutAfter = (name) => {
+    parts.push({ text: current, mention: name });
+    current = "";
+    seen.add(name);
+  };
+  const unseen = (matches) => [...new Set([...matches].map((match) => classOfForm.get(match[1])))].filter((name) => !seen.has(name));
+
+  for (const [token] of text.matchAll(TOKENS)) {
+    if (token.startsWith("$$")) {
+      current += token;
+      unseen(token.slice(2, -2).matchAll(texPattern)).forEach(cutAfter);
+    } else if (token.length > 1 && token.startsWith("[")) {
+      current += token; // a link: its text cites a paper, not a class
+    } else {
+      let done = 0;
+      for (const match of token.matchAll(plainPattern)) {
+        const [name] = unseen([match]);
+        if (!name) continue;
+        current += token.slice(done, match.index + match[0].length);
+        done = match.index + match[0].length;
+        cutAfter(name);
+      }
+      current += token.slice(done);
+    }
+  }
+  return current ? [...parts, { text: current }] : parts;
 }
 
 // whether a class matches a search: by name, description, family, or the problems recorded in it ("SAT" finds NP)
