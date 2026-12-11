@@ -16,6 +16,7 @@ import { ClassGraphComp, HYPOTHETICAL_COLOUR } from "../components/classGraph";
 import { ControlButtonComp } from "../components/controlPanel";
 import { NavComp } from "../components/mainNav";
 import { PresetsComp } from "../components/presets";
+import { useUrlParam, classesParam, hypothesesParam } from "../urlState";
 
 //left: the known landscape, where hypotheses are drawn as arrows. right: everything that follows from them
 const SpecPage = () => {
@@ -26,6 +27,8 @@ const SpecPage = () => {
     const [tickedNodes, changeTicked, setTickedNodes] = useTickedClasses(["P", "NP", "BPP", "PSPACE", "EXP"]); //these are the default selected nodes for now
     const [layoutKey, setLayoutKey] = useState(0);
     const [hypotheses, setHypotheses] = useState([]); //drawn inclusions, as {from, to}
+    useUrlParam("classes", tickedNodes, setTickedNodes, classesParam);
+    useUrlParam("hypotheses", hypotheses, setHypotheses, hypothesesParam);
 
     const consequences = useMemo(() => deriveInclusions(known, hypotheses, conditionals), [hypotheses]);
 

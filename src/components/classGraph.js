@@ -39,13 +39,15 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, graphRef, layo
   const [selectedProblem, setSelectedProblem] = useState(null);
   const viewBeforeZoom = useRef(null);
 
-  useEffect(() => {
-    updateGraphDisplay(); // Update the graph when what it shows changes
-  }, [tickedNodes, inclusions, extraEdges]);
+  const [fontLoaded, setFontLoaded] = useState(false); //nodes sized before the font loaded need resizing
 
   useEffect(() => {
-    document.fonts.load(NODE_FONT).then(() => updateGraphDisplay()); // nodes sized before the font loaded need resizing
-  }, [graphRef]);
+    document.fonts.load(NODE_FONT).then(() => setFontLoaded(true));
+  }, []);
+
+  useEffect(() => {
+    updateGraphDisplay(); // Update the graph when what it shows changes
+  }, [tickedNodes, inclusions, extraEdges, fontLoaded]);
 
   //draws the ticked classes and the relevant edges between them
   const updateGraphDisplay = () => {

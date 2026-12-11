@@ -14,6 +14,7 @@ import { ControlButtonComp } from "../components/controlPanel";
 import { NavComp } from "../components/mainNav";
 import { PresetsComp } from "../components/presets";
 import { DEFAULT_CLASSES } from "../presets";
+import { useUrlParam, classesParam } from "../urlState";
 
 const IndexPage = () => {
 
@@ -21,6 +22,7 @@ const IndexPage = () => {
 
   const [layoutKey, setLayoutKey] = useState(0);
   const [tickedNodes, changeTicked, setTickedNodes] = useTickedClasses(DEFAULT_CLASSES);
+  useUrlParam("classes", tickedNodes, setTickedNodes, classesParam);
 
   return (
       <main>
