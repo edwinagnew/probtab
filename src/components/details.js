@@ -8,6 +8,7 @@ import Accordion from 'react-bootstrap/Accordion';
 import Button from 'react-bootstrap/Button';
 
 import { comp_dict, texName, splitAtMentions } from '../classes';
+import { HYPOTHETICAL_COLOUR } from "../utils";
 import { problemFacts } from '../problems';
 import { SmallGraph } from './smallGraph';
 
@@ -147,6 +148,16 @@ const StepExplanation = ({ step }) => {
 const COMPLICATEDNESS = ["Trivial", "Easy", "Medium", "Hard", "Very Hard"];
 
 // the chain of results an edge follows from
+// how hard a step is, or, on Speculate, that it's assumed or follows from what is (in the hypotheses' colour)
+const StepLabel = ({ step }) => {
+  const hypothetical = step.isHypothesis || step.derivedBy;
+  return (
+    <div className="step-label" style={hypothetical ? { color: HYPOTHETICAL_COLOUR } : undefined}>
+      {step.isHypothesis ? "Hypothesis" : step.derivedBy ? "Implied" : COMPLICATEDNESS[step.complicatedness]}
+    </div>
+  );
+};
+
 export const EdgeDetails = ({ edge }) => (
   <>
     Follows from:
@@ -158,7 +169,7 @@ export const EdgeDetails = ({ edge }) => (
               <InlineTex texContent={texRelation(step.from, step.to, step.isEquality)} />
             </div>
 
-            <div style={{ marginLeft: 'auto', marginRight: 0, fontSize: 'small' }}>{COMPLICATEDNESS[step.complicatedness]}</div>
+            <StepLabel step={step} />
           </Accordion.Header>
           <Accordion.Body>
             <StepExplanation step={step} />

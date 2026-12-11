@@ -1,4 +1,6 @@
 export const EDGE_COLOUR = "#000000";
+// hypotheses and what follows from them, on Speculate
+export const HYPOTHETICAL_COLOUR = "#1f3c88";
 
 export function getGraphOptions() {
   return {

@@ -56,5 +56,5 @@
   width: 0;
   min-width: 100%; /* wraps to the buttons' width rather than widening them */
   margin-top: 4px;
-  color: #e8590c; /* HYPOTHETICAL_COLOUR, as for drawn hypotheses */
+  color: #1f3c88; /* HYPOTHETICAL_COLOUR (utils.js), as for drawn hypotheses */
 }

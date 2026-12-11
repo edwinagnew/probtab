@@ -13,7 +13,8 @@ import { comp_dict, known, conditionals } from "../classes";
 import { deriveInclusions } from "../relations";
 
 import { CheckFormComp, useTickedClasses } from "../components/checkForm";
-import { ClassGraphComp, HYPOTHETICAL_COLOUR } from "../components/classGraph";
+import { ClassGraphComp } from "../components/classGraph";
+import { HYPOTHETICAL_COLOUR } from "../utils";
 import { ControlButtonComp } from "../components/controlPanel";
 import { NavComp } from "../components/mainNav";
 import { PresetsComp } from "../components/presets";

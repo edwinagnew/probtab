@@ -266,3 +266,9 @@ div.vis-tooltip {
     margin: 0 4px;
     font-size: 0.85em;
 }
+
+/* the right-hand label on each step of an edge's explanation */
+.step-label {
+    margin-left: auto;
+    font-size: small;
+}

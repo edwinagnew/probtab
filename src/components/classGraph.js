@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 
 import { InlineTex } from "react-tex";
 
-import { EDGE_COLOUR } from "../utils";
+import { EDGE_COLOUR, HYPOTHETICAL_COLOUR } from "../utils";
 import { drawArrowheads } from "../arrowheads";
 import { edgeCurves } from "../edgeCurves";
 import { comp_dict, classNames, texName } from "../classes";
@@ -17,7 +17,6 @@ import { Popup, usePopups } from "./popup";
 import Button from "react-bootstrap/Button";
 import { GraphComp } from "./graph";
 
-export const HYPOTHETICAL_COLOUR = "#e8590c";
 
 // a constant, so the default doesn't count as a change on every render
 const NO_EDGES = [];

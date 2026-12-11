@@ -19,7 +19,7 @@ export function knownInclusions({ inclusions, equalities }) {
 // conditional whose premises hold adds its conclusions, until nothing changes.
 // Added inclusions are marked isHypothesis, or derivedBy their conditional.
 export function deriveInclusions(known, hypotheses, conditionals) {
-  const inclusions = [...known, ...hypotheses.map(({ from, to }) => ({ from, to, isHypothesis: true, info: "Hypothesis" }))];
+  const inclusions = [...known, ...hypotheses.map(({ from, to }) => ({ from, to, isHypothesis: true, info: "Assumed: you drew it on the left." }))];
   let pending = conditionals;
   for (;;) {
     const holds = reachability(inclusions);
