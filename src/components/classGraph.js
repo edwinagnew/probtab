@@ -46,11 +46,11 @@ const drawnEdge = ({ id, from, to, isEquality, isHypothetical }) => ({
   color: isHypothetical ? HYPOTHETICAL_COLOUR : EDGE_COLOUR,
 });
 
-// whether `font` has loaded
+// whether `font` has loaded (or failed to, so the graph is drawn regardless)
 function useFontLoaded(font) {
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
-    document.fonts.load(font).then(() => setLoaded(true));
+    document.fonts.load(font).finally(() => setLoaded(true));
   }, [font]);
   return loaded;
 }
