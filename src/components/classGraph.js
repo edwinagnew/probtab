@@ -94,34 +94,36 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, graphRef, layo
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [closeFront]);
 
-  //curves the edges that would pass behind a node, once nodes have settled
-  const updateCurves = () => {
-    const newCurves = edgeCurves(graph.nodes, graph.edges, graphRef.current.getPositions());
-    setCurves((oldCurves) => (JSON.stringify(oldCurves) === JSON.stringify(newCurves) ? oldCurves : newCurves));
-  };
-
-  const curvedGraph = {
+  const curvedGraph = useMemo(() => ({
     ...graph,
     edges: graph.edges.map((edge) => (curves[edge.id] ? { ...edge, curve: curves[edge.id], smooth: { enabled: true, ...curves[edge.id] } } : edge)),
-  };
+  }), [graph, curves]);
 
-  const events = {
-    stabilized: updateCurves,
-    dragEnd: updateCurves,
-    click: ({ nodes, edges, event }) => {
-      hideTooltip();
-      const point = clickedAt(event);
-      if (nodes.length > 0) open("class", nodes[0], point);
-      else if (edges.length > 0 && edges[0] in edgeDict) open("edge", edges[0], point); //extra edges have nothing to explain
-    },
-    doubleClick: ({ nodes, event }) => {
-      if (nodes.length === 0) return;
-      closeTabsWhere((tab) => tab.id === "class:" + nodes[0]); //opened by the double click's first click
-      open("zoom", nodes[0], clickedAt(event));
-    },
-    beforeDrawing: dotGridDrawer(graphRef),
-    afterDrawing: (ctx) => drawArrowheads(ctx, graphRef.current, curvedGraph.nodes, curvedGraph.edges),
-  };
+  //memoised, as react-graph-vis rebinds every handler whenever `events` changes
+  const events = useMemo(() => {
+    //curves the edges that would pass behind a node, once nodes have settled
+    const updateCurves = () => {
+      const newCurves = edgeCurves(graph.nodes, graph.edges, graphRef.current.getPositions());
+      setCurves((oldCurves) => (JSON.stringify(oldCurves) === JSON.stringify(newCurves) ? oldCurves : newCurves));
+    };
+    return {
+      stabilized: updateCurves,
+      dragEnd: updateCurves,
+      click: ({ nodes, edges, event }) => {
+        hideTooltip();
+        const point = clickedAt(event);
+        if (nodes.length > 0) open("class", nodes[0], point);
+        else if (edges.length > 0 && edges[0] in edgeDict) open("edge", edges[0], point); //extra edges have nothing to explain
+      },
+      doubleClick: ({ nodes, event }) => {
+        if (nodes.length === 0) return;
+        closeTabsWhere((tab) => tab.id === "class:" + nodes[0]); //opened by the double click's first click
+        open("zoom", nodes[0], clickedAt(event));
+      },
+      beforeDrawing: dotGridDrawer(graphRef),
+      afterDrawing: (ctx) => drawArrowheads(ctx, graphRef.current, curvedGraph.nodes, curvedGraph.edges),
+    };
+  }, [graph, curvedGraph, edgeDict, graphRef, open, closeTabsWhere]);
 
   // a popup's title and contents
   const popupContents = ({ kind, key }) => {
