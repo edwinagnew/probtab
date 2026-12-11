@@ -20,6 +20,9 @@ export const HYPOTHETICAL_COLOUR = "#e8590c";
 // how long the camera takes to fly into or out of a class
 const ZOOM_MS = 500;
 
+// how long a click waits before moving the camera, in case it's the first of a double click
+const DOUBLE_CLICK_MS = 250;
+
 // a constant, so the default doesn't count as a change on every render
 const NO_EDGES = [];
 
@@ -38,6 +41,7 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, graphRef, layo
   const [zoomedClass, setZoomedClass] = useState(""); //class whose problems are shown over the graph
   const [selectedProblem, setSelectedProblem] = useState(null);
   const viewBeforeZoom = useRef(null);
+  const pendingFocus = useRef(null);
 
   const [fontLoaded, setFontLoaded] = useState(false); //nodes sized before the font loaded need resizing
 
@@ -98,10 +102,11 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, graphRef, layo
     }
 
     //focus onto selected node with offset to account for side pane
-    graphRef.current.focus(node, {
+    clearTimeout(pendingFocus.current);
+    pendingFocus.current = setTimeout(() => graphRef.current.focus(node, {
       animation:{duration:450, easingFunction:"easeInOutQuad"},
       offset: {x:-SIDE_PANE_WIDTH/4, y:0}
-    });
+    }), DOUBLE_CLICK_MS);
 
     setSelectedNode(node);
   };
@@ -146,7 +151,10 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, graphRef, layo
     stabilized: updateCurves,
     dragEnd: updateCurves,
     doubleClick: ({ nodes }) => {
-      if (nodes.length === 1) zoomInto(nodes[0]);
+      if (nodes.length === 1) {
+        clearTimeout(pendingFocus.current); //zoom from where the double click was, not where the first click would pan to
+        zoomInto(nodes[0]);
+      }
     },
     beforeDrawing: dotGridDrawer(graphRef),
     afterDrawing: (ctx) => drawArrowheads(ctx, graphRef.current, curvedGraph.nodes, curvedGraph.edges),
