@@ -102,6 +102,7 @@ div.vis-tooltip {
     flex-direction: column;
     align-items: center;
     gap: 10px;
+    min-width: min-content; /* which clipping would otherwise let shrink to nothing */
     padding: 14px 28px 24px;
     overflow: hidden; /* clips the complete problems' cap to the rounded corners */
 }
@@ -142,15 +143,18 @@ div.vis-tooltip {
     justify-content: center;
     align-items: center;
     gap: 10px;
-    min-width: 96px;
     padding: 28px 24px;
 }
 
+/* regions that overlap more than boxes can show: side by side, greying what's also in another */
 .zoom-tangle {
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.zoom-tangle .elsewhere {
+    color: #AAAAAA;
 }
 
 .zoom-region-name {
@@ -192,6 +196,9 @@ div.vis-tooltip {
     flex-wrap: wrap;
     justify-content: center;
     gap: 6px 14px;
+}
+
+.zoom-problems {
     max-width: 640px;
 }
 
