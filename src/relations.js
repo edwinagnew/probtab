@@ -34,7 +34,7 @@ export function deriveInclusions(known, hypotheses, conditionals) {
 }
 
 // Returns holds(a, b): whether a ⊆ b follows from `inclusions` by transitivity.
-function reachability(inclusions) {
+export function reachability(inclusions) {
   const outgoing = new Map();
   for (const { from, to } of inclusions) {
     outgoing.set(from, [...(outgoing.get(from) ?? []), to]);

@@ -8,8 +8,7 @@
             "extraInfos": [
                 "The most fundamental complexity class. The home of tractable algorithms.", 
                 "Considered to capture the notion of efficient deterministic computation.",
-                "Even though a complexity of $$O(n^{1000})$$ appears untractable, once a problem is in P it is often the case that the constant factors can be trimmed down."],
-             "includes":["LP", "SORTED", "PRIME"]
+                "Even though a complexity of $$O(n^{1000})$$ appears untractable, once a problem is in P it is often the case that the constant factors can be trimmed down."]
         },  
         
         {
@@ -21,8 +20,7 @@
                 "Clearly $$P \\subseteq PSPACE$$. Intuively, space is more powerful than time because space can be re-used so one expects $$P \\neq PSPACE$$. This remains unproven and is perhaps the most glaring sign of complexity theory's immaturity.",
                 "By an important result called Savitch's theorem, $$PSPACE = NSPACE$$ so non-determinism does not improve the capabilities of space.",
                 "Equals IP - the class of interactive proofs!"
-            ],
-            "includes":["QBF (complete)"]
+            ]
         },
 
         {
@@ -32,8 +30,7 @@
             "extraInfos":[
                 "The second most fundamental complexity class.",
                 "Whether $$P=NP$$ is the largest open problem in complexity theory.",
-                "An equivalent definition is the class of languages $$L$$ such that $$x \\in L$$ iff there exists some string y such that M(x, y) accepts in deterministic polynomial time (rewrite)"],
-            "includes":["SAT (complete)", "HAMPATH (complete)"]
+                "An equivalent definition is the class of languages $$L$$ such that $$x \\in L$$ iff there exists some string y such that M(x, y) accepts in deterministic polynomial time (rewrite)"]
         },
         {
             "name":"coNP", "shortDescription":"complement of NP",  "family":"Alternation",
@@ -41,8 +38,7 @@
             "formalDefinition":"The class of languages $$L$$ such that $$x \\notin L$$ iff there exists some string y such that M(x, y) rejects in deterministic polynomial time",
             "extraInfos":[
                 "Along with NP, forms the foundation of the polynomial hierarchy."
-            ],
-            "includes":["unSAT (complete)"]
+            ]
         },
 
         {
@@ -52,8 +48,7 @@
             "extraInfos":[
                 "The choice of $$1/3$$ error probability is completely arbitrary. Smaller error probabilities can be achieved by repeated runs and taking a majority vote.",
                 "It is widely believed that $$P = BPP$$, which is known as the derandomisation conjecture. "
-            ],
-            "includes":["PIT"]
+            ]
         },
 
         {
@@ -62,8 +57,7 @@
             "formalDefinition":"The class of languages $$L$$ such that there exists some probabilistic polynomial-time Turing machine $$M$$ such that:\n1. $$x \\in L \\implies Pr[M(x) = 1] \\geq 1/2$$\n2. $$x \\notin L \\implies Pr[M(x) = 1] = 0$$",
             "extraInfos":[
                 "The choice of $$1/2$$ error probability is completely arbitrary. Smaller error probabilities can be achieved by repeated runs, accepting if any run accepts."
-            ],
-            "includes":[]
+            ]
         },
 
         {
@@ -72,8 +66,7 @@
             "formalDefinition":"The class of languages $$L$$ such that there exists some probabilistic polynomial-time Turing machine $$M$$ such that:\n1. $$x \\in L \\implies Pr[M(x) = 1] = 1$$\n2. $$x \\notin L \\implies Pr[M(x) = 1] \\leq 1/2$$",
             "extraInfos":[
                 "As with RP, the choice of $$1/2$$ error probability is completely arbitrary. Smaller error probabilities can be achieved by repeated runs, rejecting if any run rejects."
-            ],
-            "includes":["PIT"]
+            ]
         },
 
         {
@@ -82,8 +75,7 @@
             "extraInfos":[
                 "The difference between the YES probability and the NO probability may be arbtirary small. This is what allows the inclusion of NP and what makes this class intractable.",
                 "Equals PostBQP - quantum circuits with post-selection"
-            ],
-            "includes":[]
+            ]
         },
 
         
@@ -95,8 +87,7 @@
             "extraInfos":[
                 "The quantum generalisation of BPP",
                 "The utility of quantum computers effectively depends on the conjecture $$P \\neq BQP$$. Proving this seems currently intractable, since it would imply $$P \\neq PSPACE$$, a much more fundamental open problem"
-            ],
-            "includes":["FACTOR"]
+            ]
         },
         
         {
@@ -341,7 +332,6 @@
 
         {
             "name": "RE", "shortDescription":"Recursively enumerable languages", "family":"Computability",
-            "includes":["Every other class on this site", "HALT (complete)"],
             "informalDefinition":"Problems where \"yes\" answers can eventually be confirmed",
             "formalDefinition":"The class of decision problems for which a Turing machine halts and accepts exactly the \"yes\" instances; on \"no\" instances it may run forever. Equivalently, a Turing machine can list all the \"yes\" instances.",
             "extraInfos":[
@@ -362,6 +352,195 @@
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:M#mipstar"}
         }
         
+    ],
+
+    "problems":
+    [
+        {
+            "name": "SAT", "shortDescription": "Boolean satisfiability",
+            "description": "Given a Boolean formula, is there an assignment to its variables that makes it true?",
+            "facts": [
+                {"class": "NP", "kind": "complete", "source": "[S. Cook, The complexity of theorem-proving procedures, STOC 1971](https://doi.org/10.1145/800157.805047); L. Levin, Universal sequential search problems, Probl. Inf. Transm. 9(3), 1973", "info": "The Cook-Levin theorem: the first problem shown NP-complete."}
+            ]
+        },
+
+        {
+            "name": "3-COL", "shortDescription": "Graph 3-colouring",
+            "description": "Can the vertices of a graph be coloured with three colours so that no edge joins two vertices of the same colour?",
+            "facts": [
+                {"class": "NP", "kind": "complete", "source": "[M. Garey, D. Johnson and L. Stockmeyer, Some simplified NP-complete graph problems, Theor. Comput. Sci. 1(3), 1976](https://doi.org/10.1016/0304-3975(76)90059-1)"}
+            ]
+        },
+
+        {
+            "name": "CLIQUE", "shortDescription": "Clique",
+            "description": "Does a graph contain $$k$$ vertices that are all joined to each other?",
+            "facts": [
+                {"class": "NP", "kind": "complete", "source": "[R. Karp, Reducibility among combinatorial problems, Complexity of Computer Computations, 1972](https://doi.org/10.1007/978-1-4684-2001-2_9)"}
+            ]
+        },
+
+        {
+            "name": "HAMCYCLE", "shortDescription": "Hamiltonian cycle",
+            "description": "Is there a cycle through a graph that visits every vertex exactly once?",
+            "facts": [
+                {"class": "NP", "kind": "complete", "source": "[R. Karp, Reducibility among combinatorial problems, Complexity of Computer Computations, 1972](https://doi.org/10.1007/978-1-4684-2001-2_9)"}
+            ]
+        },
+
+        {
+            "name": "SUBSET-SUM", "shortDescription": "Subset sum",
+            "description": "Given a list of integers and a target, does some subset of the list add up to the target?",
+            "facts": [
+                {"class": "NP", "kind": "complete", "source": "[R. Karp, Reducibility among combinatorial problems, Complexity of Computer Computations, 1972](https://doi.org/10.1007/978-1-4684-2001-2_9)", "info": "Karp's 'knapsack' problem."}
+            ]
+        },
+
+        {
+            "name": "UNSAT", "shortDescription": "Boolean unsatisfiability",
+            "description": "Is a Boolean formula false under every assignment to its variables? The complement of SAT.",
+            "facts": [
+                {"class": "coNP", "kind": "complete", "source": "[S. Cook, The complexity of theorem-proving procedures, STOC 1971](https://doi.org/10.1145/800157.805047)", "info": "Complementing SAT, which is NP-complete."}
+            ]
+        },
+
+        {
+            "name": "FACTORING", "shortDescription": "Integer factoring",
+            "description": "Given integers $$N$$ and $$k$$, does $$N$$ have a prime factor less than $$k$$? Its hardness underpins RSA.",
+            "facts": [
+                {"class": "NP", "kind": "member", "source": "[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2](https://theory.cs.princeton.edu/complexity/)", "info": "A factor is a certificate."},
+                {"class": "coNP", "kind": "member", "source": "[V. Pratt, Every prime has a succinct certificate, SIAM J. Comput. 4(3), 1975](https://doi.org/10.1137/0204018)", "info": "The full prime factorisation is a certificate, as primes have short certificates."},
+                {"class": "BQP", "kind": "member", "source": "[P. Shor, Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer, SIAM J. Comput. 26(5), 1997](https://doi.org/10.1137/S0097539795293172)", "info": "Shor's algorithm."}
+            ]
+        },
+
+        {
+            "name": "GI", "shortDescription": "Graph isomorphism",
+            "description": "Are two graphs the same up to relabelling their vertices? Not NP-complete unless the polynomial hierarchy collapses [[Boppana-Håstad-Zachos 1987](https://doi.org/10.1016/0020-0190(87)90232-8)].",
+            "facts": [
+                {"class": "NP", "kind": "member", "source": "[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2](https://theory.cs.princeton.edu/complexity/)", "info": "The relabelling is a certificate."}
+            ]
+        },
+
+        {
+            "name": "PRIMES", "shortDescription": "Primality",
+            "description": "Is a given integer prime?",
+            "facts": [
+                {"class": "P", "kind": "member", "source": "[M. Agrawal, N. Kayal and N. Saxena, PRIMES is in P, Ann. Math. 160(2), 2004](https://doi.org/10.4007/annals.2004.160.781)", "info": "The AKS primality test."}
+            ]
+        },
+
+        {
+            "name": "LP", "shortDescription": "Linear programming",
+            "description": "Do some linear inequalities have a simultaneous solution over the reals?",
+            "facts": [
+                {"class": "P", "kind": "member", "source": "[L. Khachiyan, Polynomial algorithms in linear programming, USSR Comput. Math. Math. Phys. 20(1), 1980](https://doi.org/10.1016/0041-5553(80)90061-0)", "info": "The ellipsoid method."}
+            ]
+        },
+
+        {
+            "name": "MATCHING", "shortDescription": "Perfect matching",
+            "description": "Can the vertices of a graph be paired up along its edges?",
+            "facts": [
+                {"class": "P", "kind": "member", "source": "[J. Edmonds, Paths, trees, and flowers, Canad. J. Math. 17, 1965](https://doi.org/10.4153/CJM-1965-045-4)", "info": "Edmonds' blossom algorithm."}
+            ]
+        },
+
+        {
+            "name": "2-SAT", "shortDescription": "2-satisfiability",
+            "description": "SAT for formulas made of clauses with two literals each.",
+            "facts": [
+                {"class": "P", "kind": "member", "source": "[B. Aspvall, M. Plass and R. Tarjan, A linear-time algorithm for testing the truth of certain quantified boolean formulas, Inf. Process. Lett. 8(3), 1979](https://doi.org/10.1016/0020-0190(79)90002-4)", "info": "Linear time, via the strongly connected components of the implication graph."}
+            ]
+        },
+
+        {
+            "name": "CVP", "shortDescription": "Circuit value",
+            "description": "Does a given Boolean circuit output 1 on a given input?",
+            "facts": [
+                {"class": "P", "kind": "complete", "source": "[R. Ladner, The circuit value problem is log space complete for P, SIGACT News 7(1), 1975](https://doi.org/10.1145/990518.990519)", "info": "Complete under log-space reductions."}
+            ]
+        },
+
+        {
+            "name": "PATH", "shortDescription": "Directed reachability",
+            "description": "Is there a path from $$s$$ to $$t$$ in a directed graph?",
+            "facts": [
+                {"class": "NL", "kind": "complete", "source": "[N. Jones, Space-bounded reducibility among combinatorial problems, J. Comput. Syst. Sci. 11(1), 1975](https://doi.org/10.1016/S0022-0000(75)80050-X)", "info": "Complete under log-space reductions."}
+            ]
+        },
+
+        {
+            "name": "USTCON", "shortDescription": "Undirected reachability",
+            "description": "Is there a path from $$s$$ to $$t$$ in an undirected graph?",
+            "facts": [
+                {"class": "L", "kind": "member", "source": "[O. Reingold, Undirected connectivity in log-space, J. ACM 55(4), 2008](https://doi.org/10.1145/1391289.1391291)"}
+            ]
+        },
+
+        {
+            "name": "BFVP", "shortDescription": "Boolean formula value",
+            "description": "Does a given Boolean formula evaluate to true on a given input?",
+            "facts": [
+                {"class": "NC1", "kind": "complete", "source": "[S. Buss, The Boolean formula value problem is in ALOGTIME, STOC 1987](https://doi.org/10.1145/28395.28409)", "info": "Complete under the very weak DLOGTIME reductions."}
+            ]
+        },
+
+        {
+            "name": "PIT", "shortDescription": "Polynomial identity testing",
+            "description": "Is a polynomial, given as an arithmetic circuit, identically zero? No deterministic polynomial-time algorithm is known.",
+            "facts": [
+                {"class": "coRP", "kind": "member", "source": "[J. Schwartz, Fast probabilistic algorithms for verification of polynomial identities, J. ACM 27(4), 1980](https://doi.org/10.1145/322217.322225)", "info": "Evaluate at a random point: a nonzero polynomial is rarely zero there (Schwartz-Zippel lemma)."}
+            ]
+        },
+
+        {
+            "name": "MAJSAT", "shortDescription": "Majority satisfiability",
+            "description": "Is a Boolean formula true under more than half of the assignments to its variables?",
+            "facts": [
+                {"class": "PP", "kind": "complete", "source": "[J. Gill, Computational complexity of probabilistic Turing machines, SIAM J. Comput. 6(4), 1977](https://doi.org/10.1137/0206049)"}
+            ]
+        },
+
+        {
+            "name": "LOCAL-HAM", "shortDescription": "k-local Hamiltonian",
+            "description": "Is the ground-state energy of a quantum system made of local interactions below $$a$$, or above $$b$$ (promised to be one or the other)? The quantum analogue of SAT.",
+            "facts": [
+                {"class": "QMA", "kind": "complete", "source": "[A. Kitaev, A. Shen and M. Vyalyi, Classical and Quantum Computation, AMS, 2002](https://doi.org/10.1090/gsm/047)", "info": "Kitaev's theorem, for 5-local Hamiltonians; a promise problem."}
+            ]
+        },
+
+        {
+            "name": "TQBF", "shortDescription": "True quantified Boolean formulas",
+            "description": "Is a Boolean formula with $$\\forall$$ and $$\\exists$$ quantifiers on all its variables true?",
+            "facts": [
+                {"class": "PSPACE", "kind": "complete", "source": "[L. Stockmeyer and A. Meyer, Word problems requiring exponential time, STOC 1973](https://doi.org/10.1145/800125.804029)"}
+            ]
+        },
+
+        {
+            "name": "GEOGRAPHY", "shortDescription": "Generalized geography",
+            "description": "Two players take turns moving a token along the edges of a directed graph, never revisiting a vertex; whoever can't move loses. Does the first player have a winning strategy?",
+            "facts": [
+                {"class": "PSPACE", "kind": "complete", "source": "[T. Schaefer, On the complexity of some two-person perfect-information games, J. Comput. Syst. Sci. 16(2), 1978](https://doi.org/10.1016/0022-0000(78)90045-4)"}
+            ]
+        },
+
+        {
+            "name": "CHESS", "shortDescription": "Generalized chess",
+            "description": "Given a position in chess on an $$n \\times n$$ board, can white force a win?",
+            "facts": [
+                {"class": "EXP", "kind": "complete", "source": "[A. Fraenkel and D. Lichtenstein, Computing a perfect strategy for n×n chess requires time exponential in n, J. Comb. Theory A 31(2), 1981](https://doi.org/10.1016/0097-3165(81)90016-9)"}
+            ]
+        },
+
+        {
+            "name": "HALT", "shortDescription": "Halting problem",
+            "description": "Does a given Turing machine halt on a given input?",
+            "facts": [
+                {"class": "RE", "kind": "complete", "source": "[A. Turing, On computable numbers, with an application to the Entscheidungsproblem, Proc. Lond. Math. Soc. 42, 1937](https://doi.org/10.1112/plms/s2-42.1.230); M. Sipser, Introduction to the Theory of Computation, 3rd ed., 2012, Ch. 5", "info": "Undecidable, so not in R."}
+            ]
+        }
     ],
 
     "relations":
