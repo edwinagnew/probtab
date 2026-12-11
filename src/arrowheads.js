@@ -1,20 +1,25 @@
 // Open, chalk-style arrowheads, drawn over the graph. vis-network's own arrowheads
 // are filled, and its image arrowheads leave the line poking out past the tip.
 // Lines run between node centres (nodes cover the ends), so each arrowhead goes
-// where its line meets the edge of the node's ellipse.
+// where its line meets the edge of the node's ellipse, pointing along the line
+// (for a curved edge, along the tangent at its end, which heads to the curve's control point).
+
+import { curveControlPoint } from "./edgeCurves";
 
 const LENGTH = 10;
 const SPREAD = Math.PI / 5.5; // angle between each side of the arrowhead and the line
 const LINE_WIDTH = 1.4;
 
-// Draws the arrowheads of `edges` (each with from, to, color, and arrowEnds: "to" and/or "from")
+// Draws the arrowheads of `edges` (each with from, to, color, arrowEnds: "to" and/or "from", and maybe a curve)
 // between `nodes` (each with id and the radii of its ellipse).
 export function drawArrowheads(ctx, network, nodes, edges) {
   const radii = new Map(nodes.map((node) => [node.id, node.radii]));
   for (const edge of edges) {
     for (const end of edge.arrowEnds ?? []) {
       const [tail, head] = end === "to" ? [edge.from, edge.to] : [edge.to, edge.from];
-      drawArrowhead(ctx, network.getPosition(tail), network.getPosition(head), radii.get(head), edge.color);
+      const [from, to] = [network.getPosition(edge.from), network.getPosition(edge.to)];
+      const approach = edge.curve ? curveControlPoint(from, to, edge.curve) : network.getPosition(tail);
+      drawArrowhead(ctx, approach, network.getPosition(head), radii.get(head), edge.color);
     }
   }
 }

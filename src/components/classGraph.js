@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 
 import { makeTooltip, EDGE_COLOUR } from "../utils";
 import { drawArrowheads } from "../arrowheads";
+import { edgeCurves } from "../edgeCurves";
 import { comp_dict, classNames } from "../classes";
 import { texNode, NODE_FONT } from "../texNode";
 import { dotGridDrawer } from "../dotGrid";
@@ -33,6 +34,7 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, graphRef, layo
   const [selectedEdge, setSelectedEdge] = useState(""); //for keeping track of selection
   const [edgeDict, setEdgeDict] = useState({}); //edge id -> the classes it joins and the path explaining it
   const [graph, setGraph] = useState({nodes: [], edges: []});
+  const [curves, setCurves] = useState({}); //edge id -> curve, for edges that would pass behind a node
   const [zoomedClass, setZoomedClass] = useState(""); //class whose problems are shown over the graph
   const [selectedProblem, setSelectedProblem] = useState(null);
   const viewBeforeZoom = useRef(null);
@@ -127,12 +129,25 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, graphRef, layo
     graphRef.current.moveTo({ ...viewBeforeZoom.current, animation: { duration: ZOOM_MS, easingFunction: "easeOutQuad" } });
   };
 
+  //curves the edges that would pass behind a node, once nodes have settled
+  const updateCurves = () => {
+    const newCurves = edgeCurves(graph.nodes, graph.edges, graphRef.current.getPositions());
+    setCurves((oldCurves) => (JSON.stringify(oldCurves) === JSON.stringify(newCurves) ? oldCurves : newCurves));
+  };
+
+  const curvedGraph = {
+    ...graph,
+    edges: graph.edges.map((edge) => (curves[edge.id] ? { ...edge, curve: curves[edge.id], smooth: { enabled: true, ...curves[edge.id] } } : edge)),
+  };
+
   const events = {
+    stabilized: updateCurves,
+    dragEnd: updateCurves,
     doubleClick: ({ nodes }) => {
       if (nodes.length === 1) zoomInto(nodes[0]);
     },
     beforeDrawing: dotGridDrawer(graphRef),
-    afterDrawing: (ctx) => drawArrowheads(ctx, graphRef.current, graph.nodes, graph.edges),
+    afterDrawing: (ctx) => drawArrowheads(ctx, graphRef.current, curvedGraph.nodes, curvedGraph.edges),
     selectNode: ({ nodes }) => showClass(nodes[0]),
     deselectNode: () => {
       setSelectedNode("");
@@ -165,7 +180,7 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, graphRef, layo
 
   return (
     <>
-      <GraphComp key={layoutKey} graphRef={graphRef} graph={graph} events={events} options={options}/>
+      <GraphComp key={layoutKey} graphRef={graphRef} graph={curvedGraph} events={events} options={options}/>
 
       <NodeSidePaneComp comp_dict={comp_dict} selectedNode={selectedNode} closePanel={() => setSelectedNode("")} ticked={tickedNodes} onMention={showMentioned} zoomInto={zoomInto} selectProblem={setSelectedProblem}/>
       <EdgeSidePaneComp edge={edgeDict[selectedEdge]} closePanel={() => setSelectedEdge("")}/>
