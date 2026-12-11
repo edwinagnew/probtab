@@ -432,7 +432,7 @@
         {
             "name": "GI", "shortDescription": "Graph isomorphism",
             "description": "Are two graphs the same up to relabelling their vertices? Not NP-complete unless the polynomial hierarchy collapses [[Boppana-Håstad-Zachos 1987](https://doi.org/10.1016/0020-0190(87)90232-8)].",
-            "examples": {"yes": "Two drawings of a triangle with different labels.", "no": "A triangle and a path of three vertices: they have different numbers of edges."},
+            "examples": {"yes": "Two drawings of a triangle with different labels.", "no": "A triangle and a path of three vertices: they have different numbers of edges.", "yesGraph": {"vertices": [[0, 0.7], [0.4, 0], [0.8, 0.7], [1.2, 0], [2, 0], [1.6, 0.7]], "edges": [[0, 1], [1, 2], [2, 0], [3, 4], [4, 5], [5, 3]], "labels": ["1", "2", "3", "3", "1", "2"]}, "noGraph": {"vertices": [[0, 0.7], [0.4, 0], [0.8, 0.7], [1.2, 0.35], [1.6, 0.35], [2, 0.35]], "edges": [[0, 1], [1, 2], [2, 0], [3, 4], [4, 5]]}},
             "facts": [
                 {"class": "NP", "kind": "member", "source": "[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2](https://theory.cs.princeton.edu/complexity/)", "info": "The relabelling is a certificate."}
             ]
@@ -486,7 +486,7 @@
         {
             "name": "PATH", "shortDescription": "Directed reachability",
             "description": "Is there a path from $$s$$ to $$t$$ in a directed graph?",
-            "examples": {"yes": "Edges $$s \\to a \\to t$$.", "no": "Edges $$a \\to s$$ and $$a \\to t$$: nothing leaves $$s$$."},
+            "examples": {"yes": "Edges $$s \\to a \\to t$$.", "no": "Edges $$a \\to s$$ and $$a \\to t$$: nothing leaves $$s$$.", "yesGraph": {"vertices": [[0, 0.7], [0.8, 0], [1.6, 0.7]], "edges": [[0, 1], [1, 2]], "highlight": [[0, 1], [1, 2]], "directed": true, "labels": ["s", "a", "t"]}, "noGraph": {"vertices": [[0, 0.7], [0.8, 0], [1.6, 0.7]], "edges": [[1, 0], [1, 2]], "directed": true, "labels": ["s", "a", "t"]}},
             "facts": [
                 {"class": "NL", "kind": "complete", "source": "[N. Jones, Space-bounded reducibility among combinatorial problems, J. Comput. Syst. Sci. 11(1), 1975](https://doi.org/10.1016/S0022-0000(75)80050-X)", "info": "Complete under log-space reductions."}
             ]
@@ -495,7 +495,7 @@
         {
             "name": "USTCON", "shortDescription": "Undirected reachability",
             "description": "Is there a path from $$s$$ to $$t$$ in an undirected graph?",
-            "examples": {"yes": "Edges $$s - a - t$$.", "no": "An edge $$s - a$$, with $$t$$ on its own."},
+            "examples": {"yes": "Edges $$s - a - t$$.", "no": "An edge $$s - a$$, with $$t$$ on its own.", "yesGraph": {"vertices": [[0, 0.7], [0.8, 0], [1.6, 0.7]], "edges": [[0, 1], [1, 2]], "highlight": [[0, 1], [1, 2]], "labels": ["s", "a", "t"]}, "noGraph": {"vertices": [[0, 0.7], [0.8, 0], [1.6, 0.7]], "edges": [[0, 1]], "labels": ["s", "a", "t"]}},
             "facts": [
                 {"class": "L", "kind": "member", "source": "[O. Reingold, Undirected connectivity in log-space, J. ACM 55(4), 2008](https://doi.org/10.1145/1391289.1391291)"}
             ]
@@ -549,7 +549,7 @@
         {
             "name": "GEOGRAPHY", "shortDescription": "Generalized geography",
             "description": "Two players take turns moving a token along the edges of a directed graph, never revisiting a vertex; whoever can't move loses. Does the first player have a winning strategy?",
-            "examples": {"yes": "One edge, from the start to another vertex: the first player moves along it, and the second is stuck.", "no": "A start vertex with no edges: the first player is stuck."},
+            "examples": {"yes": "Start at $$s$$, with edges $$s \\to a$$, $$s \\to b$$ and $$b \\to c$$: the first player moves to $$a$$, and the second is stuck (moving to $$b$$ would lose).", "no": "Start at $$s$$, with edges $$s \\to a \\to b$$: the first player must move to $$a$$, the second moves to $$b$$, and the first is stuck.", "yesGraph": {"vertices": [[0, 0.35], [0.8, 0], [0.8, 0.7], [1.6, 0.7]], "edges": [[0, 1], [0, 2], [2, 3]], "highlight": [[0, 1]], "directed": true, "labels": ["s", "a", "b", "c"]}, "noGraph": {"vertices": [[0, 0.35], [0.8, 0.35], [1.6, 0.35]], "edges": [[0, 1], [1, 2]], "directed": true, "labels": ["s", "a", "b"]}},
             "facts": [
                 {"class": "PSPACE", "kind": "complete", "source": "[T. Schaefer, On the complexity of some two-person perfect-information games, J. Comput. Syst. Sci. 16(2), 1978](https://doi.org/10.1016/0022-0000(78)90045-4)"}
             ]
