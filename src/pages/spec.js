@@ -23,6 +23,7 @@ const SpecPage = () => {
     const consequenceGraphRef = useRef();
 
     const [tickedNodes, changeTicked] = useTickedClasses(["P", "NP", "BPP", "PSPACE", "EXP"]); //these are the default selected nodes for now
+    const [layoutKey, setLayoutKey] = useState(0);
     const [hypotheses, setHypotheses] = useState([]); //drawn inclusions, as {from, to}
 
     const consequences = useMemo(() => deriveInclusions(known, hypotheses, conditionals), [hypotheses]);
@@ -50,15 +51,15 @@ const SpecPage = () => {
                 <NavComp />
 
                 <div className="spec-mid">
-                    <ClassGraphComp tickedNodes={tickedNodes} onTick={changeTicked} inclusions={known} graphRef={hypothesisGraphRef} extraEdges={hypothesisEdges} options={drawingOptions} />
+                    <ClassGraphComp tickedNodes={tickedNodes} onTick={changeTicked} inclusions={known} graphRef={hypothesisGraphRef} layoutKey={layoutKey} extraEdges={hypothesisEdges} options={drawingOptions} />
                 </div>
 
                 <div className="spec-right">
-                    <ClassGraphComp tickedNodes={tickedNodes} onTick={changeTicked} inclusions={consequences} graphRef={consequenceGraphRef} />
+                    <ClassGraphComp tickedNodes={tickedNodes} onTick={changeTicked} inclusions={consequences} graphRef={consequenceGraphRef} layoutKey={layoutKey} />
                 </div>
 
                 <CheckFormComp comp_dict={comp_dict} ticked={tickedNodes} changeFunc={changeTicked} />
-                <ControlButtonComp graphRef={consequenceGraphRef}>
+                <ControlButtonComp graphRef={consequenceGraphRef} onResetLayout={() => setLayoutKey((key) => key + 1)}>
                     <Button onClick={() => hypothesisGraphRef.current.addEdgeMode()}>Draw hypothesis</Button>
                     <Button onClick={() => setHypotheses([])}>Clear hypotheses</Button>
                 </ControlButtonComp>

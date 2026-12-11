@@ -25,6 +25,7 @@ export class ControlButtonComp extends Component {
             <div className='button-panel'>
              <ButtonGroup vertical>
                 <Button onClick={() => recentreGraph(this.props.graphRef.current)}>Recentre</Button>
+                <Button onClick={this.props.onResetLayout}>Reset layout</Button>
                 <Button>Settings</Button>
                 
                 
