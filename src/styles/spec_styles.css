@@ -17,42 +17,15 @@
   border-left: 1px solid rgba(0, 0, 0, 0.13);
 }
 
-/* what each graph shows, at its top */
-.spec-caption {
-  position: absolute;
-  z-index: 2;
-  top: 62px;
-  width: 100%;
-  text-align: center;
-  pointer-events: none; /* so it doesn't block dragging the graph */
-}
-
-.spec-caption-title {
-  font-size: 1.3em;
-  font-weight: 600;
-}
-
-.spec-caption-subtitle {
-  font-size: 0.85em;
-  color: #666666;
-}
-
-/* "⊢" on the line between the graphs: the hypotheses entail the implications */
+/* "⊢" (hypotheses_styles.css) halfway down the line between the graphs */
 .spec-turnstile {
-  position: absolute;
-  z-index: 2;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  padding: 4px 0;
-  font-size: 3em;
-  line-height: 1;
-  background-color: #FFFFFF;
-  pointer-events: none;
 }
 
-/* the toggle between drawing inclusions and exclusions, at the hypotheses' top right */
-.spec-kind-toggle {
+/* the tools for moving classes or drawing hypotheses, at the hypotheses' top right */
+.spec-tools {
   position: absolute;
   z-index: 2;
   top: 62px;

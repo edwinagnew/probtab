@@ -1,18 +1,49 @@
 /* components/hypotheses.js */
 
-/* the toggle between drawing inclusions and exclusions, checked in the colour it draws in */
-.hypothesis-kind .btn {
+/* the palette of tools: grey, with the chosen one filled in the colour it draws in */
+.hypothesis-tools .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  padding: 1px 7px;
+  font-size: 0.95em;
+  color: #888888;
   background-color: #FFFFFF;
+  border-color: #CCCCCC;
 }
 
-.hypothesis-kind .btn-check:checked + .hypothesis-kind-inclusion {
+.hypothesis-tools .btn:hover {
+  color: #333333;
+  background-color: #F2F2F2;
+  border-color: #CCCCCC;
+}
+
+.hypothesis-tools svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hypothesis-tools .btn-check:checked + .btn {
   color: #FFFFFF;
+}
+
+.hypothesis-tools .btn-check:checked + .hypothesis-tool-move {
+  background-color: #777777;
+  border-color: #777777;
+}
+
+.hypothesis-tools .btn-check:checked + .hypothesis-tool-inclusion {
   background-color: #2f7d4a; /* HYPOTHETICAL_INCLUSION_COLOUR (utils.js) */
   border-color: #2f7d4a;
 }
 
-.hypothesis-kind .btn-check:checked + .hypothesis-kind-exclusion {
-  color: #FFFFFF;
+.hypothesis-tools .btn-check:checked + .hypothesis-tool-exclusion {
   background-color: #b23b3b; /* HYPOTHETICAL_EXCLUSION_COLOUR (utils.js) */
   border-color: #b23b3b;
 }
@@ -35,4 +66,35 @@
 
 .contradictions > div + div {
   margin-top: 4px;
+}
+
+/* what each graph shows, at its top */
+.graph-caption {
+  position: absolute;
+  z-index: 2;
+  top: 62px;
+  width: 100%;
+  text-align: center;
+  pointer-events: none; /* so it doesn't block dragging the graph */
+}
+
+.graph-caption-title {
+  font-size: 1.3em;
+  font-weight: 600;
+}
+
+.graph-caption-subtitle {
+  font-size: 0.85em;
+  color: #666666;
+}
+
+/* "⊢" on the line between hypotheses and their implications: the one entails the other */
+.turnstile {
+  position: absolute;
+  z-index: 2;
+  padding: 4px 0;
+  font-size: 3em;
+  line-height: 1;
+  background-color: #FFFFFF;
+  pointer-events: none;
 }

@@ -1,5 +1,5 @@
-// Controls and notices for reasoning under hypotheses: choosing which kind of
-// hypothesis to draw, listing hypotheses, and warning of contradictions.
+// Controls and notices for reasoning under hypotheses (conditionalWorld.js): choosing
+// whether to draw hypotheses, and of which kind, listing hypotheses, and warning of contradictions.
 
 import React from "react";
 
@@ -7,24 +7,40 @@ import ToggleButton from "react-bootstrap/ToggleButton";
 import ToggleButtonGroup from "react-bootstrap/ToggleButtonGroup";
 
 import { INCLUSION, EXCLUSION, cheapestPath, isHypotheticalStep } from "../relations";
+import { MOVE } from "../conditionalWorld";
 import { hypothesisColour } from "../utils";
 import { RichText, texRelation } from "./details";
 
 import "../styles/hypotheses_styles.css";
 
-const KIND_NAMES = { [INCLUSION]: "inclusion", [EXCLUSION]: "exclusion" };
+// the tools for the hypotheses' graph: each one's name (for its class), symbol or icon, and tooltip
+const TOOLS = [
+  { tool: MOVE, name: "move", label: <svg viewBox="0 0 16 16" aria-label="Move"><path d="M8 1.5v13M1.5 8h13M6 3.5l2-2 2 2M6 12.5l2 2 2-2M3.5 6l-2 2 2 2M12.5 6l2 2-2 2" /></svg>, tip: "Move: drag classes around" },
+  { tool: INCLUSION, name: "inclusion", label: INCLUSION, tip: "Assume an inclusion: an arrow from A to B assumes A ⊆ B" },
+  { tool: EXCLUSION, name: "exclusion", label: EXCLUSION, tip: "Assume an exclusion: an arrow from A to B assumes A ⊄ B" },
+];
 
-// a segmented toggle between drawing inclusions (⊆) and exclusions (⊄)
-export const HypothesisKindToggle = ({ kind, onChange }) => (
-  <ToggleButtonGroup type="radio" name="hypothesis-kind" size="sm" className="hypothesis-kind" value={kind} onChange={onChange}>
-    {[INCLUSION, EXCLUSION].map((option) => (
-      <ToggleButton key={option} id={"hypothesis-kind-" + KIND_NAMES[option]} value={option} variant="outline-secondary"
-        className={"hypothesis-kind-" + KIND_NAMES[option]}>
-        {option} {KIND_NAMES[option]}
+// what a graph shows, at its top
+export const GraphCaption = ({ title, subtitle }) => (
+  <div className="graph-caption">
+    <div className="graph-caption-title">{title}</div>
+    {subtitle && <div className="graph-caption-subtitle">{subtitle}</div>}
+  </div>
+);
+
+// a small palette of tools for the hypotheses' graph: moving classes, or drawing inclusions (⊆) or exclusions (⊄)
+export const HypothesisTools = ({ tool, onChange }) => (
+  <ToggleButtonGroup type="radio" name="hypothesis-tool" size="sm" className="hypothesis-tools" value={tool} onChange={onChange}>
+    {TOOLS.map(({ tool: option, name, label, tip }) => (
+      <ToggleButton key={name} id={"hypothesis-tool-" + name} value={option} variant="outline-secondary" className={"hypothesis-tool-" + name} title={tip}>
+        {label}
       </ToggleButton>
     ))}
   </ToggleButtonGroup>
 );
+
+// what dragging on the hypotheses' graph does with `tool`
+export const toolHint = (tool) => (tool === MOVE ? "Drag classes to move them" : "Draw an arrow from A to B to assume A " + tool + " B");
 
 // hypotheses ({from, kind, to}) in a line, each in its colour, e.g. "Also assuming: NP ⊆ P, P ⊄ NC"
 export const HypothesisList = ({ label, hypotheses }) => (
