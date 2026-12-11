@@ -43,14 +43,16 @@ const mentionIcons = {
   open: <path d="M13.5 9v4.5h-11v-11H7M10 2.5h3.5V6M13.5 2.5 7.5 8.5" />,
 };
 
-const MentionButton = ({ name, drawn, onMention }) => {
-  const label = (drawn ? "Open " : "Add to the graph: ") + name;
-  return (
-    <button className="mention" title={label} aria-label={label} onClick={(event) => onMention(name, clickPoint(event))}>
-      <svg viewBox="0 0 16 16" aria-hidden="true">{mentionIcons[drawn ? "open" : "add"]}</svg>
-    </button>
-  );
-};
+// a tiny icon button after a name: "add" it to the graph, or "open" its popup
+const IconButton = ({ icon, label, onClick }) => (
+  <button className="mention" title={label} aria-label={label} onClick={(event) => onClick(clickPoint(event))}>
+    <svg viewBox="0 0 16 16" aria-hidden="true">{mentionIcons[icon]}</svg>
+  </button>
+);
+
+const MentionButton = ({ name, drawn, onMention }) => (
+  <IconButton icon={drawn ? "open" : "add"} label={(drawn ? "Open " : "Add to the graph: ") + name} onClick={(point) => onMention(name, point)} />
+);
 
 // a class's definitions, problems and notes. open(kind, key, point) opens another popup
 export const ClassDetails = ({ name, ticked, onMention, open }) => {
@@ -88,7 +90,8 @@ const ClassProblems = ({ name, open }) => {
       <ul>
         {facts.map(({ problem, fact }) => (
           <li key={problem.name}>
-            <button className="problem-chip" onClick={(event) => open("problem", problem.name, clickPoint(event))}>{problem.name}</button>
+            {problem.name}
+            <IconButton icon="open" label={"Open " + problem.name} onClick={(point) => open("problem", problem.name, point)} />
             {fact.kind === "complete" && " (complete)"}: {problem.shortDescription}
           </li>
         ))}
