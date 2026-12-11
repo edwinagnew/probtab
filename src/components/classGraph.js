@@ -22,7 +22,6 @@ import { GraphComp } from "./graph";
 // a constant, so the default doesn't count as a change on every render
 const NO_EDGES = [];
 const NO_EXCLUSIONS = [];
-const EMPTY_GRAPH = { nodes: [], edges: [] };
 
 // arrowheads at both ends for "="
 const arrowEnds = (isEquality) => (isEquality ? ["to", "from"] : ["to"]);
@@ -88,16 +87,14 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, exclusions = N
     closeTabsWhere((tab) => tab.kind === "edge" && !(tab.key in edgeDict)); //their edge is gone
   }, [edgeDict, closeTabsWhere]);
 
-  //the ticked classes and the relevant edges between them, as vis-network draws them;
-  //nothing until the font has loaded, as nodes are sized to their labels in it
+  //the ticked classes and the relevant edges between them, as vis-network draws them
   const graph = useMemo(() => {
-    if (!fontLoaded) return EMPTY_GRAPH;
     const levels = graphLevels(tickedClasses, edges);
     return {
       nodes: tickedClasses.map((name) => classNode(name, levels.get(name))),
       edges: curveParallelEdges([...edges.map(drawnEdge), ...separations.map(drawnSeparation), ...extraEdges]),
     };
-  }, [tickedClasses, edges, separations, extraEdges, fontLoaded]);
+  }, [tickedClasses, edges, separations, extraEdges]);
 
   //a class mentioned in a description: adds it to the graph, or opens it if it's there
   const showMentioned = (name, point) => {
@@ -170,7 +167,9 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, exclusions = N
 
   return (
     <>
-      <GraphComp key={layoutKey} graphRef={graphRef} graph={curvedGraph} events={events} onDrawEdge={onDrawEdge}/>
+      {/* only once the font has loaded, as nodes are sized to their labels in it, and vis-network
+          fits the view to the graph it starts with */}
+      {fontLoaded && <GraphComp key={layoutKey} graphRef={graphRef} graph={curvedGraph} events={events} onDrawEdge={onDrawEdge}/>}
 
       {[...windows].sort((a, b) => a.id - b.id).map((win) => {
         const tabs = win.tabs.map((tab) => ({ id: tab.id, title: popupContents(tab)[0] }));

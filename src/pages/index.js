@@ -19,6 +19,7 @@ import { PresetsComp } from "../components/presets";
 import { WorldPanel } from "../components/worldPanel";
 import { DEFAULT_CLASSES } from "../presets";
 import { useUrlParam, classesParam, flagParam } from "../urlState";
+import { recentreGraph } from "../utils";
 
 // whether `value` has ever been true
 function useHasBeenTrue(value) {
@@ -42,6 +43,12 @@ const IndexPage = () => {
   const world = useConditionalWorld(tickedNodes, isWorldOpen);
   const hasOpenedWorld = useHasBeenTrue(isWorldOpen);
 
+  // vis-network keeps its zoom in proportion to the canvas's width as the stage resizes, so once
+  // the stage has slid to make room for the conditional world, or taken it back, the graph is fitted to it
+  const fitOnceSettled = (event) => {
+    if (event.target === event.currentTarget && event.propertyName === "left" && graphRef.current) recentreGraph(graphRef.current);
+  };
+
   return (
       <main>
 
@@ -54,7 +61,7 @@ const IndexPage = () => {
           )}
           <div className="turnstile world-turnstile" aria-hidden="true">⊢</div>
 
-          <div className="inspect-stage">
+          <div className="inspect-stage" onTransitionEnd={fitOnceSettled}>
             {isWorldOpen && (
               <>
                 <GraphCaption title="Implications"/>
@@ -67,11 +74,13 @@ const IndexPage = () => {
               graphRef={graphRef} layoutKey={layoutKey}/>
           </div>
 
-          <PresetsComp onChoose={setTickedNodes}/>
-          <CheckFormComp ticked={tickedNodes} changeFunc={changeTicked}/>
-          <ControlButtonComp graphRef={graphRef} onResetLayout={() => setLayoutKey((key) => key + 1)}>
-            <Button active={isWorldOpen} aria-pressed={isWorldOpen} onClick={() => setWorldOpen((isOpen) => !isOpen)}>Conditional world</Button>
-          </ControlButtonComp>
+          <div className="inspect-controls">
+            <ControlButtonComp graphRef={graphRef} onResetLayout={() => setLayoutKey((key) => key + 1)}>
+              <Button active={isWorldOpen} aria-pressed={isWorldOpen} onClick={() => setWorldOpen((isOpen) => !isOpen)}>Conditional world</Button>
+            </ControlButtonComp>
+            <PresetsComp onChoose={setTickedNodes}/>
+            <CheckFormComp ticked={tickedNodes} changeFunc={changeTicked}/>
+          </div>
 
         </div>
 

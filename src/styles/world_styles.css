@@ -50,7 +50,50 @@
   }
 }
 
-/* the controls' column, which the panel slides in from behind (the controls are over it, at z-index 2) */
+/* the controls: the buttons, presets and class list (panel_styles.css, form_styles.css), in a column at the
+   left, over the graph at its foot, or once the conditional world is open, from its top with the class list
+   taking the rest of its height */
+.inspect-controls {
+  position: absolute;
+  z-index: 2;
+  top: 56px; /* under the navbar */
+  bottom: 0;
+  left: 0;
+  width: var(--controls-width);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  pointer-events: none; /* so that the graph can be dragged around them */
+}
+
+.inspect-controls > * {
+  position: static;
+  flex: none;
+  pointer-events: auto;
+}
+
+.inspect-controls .button-panel {
+  align-self: flex-start;
+}
+
+.inspect-controls .presets-container {
+  margin: 0 10px;
+}
+
+.inspect-controls .checkbox-container {
+  margin-top: 0; /* just under the presets */
+}
+
+.world-open .inspect-controls {
+  justify-content: flex-start;
+}
+
+.world-open .inspect-controls .checkbox-container {
+  flex: auto;
+  height: auto;
+}
+
+/* the controls' column, which the panel slides in from behind (the controls are over it) */
 .world-open::after {
   content: "";
   position: absolute;
@@ -104,11 +147,16 @@
   background-color: #FFFFFF;
 }
 
-/* "⊢" (hypotheses_styles.css) on the line between the panel and the main graph, level with their titles */
+/* "⊢" (hypotheses_styles.css) on the line between the panel and the main graph, level with their titles
+   (.graph-caption-title), and a little larger */
 .world-turnstile {
-  top: 58px;
+  top: 62px;
   left: var(--implications-left);
   transform: translateX(-50%);
+  padding: 0 4px;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.95rem; /* the titles' */
   opacity: 0;
   transition: opacity 150ms;
 }
