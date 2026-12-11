@@ -71,31 +71,33 @@ div.vis-tooltip {
     line-height: 1.4;
 }
 
-/* zoomed-in view of a class: its problems as a Venn diagram over the graph */
-.class-zoom {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
+/* zoomed-in view of a class (components/classZoom.js): its problems as a Venn diagram */
+.zoom-diagram {
     display: flex;
+    justify-content: safe center;
+    padding: 4px;
+}
+
+.zoom-toggles {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
-    overflow: auto;
-    padding: 80px 20px 280px;
-    background-color: #FFFFFF;
-    background-image: radial-gradient(rgba(0, 0, 0, 0.13) 1.2px, transparent 1.4px);
-    background-size: 36px 36px;
-    animation: zoom-in 0.35s ease-out;
+    gap: 4px;
+    margin-bottom: 10px;
 }
 
-@keyframes zoom-in {
-    from { opacity: 0; transform: scale(0.2); }
-    to { opacity: 1; transform: scale(1); }
+.zoom-toggle {
+    border: 1px solid #BBBBBB;
+    border-radius: 12px;
+    background: #FFFFFF;
+    color: #888888;
+    padding: 0 8px;
+    font-size: 0.85em;
 }
 
-.zoom-back {
-    position: absolute;
-    top: 70px;
-    left: 16px;
+.zoom-toggle.shown {
+    border-color: #000000;
+    color: #000000;
 }
 
 .zoom-region {
@@ -103,7 +105,7 @@ div.vis-tooltip {
     flex-direction: column;
     align-items: center;
     gap: 10px;
-    padding: 28px 64px 40px;
+    padding: 18px 36px 28px;
     border: 1px solid #555555;
     border-radius: 50%;
     background-color: rgba(255, 255, 255, 0.7);

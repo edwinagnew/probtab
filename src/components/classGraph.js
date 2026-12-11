@@ -1,27 +1,24 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
+
+import { InlineTex } from "react-tex";
 
 import { makeTooltip, EDGE_COLOUR } from "../utils";
 import { drawArrowheads } from "../arrowheads";
 import { edgeCurves } from "../edgeCurves";
-import { comp_dict, classNames } from "../classes";
+import { comp_dict, classNames, texName } from "../classes";
+import { problemNamed } from "../problems";
 import { texNode, NODE_FONT } from "../texNode";
 import { dotGridDrawer } from "../dotGrid";
 import { graphEdges, graphLevels } from "../graphEdges";
 
-import { NodeSidePaneComp, EdgeSidePaneComp, ProblemSidePaneComp } from "./sidePanes";
+import { ClassTitle, ClassDetails, ProblemDetails, EdgeDetails, texRelation } from "./details";
 import { ClassZoomComp } from "./classZoom";
+import { Popup, usePopups } from "./popup";
 import { GraphComp } from "./graph";
-
-// width of the side panes (bootstrap's default offcanvas width), used to keep a selection visible beside them
-const SIDE_PANE_WIDTH = 400;
 
 export const HYPOTHETICAL_COLOUR = "#e8590c";
 
-// how long the camera takes to fly into or out of a class
-const ZOOM_MS = 500;
-
-// how long a click waits before moving the camera, in case it's the first of a double click
-const DOUBLE_CLICK_MS = 250;
+const ZOOM_SIZE = { width: 640, height: 560 };
 
 // a constant, so the default doesn't count as a change on every render
 const NO_EDGES = [];
@@ -29,19 +26,19 @@ const NO_EDGES = [];
 // arrowheads at both ends for "="
 const arrowEnds = (isEquality) => (isEquality ? ["to", "from"] : ["to"]);
 
-//draws the ticked classes and the relations between them that follow from `inclusions`, with side panes explaining them
+// vis-network's hover tooltip lingers after a click, so it's hidden by hand
+const hideTooltip = () => {
+  for (const tooltip of document.getElementsByClassName("vis-tooltip")) tooltip.style.visibility = "hidden";
+};
+
+//draws the ticked classes and the relations between them that follow from `inclusions`, with popups explaining them
 //layoutKey: changing it lays the graph out afresh, undoing any dragging
 export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, graphRef, layoutKey, extraEdges = NO_EDGES, options = {} }) => {
 
-  const [selectedNode, setSelectedNode] = useState(""); //for keeping track of selection
-  const [selectedEdge, setSelectedEdge] = useState(""); //for keeping track of selection
   const [edgeDict, setEdgeDict] = useState({}); //edge id -> the classes it joins and the path explaining it
   const [graph, setGraph] = useState({nodes: [], edges: []});
   const [curves, setCurves] = useState({}); //edge id -> curve, for edges that would pass behind a node
-  const [zoomedClass, setZoomedClass] = useState(""); //class whose problems are shown over the graph
-  const [selectedProblem, setSelectedProblem] = useState(null);
-  const viewBeforeZoom = useRef(null);
-  const pendingFocus = useRef(null);
+  const { popups, open, close, focus, closeWhere } = usePopups();
 
   const [fontLoaded, setFontLoaded] = useState(false); //nodes sized before the font loaded need resizing
 
@@ -77,9 +74,7 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, graphRef, layo
       };
     });
 
-    //closes side panes whose node or edge is no longer drawn
-    if (!tickedClasses.includes(selectedNode)) setSelectedNode("");
-    if (!edges.some((edge) => edge.id === selectedEdge)) setSelectedEdge("");
+    closeWhere((popup) => popup.kind === "edge" && !edges.some((edge) => edge.id === popup.key)); //their edge is gone
 
     setEdgeDict(Object.fromEntries(edges.map((edge) => [edge.id, edge])));
     setGraph({
@@ -88,53 +83,17 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, graphRef, layo
     });
   };
 
-  //focuses on a class and opens its side pane
-  const showClass = (node) => {
-    //hide tooltip (otherwise lingers)
-    const tooltips = document.getElementsByClassName("vis-tooltip");
-    if (tooltips.length === 1){
-      const ttip = tooltips.item(0);
-      ttip.style.visibility = 'hidden';
-    }
-    else if (tooltips.length > 1){
-      console.warn("mutliple tooltips found, idk what do");
-      console.log(tooltips);
-    }
-
-    //focus onto selected node with offset to account for side pane
-    clearTimeout(pendingFocus.current);
-    pendingFocus.current = setTimeout(() => graphRef.current.focus(node, {
-      animation:{duration:450, easingFunction:"easeInOutQuad"},
-      offset: {x:-SIDE_PANE_WIDTH/4, y:0}
-    }), DOUBLE_CLICK_MS);
-
-    setSelectedNode(node);
+  //a class mentioned in a description: adds it to the graph, or opens it if it's there
+  const showMentioned = (name, point) => {
+    if (tickedNodes.includes(name)) open("class", name, point);
+    else onTick([name], true);
   };
 
-  //a class mentioned in a description: adds it to the graph, or goes to it if it's there
-  const showMentioned = (name) => {
-    if (!tickedNodes.includes(name)) {
-      onTick([name], true);
-    } else {
-      graphRef.current.selectNodes([name]);
-      showClass(name);
-    }
-  };
-
-  //flies into a class, then shows its problems
-  const zoomInto = (name) => {
-    const network = graphRef.current;
-    viewBeforeZoom.current = { position: network.getViewPosition(), scale: network.getScale() };
-    setSelectedNode("");
-    network.focus(name, { scale: 4, animation: { duration: ZOOM_MS, easingFunction: "easeInQuad" } });
-    setTimeout(() => setZoomedClass(name), ZOOM_MS * 0.6);
-  };
-
-  const zoomOut = () => {
-    setZoomedClass("");
-    setSelectedProblem(null);
-    graphRef.current.moveTo({ ...viewBeforeZoom.current, animation: { duration: ZOOM_MS, easingFunction: "easeOutQuad" } });
-  };
+  useEffect(() => {
+    const closeTopmost = (event) => event.key === "Escape" && popups.length > 0 && close(popups[popups.length - 1].id);
+    window.addEventListener("keydown", closeTopmost);
+    return () => window.removeEventListener("keydown", closeTopmost);
+  }, [popups, close]);
 
   //curves the edges that would pass behind a node, once nodes have settled
   const updateCurves = () => {
@@ -150,53 +109,55 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, graphRef, layo
   const events = {
     stabilized: updateCurves,
     dragEnd: updateCurves,
-    doubleClick: ({ nodes }) => {
-      if (nodes.length === 1) {
-        clearTimeout(pendingFocus.current); //zoom from where the double click was, not where the first click would pan to
-        zoomInto(nodes[0]);
-      }
+    // event.center: where the click was on screen
+    click: ({ nodes, edges, event }) => {
+      hideTooltip();
+      if (nodes.length > 0) open("class", nodes[0], event.center);
+      else if (edges.length > 0 && edges[0] in edgeDict) open("edge", edges[0], event.center); //extra edges have nothing to explain
+    },
+    doubleClick: ({ nodes, event }) => {
+      if (nodes.length === 0) return;
+      close("class:" + nodes[0]); //opened by the double click's first click
+      open("zoom", nodes[0], event.center);
     },
     beforeDrawing: dotGridDrawer(graphRef),
     afterDrawing: (ctx) => drawArrowheads(ctx, graphRef.current, curvedGraph.nodes, curvedGraph.edges),
-    selectNode: ({ nodes }) => showClass(nodes[0]),
-    deselectNode: () => {
-      setSelectedNode("");
-    },
-    selectEdge: ({ edges }) => {
+  };
 
-      const edge = edges[0];
-      if (!(edge in edgeDict)) return; //extra edges have nothing to explain
-
-      const [nodeA, nodeB] = graphRef.current.getConnectedNodes(edge);
-      const aPos = graphRef.current.getPosition(nodeA);
-      const bPos = graphRef.current.getPosition(nodeB);
-
-      graphRef.current.moveTo({ //zooms to halfway between two nodes
-        position: {x:(aPos.x + bPos.x)/2, y:(aPos.y + bPos.y)/2},
-
-        offset: {x:-SIDE_PANE_WIDTH/4, y:0},
-        animation: {
-          duration: 450,
-          easingFunction: "easeInOutQuad"
-        }
-      })
-
-      setSelectedEdge(edge);
-    },
-    deselectEdge: () => {
-      setSelectedEdge("");
+  // a popup's title and contents
+  const popupContents = ({ kind, key }) => {
+    switch (kind) {
+      case "class":
+        return [<ClassTitle name={key} />, <ClassDetails name={key} ticked={tickedNodes} onMention={showMentioned} open={open} />];
+      case "zoom":
+        return [<>Inside <InlineTex texContent={"$$" + texName(key) + "$$"} /></>, <ClassZoomComp name={key} inclusions={inclusions} ticked={tickedNodes} open={open} />];
+      case "problem":
+        return [problemNamed(key).name, <ProblemDetails problem={problemNamed(key)} />];
+      case "edge": {
+        const edge = edgeDict[key];
+        return [<InlineTex texContent={texRelation(edge.from, edge.to, edge.isEquality)} />, <EdgeDetails edge={edge} />];
+      }
+      default:
+        throw new Error("Unknown popup kind " + kind);
     }
   };
+
+  // popups are drawn in a fixed order (so focusing one doesn't move it in the page), stacked by when they were focused
+  const stacking = popups.map((popup) => popup.id);
 
   return (
     <>
       <GraphComp key={layoutKey} graphRef={graphRef} graph={curvedGraph} events={events} options={options}/>
 
-      <NodeSidePaneComp comp_dict={comp_dict} selectedNode={selectedNode} closePanel={() => setSelectedNode("")} ticked={tickedNodes} onMention={showMentioned} zoomInto={zoomInto} selectProblem={setSelectedProblem}/>
-      <EdgeSidePaneComp edge={edgeDict[selectedEdge]} closePanel={() => setSelectedEdge("")}/>
-      <ProblemSidePaneComp problem={selectedProblem} closePanel={() => setSelectedProblem(null)}/>
-
-      {zoomedClass && <ClassZoomComp name={zoomedClass} inclusions={inclusions} onClose={zoomOut} onSelectProblem={setSelectedProblem}/>}
+      {[...popups].sort((a, b) => a.id.localeCompare(b.id)).map((popup) => {
+        const [title, body] = popupContents(popup);
+        return (
+          <Popup key={popup.id} title={title} anchor={popup.anchor} size={popup.kind === "zoom" ? ZOOM_SIZE : undefined}
+            zIndex={100 + stacking.indexOf(popup.id)} onClose={() => close(popup.id)} onFocus={() => focus(popup.id)}>
+            {body}
+          </Popup>
+        );
+      })}
     </>
   );
 };
