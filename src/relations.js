@@ -1,6 +1,15 @@
-// Everything here works with inclusions ({from, to, ...}): an equality is two
-// inclusions, one each way. Hypotheses are inclusions too, and so are the
-// conclusions of conditional theorems.
+// Everything here works with inclusions ({from, to, ...}) and exclusions
+// ({from, to, ...}, meaning from ⊄ to). An equality is two inclusions, one each
+// way; a strict inclusion A ⊊ B is the inclusion A ⊆ B plus the exclusion B ⊄ A.
+// Hypotheses are inclusions or exclusions, and the conclusions of conditional
+// theorems are inclusions.
+
+// the two kinds of hypothesis, as they're written
+export const INCLUSION = "⊆";
+export const EXCLUSION = "⊄";
+
+// a hypothesis ({from, to}) as an inclusion or exclusion that's assumed
+export const assumed = ({ from, to }) => ({ from, to, isHypothesis: true, info: "Assumed: you drew it on the left." });
 
 // Known inclusions: the listed ones, plus each equality as two inclusions.
 export function knownInclusions({ inclusions, equalities }) {
@@ -14,12 +23,12 @@ export function knownInclusions({ inclusions, equalities }) {
   return [...inclusions, ...fromEqualities];
 }
 
-// All inclusions that follow from `known` plus `hypotheses` ({from, to}), using
+// All inclusions that follow from `known` plus inclusion `hypotheses` ({from, to}), using
 // `conditionals` ({if: [[from, to], ...], then: [[from, to], ...]}): every
 // conditional whose premises hold adds its conclusions, until nothing changes.
 // Added inclusions are marked isHypothesis, or derivedBy their conditional.
 export function deriveInclusions(known, hypotheses, conditionals) {
-  const inclusions = [...known, ...hypotheses.map(({ from, to }) => ({ from, to, isHypothesis: true, info: "Assumed: you drew it on the left." }))];
+  const inclusions = [...known, ...hypotheses.map(assumed)];
   let pending = conditionals;
   for (;;) {
     const holds = reachability(inclusions);
@@ -31,6 +40,84 @@ export function deriveInclusions(known, hypotheses, conditionals) {
       inclusions.push(...fresh.map(([from, to]) => ({ from, to, derivedBy: conditional, info: conditional.info, source: conditional.source })));
     }
   }
+}
+
+// Known exclusions: B ⊄ A for each strict inclusion A ⊊ B (one with a `strictness`).
+export function knownExclusions({ inclusions }) {
+  return inclusions
+    .filter((inclusion) => inclusion.strictness)
+    .map((inclusion) => ({ from: inclusion.to, to: inclusion.from, strictInclusion: inclusion, info: inclusion.strictness, source: inclusion.source }));
+}
+
+const pairKey = ({ from, to }) => JSON.stringify([from, to]);
+
+// All exclusions that follow from `exclusions`, given that `inclusions` hold, by two rules:
+// - widening: if X ⊄ Y, X ⊆ X' and Y' ⊆ Y, then X' ⊄ Y' (marked `widens`: X ⊄ Y);
+// - refuting: if a conditional with the single premise A ⊆ B concludes X ⊆ Y,
+//   and X ⊄ Y, then A ⊄ B (marked `refutes`: the conditional, `because`: X ⊄ Y).
+// Each exclusion is kept as first found, earlier `exclusions` first, so its
+// explanation is as short as can be. Widening a widened exclusion gives nothing
+// new, as inclusion is transitive, so it isn't tried.
+export function deriveExclusions(inclusions, exclusions, conditionals) {
+  const holds = reachability(inclusions);
+  const classes = [...new Set(inclusions.flatMap(({ from, to }) => [from, to]))];
+  const refutable = conditionals.filter((conditional) => conditional.if.length === 1);
+  const found = new Map();
+  const queue = [];
+  const add = (exclusion) => {
+    if (found.has(pairKey(exclusion))) return;
+    found.set(pairKey(exclusion), exclusion);
+    queue.push(exclusion);
+  };
+
+  exclusions.forEach(add);
+  while (queue.length > 0) {
+    const exclusion = queue.shift();
+    if (!exclusion.widens) {
+      const supersets = classes.filter((name) => holds(exclusion.from, name));
+      const subsets = classes.filter((name) => holds(name, exclusion.to));
+      for (const from of supersets) {
+        for (const to of subsets) add({ from, to, widens: exclusion });
+      }
+    }
+    for (const conditional of refutable) {
+      if (!conditional.then.some(([from, to]) => from === exclusion.from && to === exclusion.to)) continue;
+      const [[from, to]] = conditional.if;
+      add({ from, to, refutes: conditional, because: exclusion });
+    }
+  }
+  return [...found.values()];
+}
+
+// The `exclusions` X ⊄ Y for which X ⊆ Y holds too, each pair once. Checking
+// the exclusions assumed or known is enough: any derived from them that fails
+// makes one of them fail.
+export function contradictions(inclusions, exclusions) {
+  const holds = reachability(inclusions);
+  const failed = exclusions.filter(({ from, to }) => holds(from, to));
+  return failed.filter((exclusion, i) => failed.findIndex((other) => pairKey(other) === pairKey(exclusion)) === i);
+}
+
+// whether a step of a chain of inclusions holds only under the hypotheses
+export const isHypotheticalStep = (step) => Boolean(step.isHypothesis || step.derivedBy);
+
+// Why `exclusion` holds, given `inclusions`: {from, to, exclusion, isHypothetical} and,
+// unless it's assumed or known outright, the explanation of the exclusion it
+// follows from (`source`) and either the chains of inclusions it was widened by
+// (`paths`: X ⊆ X' and Y' ⊆ Y) or the conditional it refutes.
+export function explainExclusion(exclusion, inclusions) {
+  const { from, to } = exclusion;
+  if (exclusion.widens) {
+    const source = explainExclusion(exclusion.widens, inclusions);
+    const paths = [cheapestPath(source.from, from, inclusions), cheapestPath(to, source.to, inclusions)];
+    const isHypothetical = source.isHypothetical || paths.flat().some(isHypotheticalStep);
+    return { from, to, exclusion, source, paths, isHypothetical };
+  }
+  if (exclusion.refutes) {
+    const source = explainExclusion(exclusion.because, inclusions);
+    return { from, to, exclusion, source, conditional: exclusion.refutes, isHypothetical: source.isHypothetical };
+  }
+  return { from, to, exclusion, isHypothetical: Boolean(exclusion.isHypothesis) };
 }
 
 // Returns holds(a, b): whether a ⊆ b follows from `inclusions` by transitivity.

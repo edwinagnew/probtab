@@ -1,5 +1,5 @@
 import comp_json from "../knowledge/comp_classes.json";
-import { knownInclusions } from "./relations";
+import { knownInclusions, knownExclusions } from "./relations";
 import { problemFacts } from "./problems";
 
 //comp_dict is a dictionary with comp classes as keys and other info as values
@@ -34,6 +34,9 @@ export const classNames = Object.keys(comp_dict);
 export const texName = (name) => "\\mathsf{" + comp_dict[name].tex + "}";
 
 export const known = knownInclusions(comp_json.relations);
+
+// the exclusions known from strict inclusions
+export const knownSeparations = knownExclusions(comp_json.relations);
 
 export const conditionals = comp_json.relations.conditionals;
 
