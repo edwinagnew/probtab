@@ -10,6 +10,7 @@ export function getGraphOptions() {
   return {
     width: "100%",
     height: "100%",
+    autoResize: true, // react-graph-vis turns it off; keeps the canvas the size of its container as that changes
 
     nodes: {
       borderWidth: 0.5,
