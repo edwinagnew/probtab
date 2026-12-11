@@ -443,9 +443,22 @@
             {"classes":["NEXP", "MIP"], "complicatedness":4, "info":"$$MIP \\subseteq NEXP$$ is easy: guess the provers' strategies. The converse is the Babai-Fortnow-Lund theorem", "source":"L. Babai, L. Fortnow and C. Lund, Non-deterministic exponential time has two-prover interactive protocols, Comput. Complexity 1(1), 1991"},
             {"classes":["RE", "MIP^*"], "complicatedness":4, "info":"$$MIP^* \\subseteq RE$$ is easy: enumerate strategies of growing dimension. The converse reduces the halting problem to a nonlocal game, via compression of games", "source":"Z. Ji, A. Natarajan, T. Vidick, J. Wright and H. Yuen, MIP* = RE, arXiv:2001.04383, 2020; Commun. ACM 64(11), 2021"}
         ],
-        "collapses":
+        "conditionals":
         [
-            {"if": ["NP", "P"], "then": ["PH", "P"], "info":{"proof": "polynomial hierarchy collapse"}}
+            {"if":[["NP", "P"]], "then":[["coNP", "P"]], "info":"P is closed under complement, so if every NP problem is in P then so is every coNP problem", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2"},
+            {"if":[["coNP", "P"]], "then":[["NP", "P"]], "info":"P is closed under complement, so if every coNP problem is in P then so is every NP problem", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2"},
+            {"if":[["NP", "P"]], "then":[["PH", "P"]], "info":"The polynomial hierarchy collapses: each level is NP with an oracle for the level below, which is P", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 5"},
+            {"if":[["NP", "coNP"]], "then":[["coNP", "NP"]], "info":"Taking complements of $$NP \\subseteq coNP$$", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2"},
+            {"if":[["coNP", "NP"]], "then":[["NP", "coNP"]], "info":"Taking complements of $$coNP \\subseteq NP$$", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2"},
+            {"if":[["NP", "coNP"]], "then":[["PH", "NP"]], "info":"If $$NP = coNP$$ the polynomial hierarchy collapses to its first level", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 5"},
+            {"if":[["Σ2P", "Π2P"]], "then":[["Π2P", "Σ2P"], ["PH", "Σ2P"]], "info":"If $$\\Sigma_2P = \\Pi_2P$$ the polynomial hierarchy collapses to its second level", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 5"},
+            {"if":[["Π2P", "Σ2P"]], "then":[["Σ2P", "Π2P"], ["PH", "Σ2P"]], "info":"If $$\\Sigma_2P = \\Pi_2P$$ the polynomial hierarchy collapses to its second level", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 5"},
+            {"if":[["NP", "BPP"]], "then":[["NP", "RP"]], "info":"If NP is in BPP then NP = RP", "source":"K. Ko, Some observations on the probabilistic algorithms and NP-hard problems, Inf. Process. Lett. 14(1), 1982"},
+            {"if":[["NP", "BPP"]], "then":[["PH", "BPP"]], "info":"If NP is in BPP then so is the whole polynomial hierarchy", "source":"S. Zachos, Probabilistic quantifiers and games, J. Comput. Syst. Sci. 36(3), 1988"},
+            {"if":[["coNP", "AM"]], "then":[["PH", "Σ2P"], ["PH", "Π2P"]], "info":"If coNP has Arthur-Merlin protocols, the polynomial hierarchy collapses to $$\\Sigma_2P \\cap \\Pi_2P$$", "source":"R. Boppana, J. Håstad and S. Zachos, Does co-NP have short interactive proofs?, Inf. Process. Lett. 25(2), 1987"},
+            {"if":[["NP", "P"]], "then":[["NEXP", "EXP"]], "info":"By padding: an exponential-time problem padded to exponential length becomes a polynomial-time one", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2"},
+            {"if":[["P", "L"]], "then":[["EXP", "PSPACE"]], "info":"By padding, as for $$P = NP \\implies EXP = NEXP$$", "source":"Complexity Zoo, EXP: https://complexityzoo.net/Complexity_Zoo:E#exp"},
+            {"if":[["PP", "P"]], "then":[["P^{#P}", "P"]], "info":"$$P^{\\#P} = P^{PP}$$, which is $$P^P = P$$ if PP = P", "source":"Complexity Zoo, P^#P: https://complexityzoo.net/Complexity_Zoo:P#psharpp"}
         ]
     }
 }
