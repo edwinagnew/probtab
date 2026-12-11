@@ -540,6 +540,38 @@
             "facts": [
                 {"class": "RE", "kind": "complete", "source": "[A. Turing, On computable numbers, with an application to the Entscheidungsproblem, Proc. Lond. Math. Soc. 42, 1937](https://doi.org/10.1112/plms/s2-42.1.230); M. Sipser, Introduction to the Theory of Computation, 3rd ed., 2012, Ch. 5", "info": "Undecidable, so not in R."}
             ]
+        },
+
+        {
+            "name": "Σ2SAT", "shortDescription": "∃∀ satisfiability",
+            "description": "Given a Boolean formula $$\\varphi(x, y)$$, is there an $$x$$ such that $$\\varphi(x, y)$$ is true for every $$y$$?",
+            "facts": [
+                {"class": "Σ2P", "kind": "complete", "source": "[L. Stockmeyer, The polynomial-time hierarchy, Theor. Comput. Sci. 3(1), 1976](https://doi.org/10.1016/0304-3975(76)90061-x); [C. Wrathall, Complete sets and the polynomial-time hierarchy, Theor. Comput. Sci. 3(1), 1976](https://doi.org/10.1016/0304-3975(76)90062-1)"}
+            ]
+        },
+
+        {
+            "name": "Π2SAT", "shortDescription": "∀∃ satisfiability",
+            "description": "Given a Boolean formula $$\\varphi(x, y)$$, is there, for every $$x$$, a $$y$$ such that $$\\varphi(x, y)$$ is true?",
+            "facts": [
+                {"class": "Π2P", "kind": "complete", "source": "[L. Stockmeyer, The polynomial-time hierarchy, Theor. Comput. Sci. 3(1), 1976](https://doi.org/10.1016/0304-3975(76)90061-x); [C. Wrathall, Complete sets and the polynomial-time hierarchy, Theor. Comput. Sci. 3(1), 1976](https://doi.org/10.1016/0304-3975(76)90062-1)"}
+            ]
+        },
+
+        {
+            "name": "MIN-FORMULA", "shortDescription": "Minimum equivalent expression",
+            "description": "Given a Boolean formula and a number $$k$$, is there an equivalent formula of size at most $$k$$?",
+            "facts": [
+                {"class": "Σ2P", "kind": "complete", "source": "[D. Buchfuhrer and C. Umans, The complexity of Boolean formula minimization, J. Comput. Syst. Sci. 77(1), 2011](https://doi.org/10.1016/j.jcss.2010.06.011)"}
+            ]
+        },
+
+        {
+            "name": "CAPP", "shortDescription": "Circuit acceptance probability",
+            "description": "Given a Boolean circuit, is the fraction of inputs it accepts at least $$2/3$$, or at most $$1/3$$ (promised to be one or the other)? No natural problem is known to be in BPP but not in RP or coRP; this promise problem is the standard example of one.",
+            "facts": [
+                {"class": "BPP", "kind": "member", "source": "[O. Goldreich, In a world of P=BPP, Studies in Complexity and Cryptography, 2011](https://doi.org/10.1007/978-3-642-22670-0_20)", "info": "Estimate the fraction by sampling random inputs. A promise problem: complete for the promise version of BPP, so derandomising it would show P = BPP."}
+            ]
         }
     ],
 
