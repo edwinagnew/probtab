@@ -7,7 +7,7 @@ import {getGraphOptions } from '../utils';
 export class GraphComp extends Component {
     render() {
 
-        const options = getGraphOptions();
+        const options = { ...getGraphOptions(), ...this.props.options };
         
         return (
 

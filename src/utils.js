@@ -1,17 +1,14 @@
 
 
-import comp_json from "../knowledge/comp_classes.json"
-
 const FAKE_INFINITY = 100000;
-const json_edges = comp_json["relations"]["inclusions"];
 
 
   
-  export function build_weighted_connectivities() {
+  export function build_weighted_connectivities(edges) {
     //builds 2d dictionary 
   
     const cons = {};
-    for (const e of json_edges){
+    for (const e of edges){
       if (cons[e.from] === undefined){
         cons[e.from] = [];
       }
@@ -73,6 +70,22 @@ const json_edges = comp_json["relations"]["inclusions"];
     return [best_path, best_cost];
   }
 
+
+  //edges to draw between the displayed nodes, each with the best path explaining it
+  export function displayEdges(cons, displayed) {
+    const edges = [];
+    for (const n1 of displayed){
+      for (const n2 of displayed){
+        if (n1 !== n2 && is_connected(cons, n1, n2)){
+          const [best_path, best_cost] = best_connect(cons, displayed, n1, n2);
+          if (best_cost >= 0){ //otherwise intentionally avoided
+            edges.push({ from: n1, to: n2, path: best_path });
+          }
+        }
+      }
+    }
+    return edges;
+  }
 
   export function getGraphOptions() {
     return {

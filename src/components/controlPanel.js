@@ -35,6 +35,8 @@ export class ControlButtonComp extends Component {
                 >
                     <Button>Keyboard</Button>
                 </OverlayTrigger>
+
+                {this.props.children}
                 
             </ButtonGroup>
           </div> 

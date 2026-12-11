@@ -8,29 +8,24 @@ import Offcanvas from 'react-bootstrap/Offcanvas';
 
 import { makeTexSafe } from '../utils';
 
-// Shows one class, or several equal classes merged into one node
 export class NodeSidePaneComp extends Component {
     render() {
-      const { selectedClasses, comp_dict, openPanel, closePanel } = this.props;
-      const isMerged = selectedClasses.length > 1;
+      const { selectedNode, comp_dict, closePanel } = this.props;
 
       return (
         <div>
-          <Offcanvas show={openPanel} scroll={true} backdrop={false} onHide={closePanel} placement='end' id="offCanvasNodeComp">
-            {selectedClasses.length > 0 ? (
+          <Offcanvas show={selectedNode !== ""} scroll={true} backdrop={false} onHide={closePanel} placement='end' id="offCanvasNodeComp">
+            {comp_dict[selectedNode] ? (
               <>
                 <Offcanvas.Header closeButton>
-                  <Offcanvas.Title>{selectedClasses.join(" = ")}</Offcanvas.Title>
+                  <Offcanvas.Title>{selectedNode}</Offcanvas.Title>
                   <br></br>
-                  <div>({selectedClasses.map((name) => comp_dict[name].shortDescription).join(" = ")})</div>
+                  <div>({comp_dict[selectedNode].shortDescription})</div>
                 </Offcanvas.Header>
                 <Offcanvas.Body>
-                  {selectedClasses.map((name) => (
-                    <div className="panel-container" key={name}>
-                      {isMerged && <h5>{name}</h5>}
-                      <ClassDetails cls={comp_dict[name]} />
-                    </div>
-                  ))}
+                  <div className="panel-container">
+                    <ClassDetails cls={comp_dict[selectedNode]} />
+                  </div>
                 </Offcanvas.Body>
               </>
             ) : (
@@ -68,14 +63,14 @@ export class NodeSidePaneComp extends Component {
     </>
   );
 
-  // e.g. ["PSPACE", "IP"] -> "\mathsf{PSPACE} = \mathsf{IP}"
-  const texClasses = (names) => names.map((name) => "\\mathsf{" + makeTexSafe(name) + "}").join(" = ");
+  // e.g. texRelation("P", "NP") -> "$$\mathsf{P} \subseteq \mathsf{NP}$$"
+  const texRelation = (from, to, isEquality) =>
+    "$$\\mathsf{" + makeTexSafe(from) + "}" + (isEquality ? " = " : " \\subseteq ") + "\\mathsf{" + makeTexSafe(to) + "}$$";
 
   export class EdgeSidePaneComp extends Component {
     render() {
-      const { selectedEdge, edgeDict, openPanel, closePanel } = this.props;
-      const edge = edgeDict[selectedEdge];
-  
+      const { edge, closePanel } = this.props;
+
       const complicatedness_dict = {
         0: "Trivial",
         1: "Easy",
@@ -83,13 +78,13 @@ export class NodeSidePaneComp extends Component {
         3: "Hard",
         4: "Very Hard"
       };
-  
+
       return (
-        <Offcanvas show={openPanel} scroll={true} backdrop={false} onHide={closePanel} placement='end' id="offCanvasEdgeComp">
+        <Offcanvas show={edge !== undefined} scroll={true} backdrop={false} onHide={closePanel} placement='end' id="offCanvasEdgeComp">
           {edge ? (
             <>
               <Offcanvas.Header closeButton className="text-center">
-                <InlineTex texContent={"$$" + texClasses(edge.from) + " \\subseteq " + texClasses(edge.to) + "$$"} />
+                <InlineTex texContent={texRelation(edge.from, edge.to, edge.isEquality)} />
               </Offcanvas.Header>
               <Offcanvas.Body>
                 <div className="panel-container" style={{ margin: "10px" }}>
@@ -99,14 +94,14 @@ export class NodeSidePaneComp extends Component {
                       <Accordion.Item eventKey={index.toString()} key={index}>
                         <Accordion.Header>
                           <div>
-                            <InlineTex texContent={"$$" + texClasses([step.from]) + (step.isEquality ? " = " : " \\subseteq ") + texClasses([step.to]) + "$$"} />
+                            <InlineTex texContent={texRelation(step.from, step.to, step.isEquality)} />
                           </div>
-  
+
                           <div style={{ marginLeft: 'auto', marginRight: 0, fontSize: 'small' }}>{complicatedness_dict[step.complicatedness]}</div>
                         </Accordion.Header>
                         <Accordion.Body>
                           {step.info ? <InlineTex texContent={step.info} /> : "Follows from definitions. Why not read them?"}
-                          <div className="small text-muted">Source: {step.source}</div>
+                          {step.source && <div className="small text-muted">Source: {step.source}</div>}
                         </Accordion.Body>
                       </Accordion.Item>
                     ))}
@@ -123,4 +118,3 @@ export class NodeSidePaneComp extends Component {
       );
     }
   }
-  
