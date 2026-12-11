@@ -21,6 +21,10 @@ import { useUrlParam, classesParam, hypothesesParam } from "../urlState";
 // whether both ends of a hypothesis are ticked, so it can be drawn
 const isShownAmong = (ticked) => ({ from, to }) => ticked.includes(from) && ticked.includes(to);
 
+// adds a hypothesis unless it's already there
+const withHypothesis = (hypotheses, { from, to }) =>
+    hypotheses.some((other) => other.from === from && other.to === to) ? hypotheses : [...hypotheses, { from, to }];
+
 //left: the known landscape, where hypotheses are drawn as arrows. right: everything that follows from them
 const SpecPage = () => {
 
@@ -48,7 +52,7 @@ const SpecPage = () => {
             enabled: false,
             addEdge: ({ from, to }, callback) => {
                 if (from !== to) {
-                    setHypotheses((prevHypotheses) => [...prevHypotheses, { from, to }]);
+                    setHypotheses((prevHypotheses) => withHypothesis(prevHypotheses, { from, to }));
                 }
                 callback(null); //hypotheses are drawn from state, not by vis
             },
