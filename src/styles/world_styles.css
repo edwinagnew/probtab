@@ -1,0 +1,129 @@
+/* Inspect (pages/index.js) with its conditional world open, left to right: the controls, in a column of
+   their own; the hypotheses' panel (components/worldPanel.js), sliding in from behind them; "⊢"; and the
+   main graph, narrowed to show what follows. Read left to right, "Hypotheses ⊢ Implications". */
+
+.everything-container {
+  --controls-width: 256px; /* the class list and presets (form_styles.css), with their margins */
+  --implications-left: calc(var(--controls-width) + (100% - var(--controls-width)) / 2);
+}
+
+.inspect-stage,
+.world-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  transition-duration: 300ms;
+  transition-timing-function: ease;
+}
+
+/* the main graph, with its caption and contradictions */
+.inspect-stage {
+  left: 0;
+  right: 0;
+  transition-property: left;
+}
+
+.world-open .inspect-stage {
+  left: var(--implications-left);
+  border-left: 1px solid rgba(0, 0, 0, 0.13);
+}
+
+/* no transform once open, as it would hold its popups (position: fixed) inside it */
+.world-panel {
+  left: var(--controls-width);
+  right: calc(100% - var(--implications-left));
+  background-color: #FFFFFF;
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition-property: transform, visibility;
+}
+
+.world-open .world-panel {
+  transform: none;
+  visibility: visible;
+}
+
+@starting-style {
+  /* its first opening, when it's mounted open */
+  .world-open .world-panel {
+    transform: translateX(-100%);
+  }
+}
+
+/* the controls' column, which the panel slides in from behind (the controls are over it, at z-index 2) */
+.world-open::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--controls-width);
+  background-color: #FFFFFF;
+  border-right: 1px solid rgba(0, 0, 0, 0.13);
+}
+
+.world-tools {
+  position: absolute;
+  z-index: 2;
+  top: 66px;
+  left: 12px;
+}
+
+.world-close {
+  position: absolute;
+  z-index: 2;
+  top: 60px;
+  right: 36px;
+  border: none;
+  background: none;
+  padding: 0 6px;
+  font-size: 1.6em;
+  line-height: 1;
+  color: #999999;
+}
+
+.world-close:hover {
+  color: #333333;
+}
+
+/* clearing the hypotheses, and those that hold but can't be drawn, as one of their classes isn't ticked */
+.world-footer {
+  position: absolute;
+  z-index: 2;
+  bottom: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.world-footer .btn {
+  background-color: #FFFFFF;
+}
+
+/* "⊢" (hypotheses_styles.css) on the line between the panel and the main graph, level with their titles */
+.world-turnstile {
+  top: 58px;
+  left: var(--implications-left);
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 150ms;
+}
+
+.world-open .world-turnstile {
+  opacity: 1;
+  transition-delay: 250ms; /* once the panel is in */
+}
+
+/* contradictions, under the implications' caption */
+.world-contradictions {
+  position: absolute;
+  z-index: 2;
+  top: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, 90%);
+}

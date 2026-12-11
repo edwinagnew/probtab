@@ -6,35 +6,72 @@ import 'katex/dist/katex.min.css';
 
 import '../styles/panel_styles.css';
 
-import { known } from "../classes";
+import Button from 'react-bootstrap/Button';
+
+import { useConditionalWorld } from "../conditionalWorld";
 
 import { CheckFormComp, useTickedClasses } from "../components/checkForm";
 import { ClassGraphComp } from "../components/classGraph";
 import { ControlButtonComp } from "../components/controlPanel";
+import { ContradictionWarnings, GraphCaption } from "../components/hypotheses";
 import { NavComp } from "../components/mainNav";
 import { PresetsComp } from "../components/presets";
+import { WorldPanel } from "../components/worldPanel";
 import { DEFAULT_CLASSES } from "../presets";
-import { useUrlParam, classesParam } from "../urlState";
+import { useUrlParam, classesParam, flagParam } from "../urlState";
 
+// whether `value` has ever been true
+function useHasBeenTrue(value) {
+  const [hasBeen, setHasBeen] = useState(value);
+  if (value && !hasBeen) setHasBeen(true);
+  return hasBeen;
+}
+
+// The known classes and the relations between them. With the conditional world open, hypotheses
+// are drawn on a panel beside the controls, and the main graph, to its right, shows what follows from them.
 const IndexPage = () => {
 
   const graphRef = useRef();
+  const hypothesisGraphRef = useRef();
 
   const [layoutKey, setLayoutKey] = useState(0);
   const [tickedNodes, changeTicked, setTickedNodes] = useTickedClasses(DEFAULT_CLASSES);
+  const [isWorldOpen, setWorldOpen] = useState(false);
   useUrlParam("classes", tickedNodes, setTickedNodes, classesParam);
+  useUrlParam("world", isWorldOpen || null, setWorldOpen, flagParam);
+  const world = useConditionalWorld(tickedNodes, isWorldOpen);
+  const hasOpenedWorld = useHasBeenTrue(isWorldOpen);
 
   return (
       <main>
 
-        <div className="everything-container">
+        <div className={"everything-container" + (isWorldOpen ? " world-open" : "")}>
           <NavComp/>
 
-          <ClassGraphComp tickedNodes={tickedNodes} onTick={changeTicked} inclusions={known} graphRef={graphRef} layoutKey={layoutKey}/>
+          {hasOpenedWorld && (
+            <WorldPanel world={world} tickedNodes={tickedNodes} onTick={changeTicked} graphRef={hypothesisGraphRef} layoutKey={layoutKey}
+              onClose={() => setWorldOpen(false)}/>
+          )}
+          <div className="turnstile world-turnstile" aria-hidden="true">⊢</div>
+
+          <div className="inspect-stage">
+            {isWorldOpen && (
+              <>
+                <GraphCaption title="Implications"/>
+                <div className="world-contradictions">
+                  <ContradictionWarnings contradictions={world.contradictions} inclusions={world.inclusions}/>
+                </div>
+              </>
+            )}
+            <ClassGraphComp tickedNodes={tickedNodes} onTick={changeTicked} inclusions={world.inclusions} exclusions={world.exclusions}
+              graphRef={graphRef} layoutKey={layoutKey}/>
+          </div>
 
           <PresetsComp onChoose={setTickedNodes}/>
           <CheckFormComp ticked={tickedNodes} changeFunc={changeTicked}/>
-          <ControlButtonComp graphRef={graphRef} onResetLayout={() => setLayoutKey((key) => key + 1)}/>
+          <ControlButtonComp graphRef={graphRef} onResetLayout={() => setLayoutKey((key) => key + 1)}>
+            <Button active={isWorldOpen} aria-pressed={isWorldOpen} onClick={() => setWorldOpen((isOpen) => !isOpen)}>Conditional world</Button>
+          </ControlButtonComp>
 
         </div>
 
