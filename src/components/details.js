@@ -91,6 +91,12 @@ export const ProblemDetails = ({ problem }) => (
   <>
     <div className="text-muted small mb-2">{problem.shortDescription}</div>
     <RichText text={problem.description} />
+    {problem.examples && (
+      <div className="mt-2">
+        <div><b>Yes:</b> <RichText text={problem.examples.yes} /></div>
+        <div><b>No:</b> <RichText text={problem.examples.no} /></div>
+      </div>
+    )}
     <ul className="mt-3">
       {problem.facts.map((fact) => (
         <li key={fact.class}>

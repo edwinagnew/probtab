@@ -359,6 +359,7 @@
         {
             "name": "SAT", "shortDescription": "Boolean satisfiability",
             "description": "Given a Boolean formula, is there an assignment to its variables that makes it true?",
+            "examples": {"yes": "$$(x \\lor y) \\land \\lnot x$$: true when $$x$$ is false and $$y$$ true.", "no": "$$x \\land \\lnot x$$: false whatever $$x$$ is."},
             "facts": [
                 {"class": "NP", "kind": "complete", "source": "[S. Cook, The complexity of theorem-proving procedures, STOC 1971](https://doi.org/10.1145/800157.805047); L. Levin, Universal sequential search problems, Probl. Inf. Transm. 9(3), 1973", "info": "The Cook-Levin theorem: the first problem shown NP-complete."}
             ]
@@ -367,6 +368,7 @@
         {
             "name": "3-COL", "shortDescription": "Graph 3-colouring",
             "description": "Can the vertices of a graph be coloured with three colours so that no edge joins two vertices of the same colour?",
+            "examples": {"yes": "A triangle: give each corner its own colour.", "no": "Four vertices all joined to each other: two of them must share a colour."},
             "facts": [
                 {"class": "NP", "kind": "complete", "source": "[M. Garey, D. Johnson and L. Stockmeyer, Some simplified NP-complete graph problems, Theor. Comput. Sci. 1(3), 1976](https://doi.org/10.1016/0304-3975(76)90059-1)"}
             ]
@@ -375,6 +377,7 @@
         {
             "name": "CLIQUE", "shortDescription": "Clique",
             "description": "Does a graph contain $$k$$ vertices that are all joined to each other?",
+            "examples": {"yes": "A triangle, with $$k = 3$$.", "no": "A path of three vertices, with $$k = 3$$: its ends aren't joined."},
             "facts": [
                 {"class": "NP", "kind": "complete", "source": "[R. Karp, Reducibility among combinatorial problems, Complexity of Computer Computations, 1972](https://doi.org/10.1007/978-1-4684-2001-2_9)"}
             ]
@@ -383,6 +386,7 @@
         {
             "name": "HAMCYCLE", "shortDescription": "Hamiltonian cycle",
             "description": "Is there a cycle through a graph that visits every vertex exactly once?",
+            "examples": {"yes": "A square: go round it.", "no": "A star (one centre joined to three leaves): a cycle would visit the centre twice."},
             "facts": [
                 {"class": "NP", "kind": "complete", "source": "[R. Karp, Reducibility among combinatorial problems, Complexity of Computer Computations, 1972](https://doi.org/10.1007/978-1-4684-2001-2_9)"}
             ]
@@ -391,6 +395,7 @@
         {
             "name": "SUBSET-SUM", "shortDescription": "Subset sum",
             "description": "Given a list of integers and a target, does some subset of the list add up to the target?",
+            "examples": {"yes": "$$\\{3, 5, 9\\}$$ with target 14: $$5 + 9$$.", "no": "$$\\{2, 4, 6\\}$$ with target 5: every sum is even."},
             "facts": [
                 {"class": "NP", "kind": "complete", "source": "[R. Karp, Reducibility among combinatorial problems, Complexity of Computer Computations, 1972](https://doi.org/10.1007/978-1-4684-2001-2_9)", "info": "Karp's 'knapsack' problem."}
             ]
@@ -399,6 +404,7 @@
         {
             "name": "UNSAT", "shortDescription": "Boolean unsatisfiability",
             "description": "Is a Boolean formula false under every assignment to its variables? The complement of SAT.",
+            "examples": {"yes": "$$x \\land \\lnot x$$.", "no": "$$x \\lor y$$: true when $$x$$ is."},
             "facts": [
                 {"class": "coNP", "kind": "complete", "source": "[S. Cook, The complexity of theorem-proving procedures, STOC 1971](https://doi.org/10.1145/800157.805047)", "info": "Complementing SAT, which is NP-complete."}
             ]
@@ -407,6 +413,7 @@
         {
             "name": "FACTORING", "shortDescription": "Integer factoring",
             "description": "Given integers $$N$$ and $$k$$, does $$N$$ have a prime factor less than $$k$$? Its hardness underpins RSA.",
+            "examples": {"yes": "$$N = 15, k = 4$$: 3 divides 15.", "no": "$$N = 35, k = 5$$: its prime factors are 5 and 7."},
             "facts": [
                 {"class": "NP", "kind": "member", "source": "[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2](https://theory.cs.princeton.edu/complexity/)", "info": "A factor is a certificate."},
                 {"class": "coNP", "kind": "member", "source": "[V. Pratt, Every prime has a succinct certificate, SIAM J. Comput. 4(3), 1975](https://doi.org/10.1137/0204018)", "info": "The full prime factorisation is a certificate, as primes have short certificates."},
@@ -417,6 +424,7 @@
         {
             "name": "GI", "shortDescription": "Graph isomorphism",
             "description": "Are two graphs the same up to relabelling their vertices? Not NP-complete unless the polynomial hierarchy collapses [[Boppana-Håstad-Zachos 1987](https://doi.org/10.1016/0020-0190(87)90232-8)].",
+            "examples": {"yes": "Two drawings of a triangle with different labels.", "no": "A triangle and a path of three vertices: they have different numbers of edges."},
             "facts": [
                 {"class": "NP", "kind": "member", "source": "[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2](https://theory.cs.princeton.edu/complexity/)", "info": "The relabelling is a certificate."}
             ]
@@ -425,6 +433,7 @@
         {
             "name": "PRIMES", "shortDescription": "Primality",
             "description": "Is a given integer prime?",
+            "examples": {"yes": "13.", "no": "15 = 3 × 5."},
             "facts": [
                 {"class": "P", "kind": "member", "source": "[M. Agrawal, N. Kayal and N. Saxena, PRIMES is in P, Ann. Math. 160(2), 2004](https://doi.org/10.4007/annals.2004.160.781)", "info": "The AKS primality test."}
             ]
@@ -433,6 +442,7 @@
         {
             "name": "LP", "shortDescription": "Linear programming",
             "description": "Do some linear inequalities have a simultaneous solution over the reals?",
+            "examples": {"yes": "$$x \\geq 1$$ and $$x \\leq 2$$: take $$x = 1.5$$.", "no": "$$x \\geq 2$$ and $$x \\leq 1$$."},
             "facts": [
                 {"class": "P", "kind": "member", "source": "[L. Khachiyan, Polynomial algorithms in linear programming, USSR Comput. Math. Math. Phys. 20(1), 1980](https://doi.org/10.1016/0041-5553(80)90061-0)", "info": "The ellipsoid method."}
             ]
@@ -441,6 +451,7 @@
         {
             "name": "MATCHING", "shortDescription": "Perfect matching",
             "description": "Can the vertices of a graph be paired up along its edges?",
+            "examples": {"yes": "A square: take two opposite edges.", "no": "A triangle: three vertices can't be paired up."},
             "facts": [
                 {"class": "P", "kind": "member", "source": "[J. Edmonds, Paths, trees, and flowers, Canad. J. Math. 17, 1965](https://doi.org/10.4153/CJM-1965-045-4)", "info": "Edmonds' blossom algorithm."}
             ]
@@ -449,6 +460,7 @@
         {
             "name": "2-SAT", "shortDescription": "2-satisfiability",
             "description": "SAT for formulas made of clauses with two literals each.",
+            "examples": {"yes": "$$(x \\lor y) \\land (\\lnot x \\lor y)$$: make $$y$$ true.", "no": "$$(x \\lor x) \\land (\\lnot x \\lor \\lnot x)$$: needs $$x$$ both true and false."},
             "facts": [
                 {"class": "P", "kind": "member", "source": "[B. Aspvall, M. Plass and R. Tarjan, A linear-time algorithm for testing the truth of certain quantified boolean formulas, Inf. Process. Lett. 8(3), 1979](https://doi.org/10.1016/0020-0190(79)90002-4)", "info": "Linear time, via the strongly connected components of the implication graph."}
             ]
@@ -457,6 +469,7 @@
         {
             "name": "CVP", "shortDescription": "Circuit value",
             "description": "Does a given Boolean circuit output 1 on a given input?",
+            "examples": {"yes": "An AND gate on inputs 1 and 1.", "no": "An AND gate on inputs 1 and 0."},
             "facts": [
                 {"class": "P", "kind": "complete", "source": "[R. Ladner, The circuit value problem is log space complete for P, SIGACT News 7(1), 1975](https://doi.org/10.1145/990518.990519)", "info": "Complete under log-space reductions."}
             ]
@@ -465,6 +478,7 @@
         {
             "name": "PATH", "shortDescription": "Directed reachability",
             "description": "Is there a path from $$s$$ to $$t$$ in a directed graph?",
+            "examples": {"yes": "Edges $$s \\to a \\to t$$.", "no": "Edges $$a \\to s$$ and $$a \\to t$$: nothing leaves $$s$$."},
             "facts": [
                 {"class": "NL", "kind": "complete", "source": "[N. Jones, Space-bounded reducibility among combinatorial problems, J. Comput. Syst. Sci. 11(1), 1975](https://doi.org/10.1016/S0022-0000(75)80050-X)", "info": "Complete under log-space reductions."}
             ]
@@ -473,6 +487,7 @@
         {
             "name": "USTCON", "shortDescription": "Undirected reachability",
             "description": "Is there a path from $$s$$ to $$t$$ in an undirected graph?",
+            "examples": {"yes": "Edges $$s - a - t$$.", "no": "An edge $$s - a$$, with $$t$$ on its own."},
             "facts": [
                 {"class": "L", "kind": "member", "source": "[O. Reingold, Undirected connectivity in log-space, J. ACM 55(4), 2008](https://doi.org/10.1145/1391289.1391291)"}
             ]
@@ -481,6 +496,7 @@
         {
             "name": "BFVP", "shortDescription": "Boolean formula value",
             "description": "Does a given Boolean formula evaluate to true on a given input?",
+            "examples": {"yes": "$$1 \\land (0 \\lor 1)$$.", "no": "$$1 \\land 0$$."},
             "facts": [
                 {"class": "NC1", "kind": "complete", "source": "[S. Buss, The Boolean formula value problem is in ALOGTIME, STOC 1987](https://doi.org/10.1145/28395.28409)", "info": "Complete under the very weak DLOGTIME reductions."}
             ]
@@ -489,6 +505,7 @@
         {
             "name": "PIT", "shortDescription": "Polynomial identity testing",
             "description": "Is a polynomial, given as an arithmetic circuit, identically zero? No deterministic polynomial-time algorithm is known.",
+            "examples": {"yes": "$$(x + y)^2 - x^2 - 2xy - y^2$$: everything cancels.", "no": "$$(x + y)^2 - x^2 - y^2$$: equals $$2xy$$."},
             "facts": [
                 {"class": "coRP", "kind": "member", "source": "[J. Schwartz, Fast probabilistic algorithms for verification of polynomial identities, J. ACM 27(4), 1980](https://doi.org/10.1145/322217.322225)", "info": "Evaluate at a random point: a nonzero polynomial is rarely zero there (Schwartz-Zippel lemma)."}
             ]
@@ -497,6 +514,7 @@
         {
             "name": "MAJSAT", "shortDescription": "Majority satisfiability",
             "description": "Is a Boolean formula true under more than half of the assignments to its variables?",
+            "examples": {"yes": "$$x \\lor y$$: true under 3 of the 4 assignments.", "no": "$$x \\land y$$: true under 1 of the 4."},
             "facts": [
                 {"class": "PP", "kind": "complete", "source": "[J. Gill, Computational complexity of probabilistic Turing machines, SIAM J. Comput. 6(4), 1977](https://doi.org/10.1137/0206049)"}
             ]
@@ -505,6 +523,7 @@
         {
             "name": "LOCAL-HAM", "shortDescription": "k-local Hamiltonian",
             "description": "Is the ground-state energy of a quantum system made of local interactions below $$a$$, or above $$b$$ (promised to be one or the other)? The quantum analogue of SAT.",
+            "examples": {"yes": "One qubit with $$H = Z$$, $$a = -1/2$$, $$b = 1/2$$: the ground state $$|1\\rangle$$ has energy $$-1$$.", "no": "One qubit with $$H = I$$ and the same $$a, b$$: every state has energy 1."},
             "facts": [
                 {"class": "QMA", "kind": "complete", "source": "[A. Kitaev, A. Shen and M. Vyalyi, Classical and Quantum Computation, AMS, 2002](https://doi.org/10.1090/gsm/047)", "info": "Kitaev's theorem, for 5-local Hamiltonians; a promise problem."}
             ]
@@ -513,6 +532,7 @@
         {
             "name": "TQBF", "shortDescription": "True quantified Boolean formulas",
             "description": "Is a Boolean formula with $$\\forall$$ and $$\\exists$$ quantifiers on all its variables true?",
+            "examples": {"yes": "$$\\forall x \\, \\exists y \\; (x \\lor y) \\land (\\lnot x \\lor \\lnot y)$$: choose $$y = \\lnot x$$.", "no": "$$\\exists y \\, \\forall x \\; (x \\lor y) \\land (\\lnot x \\lor \\lnot y)$$: no single $$y$$ differs from both values of $$x$$."},
             "facts": [
                 {"class": "PSPACE", "kind": "complete", "source": "[L. Stockmeyer and A. Meyer, Word problems requiring exponential time, STOC 1973](https://doi.org/10.1145/800125.804029)"}
             ]
@@ -521,6 +541,7 @@
         {
             "name": "GEOGRAPHY", "shortDescription": "Generalized geography",
             "description": "Two players take turns moving a token along the edges of a directed graph, never revisiting a vertex; whoever can't move loses. Does the first player have a winning strategy?",
+            "examples": {"yes": "One edge, from the start to another vertex: the first player moves along it, and the second is stuck.", "no": "A start vertex with no edges: the first player is stuck."},
             "facts": [
                 {"class": "PSPACE", "kind": "complete", "source": "[T. Schaefer, On the complexity of some two-person perfect-information games, J. Comput. Syst. Sci. 16(2), 1978](https://doi.org/10.1016/0022-0000(78)90045-4)"}
             ]
@@ -529,6 +550,7 @@
         {
             "name": "CHESS", "shortDescription": "Generalized chess",
             "description": "Given a position in chess on an $$n \\times n$$ board, can white force a win?",
+            "examples": {"yes": "White Kg6 and Qa1, black Kh8, white to move: Qa8 is checkmate.", "no": "Just the two kings: nobody can win."},
             "facts": [
                 {"class": "EXP", "kind": "complete", "source": "[A. Fraenkel and D. Lichtenstein, Computing a perfect strategy for n×n chess requires time exponential in n, J. Comb. Theory A 31(2), 1981](https://doi.org/10.1016/0097-3165(81)90016-9)"}
             ]
@@ -537,6 +559,7 @@
         {
             "name": "HALT", "shortDescription": "Halting problem",
             "description": "Does a given Turing machine halt on a given input?",
+            "examples": {"yes": "A program that stops straight away.", "no": "while true: do nothing."},
             "facts": [
                 {"class": "RE", "kind": "complete", "source": "[A. Turing, On computable numbers, with an application to the Entscheidungsproblem, Proc. Lond. Math. Soc. 42, 1937](https://doi.org/10.1112/plms/s2-42.1.230); M. Sipser, Introduction to the Theory of Computation, 3rd ed., 2012, Ch. 5", "info": "Undecidable, so not in R."}
             ]
@@ -545,6 +568,7 @@
         {
             "name": "Σ2SAT", "shortDescription": "∃∀ satisfiability",
             "description": "Given a Boolean formula $$\\varphi(x, y)$$, is there an $$x$$ such that $$\\varphi(x, y)$$ is true for every $$y$$?",
+            "examples": {"yes": "$$\\exists x \\, \\forall y \\; x \\lor y$$: take $$x$$ true.", "no": "$$\\exists x \\, \\forall y \\; x \\land y$$: fails when $$y$$ is false."},
             "facts": [
                 {"class": "Σ2P", "kind": "complete", "source": "[L. Stockmeyer, The polynomial-time hierarchy, Theor. Comput. Sci. 3(1), 1976](https://doi.org/10.1016/0304-3975(76)90061-x); [C. Wrathall, Complete sets and the polynomial-time hierarchy, Theor. Comput. Sci. 3(1), 1976](https://doi.org/10.1016/0304-3975(76)90062-1)"}
             ]
@@ -553,6 +577,7 @@
         {
             "name": "Π2SAT", "shortDescription": "∀∃ satisfiability",
             "description": "Given a Boolean formula $$\\varphi(x, y)$$, is there, for every $$x$$, a $$y$$ such that $$\\varphi(x, y)$$ is true?",
+            "examples": {"yes": "$$\\forall x \\, \\exists y \\; x \\lor y$$: take $$y$$ true.", "no": "$$\\forall x \\, \\exists y \\; x \\land y$$: fails when $$x$$ is false."},
             "facts": [
                 {"class": "Π2P", "kind": "complete", "source": "[L. Stockmeyer, The polynomial-time hierarchy, Theor. Comput. Sci. 3(1), 1976](https://doi.org/10.1016/0304-3975(76)90061-x); [C. Wrathall, Complete sets and the polynomial-time hierarchy, Theor. Comput. Sci. 3(1), 1976](https://doi.org/10.1016/0304-3975(76)90062-1)"}
             ]
@@ -561,6 +586,7 @@
         {
             "name": "MIN-FORMULA", "shortDescription": "Minimum equivalent expression",
             "description": "Given a Boolean formula and a number $$k$$, is there an equivalent formula of size at most $$k$$?",
+            "examples": {"yes": "$$(x \\land y) \\lor (x \\land \\lnot y)$$ with size 1: it's equivalent to $$x$$.", "no": "$$x \\land y$$ with size 1: it depends on both variables."},
             "facts": [
                 {"class": "Σ2P", "kind": "complete", "source": "[D. Buchfuhrer and C. Umans, The complexity of Boolean formula minimization, J. Comput. Syst. Sci. 77(1), 2011](https://doi.org/10.1016/j.jcss.2010.06.011)"}
             ]
@@ -569,6 +595,7 @@
         {
             "name": "CAPP", "shortDescription": "Circuit acceptance probability",
             "description": "Given a Boolean circuit, is the fraction of inputs it accepts at least $$2/3$$, or at most $$1/3$$ (promised to be one or the other)? No natural problem is known to be in BPP but not in RP or coRP; this promise problem is the standard example of one.",
+            "examples": {"yes": "A circuit computing $$x_1 \\lor x_2$$: it accepts 3/4 of inputs.", "no": "A circuit computing $$x_1 \\land x_2$$: it accepts 1/4."},
             "facts": [
                 {"class": "BPP", "kind": "member", "source": "[O. Goldreich, In a world of P=BPP, Studies in Complexity and Cryptography, 2011](https://doi.org/10.1007/978-3-642-22670-0_20)", "info": "Estimate the fraction by sampling random inputs. A promise problem: complete for the promise version of BPP, so derandomising it would show P = BPP."}
             ]
