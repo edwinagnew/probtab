@@ -16,6 +16,12 @@ export const classesParam = {
   parse: (param) => unique(param.split(SEPARATOR).map((name) => name.trim()).filter(known)),
 };
 
+// a switch that's on, as "1"; it's left out of the URL when it's off (see useUrlParam)
+export const flagParam = {
+  format: () => "1",
+  parse: (param) => param === "1",
+};
+
 // hypotheses as e.g. "NP⊆P,P⊄NC", at most one for each ordered pair of classes
 export const hypothesesParam = {
   format: (hypotheses) => hypotheses.map(({ from, kind, to }) => from + kind + to).join(SEPARATOR),
@@ -33,6 +39,7 @@ function parseHypothesis(text) {
 
 // Once the page has loaded, restores `value` from the URL parameter `key` if there is one;
 // after that, writes `value` to the URL whenever it changes, without adding to the history.
+// A null `value` leaves the parameter out of the URL.
 export function useUrlParam(key, value, restore, { parse, format }) {
   const isFirstRun = useRef(true);
 
@@ -47,7 +54,8 @@ export function useUrlParam(key, value, restore, { parse, format }) {
       return;
     }
     const url = new URL(window.location.href);
-    url.searchParams.set(key, format(value));
+    if (value === null) url.searchParams.delete(key);
+    else url.searchParams.set(key, format(value));
     window.history.replaceState(window.history.state, "", url);
   }, [key, value, format]);
 }
