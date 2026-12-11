@@ -10,11 +10,11 @@ import { makeTexSafe } from '../utils';
 
 export class NodeSidePaneComp extends Component {
     render() {
-      const { selectedNode, comp_dict, openPanel, closePanel, sidePaneRef } = this.props;
-  
+      const { selectedNode, comp_dict, closePanel } = this.props;
+
       return (
         <div>
-          <Offcanvas show={openPanel} scroll={true} backdrop={false} onHide={closePanel} placement='end' id="offCanvasNodeComp">
+          <Offcanvas show={selectedNode !== ""} scroll={true} backdrop={false} onHide={closePanel} placement='end' id="offCanvasNodeComp">
             {comp_dict[selectedNode] ? (
               <>
                 <Offcanvas.Header closeButton>
@@ -24,24 +24,7 @@ export class NodeSidePaneComp extends Component {
                 </Offcanvas.Header>
                 <Offcanvas.Body>
                   <div className="panel-container">
-                    <div>Informally: {comp_dict[selectedNode].informalDefinition}</div>
-                    <br></br>
-                    <div>Formally: <InlineTex texContent={comp_dict[selectedNode].formalDefinition} /></div>
-                    <br></br>
-                    <div>Includes:</div>
-                    <ul>
-                      {comp_dict[selectedNode].includes.map((inc, index) => (
-                        <li key={index}>{inc}</li>
-                      ))}
-                    </ul>
-                    <div>Notes:</div>
-                    <ul>
-                      {comp_dict[selectedNode].extraInfos.map((info, index) => (
-                        <li key={index}>
-                          <InlineTex texContent={info} />
-                        </li>
-                      ))}
-                    </ul>
+                    <ClassDetails cls={comp_dict[selectedNode]} />
                   </div>
                 </Offcanvas.Body>
               </>
@@ -55,12 +38,39 @@ export class NodeSidePaneComp extends Component {
       );
     }
   }
-  
+
+  const ClassDetails = ({ cls }) => (
+    <>
+      <div>Informally: {cls.informalDefinition}</div>
+      <br></br>
+      <div style={{ whiteSpace: "pre-line" }}>Formally: <InlineTex texContent={cls.formalDefinition} /></div>
+      <br></br>
+      <div>Includes:</div>
+      <ul>
+        {cls.includes.map((inc, index) => (
+          <li key={index}>{inc}</li>
+        ))}
+      </ul>
+      <div>Notes:</div>
+      <ul>
+        {cls.extraInfos.map((info, index) => (
+          <li key={index}>
+            <InlineTex texContent={info} />
+          </li>
+        ))}
+      </ul>
+      {cls.source && <div className="small text-muted">Adapted from the <a href={cls.source.url}>{cls.source.name}</a>.</div>}
+    </>
+  );
+
+  // e.g. texRelation("P", "NP") -> "$$\mathsf{P} \subseteq \mathsf{NP}$$"
+  const texRelation = (from, to, isEquality) =>
+    "$$\\mathsf{" + makeTexSafe(from) + "}" + (isEquality ? " = " : " \\subseteq ") + "\\mathsf{" + makeTexSafe(to) + "}$$";
 
   export class EdgeSidePaneComp extends Component {
     render() {
-      const { selectedEdge, pathDict, openPanel, closePanel, sidePaneRef } = this.props;
-  
+      const { edge, closePanel } = this.props;
+
       const complicatedness_dict = {
         0: "Trivial",
         1: "Easy",
@@ -68,28 +78,31 @@ export class NodeSidePaneComp extends Component {
         3: "Hard",
         4: "Very Hard"
       };
-  
+
       return (
-        <Offcanvas show={openPanel} scroll={true} backdrop={false} onHide={closePanel} placement='end' id="offCanvasEdgeComp">
-          {selectedEdge && pathDict && pathDict[selectedEdge] ? (
+        <Offcanvas show={edge !== undefined} scroll={true} backdrop={false} onHide={closePanel} placement='end' id="offCanvasEdgeComp">
+          {edge ? (
             <>
               <Offcanvas.Header closeButton className="text-center">
-                <InlineTex texContent={"$$\\mathsf{" + makeTexSafe(selectedEdge.split("_")[0]) + "} \\subseteq \\mathsf{" + makeTexSafe(selectedEdge.split("_")[1]) + "}$$"} />
+                <InlineTex texContent={texRelation(edge.from, edge.to, edge.isEquality)} />
               </Offcanvas.Header>
               <Offcanvas.Body>
                 <div className="panel-container" style={{ margin: "10px" }}>
                   Follows from:
                   <Accordion alwaysOpen={true}>
-                    {pathDict[selectedEdge].map((step, index) => (
+                    {edge.path.map((step, index) => (
                       <Accordion.Item eventKey={index.toString()} key={index}>
                         <Accordion.Header>
                           <div>
-                            <InlineTex texContent={"$$\\mathsf{" + makeTexSafe(step.from) + "} \\subseteq \\mathsf{" + makeTexSafe(step.to) + "}$$"} />
+                            <InlineTex texContent={texRelation(step.from, step.to, step.isEquality)} />
                           </div>
-  
+
                           <div style={{ marginLeft: 'auto', marginRight: 0, fontSize: 'small' }}>{complicatedness_dict[step.complicatedness]}</div>
                         </Accordion.Header>
-                        <Accordion.Body>{step.info ? <InlineTex texContent={step.info} /> : "Follows from definitions. Why not read them?"}</Accordion.Body>
+                        <Accordion.Body>
+                          {step.info ? <InlineTex texContent={step.info} /> : "Follows from definitions. Why not read them?"}
+                          {step.source && <div className="small text-muted">Source: {step.source}</div>}
+                        </Accordion.Body>
                       </Accordion.Item>
                     ))}
                   </Accordion>
@@ -105,4 +118,3 @@ export class NodeSidePaneComp extends Component {
       );
     }
   }
-  

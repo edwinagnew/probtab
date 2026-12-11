@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import React, { Component, useState } from 'react';
 
 import Form from 'react-bootstrap/Form';
 import FormControl from 'react-bootstrap/FormControl';
@@ -6,7 +6,6 @@ import FormControl from 'react-bootstrap/FormControl';
 
 
 
-import "../utils"
 import "../styles/form_styles.css"
 
 export class CheckFormComp extends Component {
@@ -74,4 +73,17 @@ export class CheckFormComp extends Component {
         </div> 
       )
     }
+}
+
+//ticked classes, and the change handler for CheckFormComp's checkboxes
+export function useTickedClasses(initial) {
+  const [ticked, setTicked] = useState(initial);
+  const changeTicked = (cls, checked) => {
+    if (checked) {
+      setTicked((prevTicked) => [...prevTicked, cls]);
+    } else {
+      setTicked((prevTicked) => prevTicked.filter((item) => item !== cls));
+    }
+  };
+  return [ticked, changeTicked];
 }

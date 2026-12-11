@@ -26,7 +26,7 @@
 .spec-mid {
   width: 50%; /* Adjust the width as needed */
   position: absolute;
-  right: 50; /* Position the element at the right side of the container */
+  left: 0; /* Position the element at the left side of the container */
   top: 0; /* Align the element with the top of the container */
   height: 100%; /* Take the full height of the container */
 }
