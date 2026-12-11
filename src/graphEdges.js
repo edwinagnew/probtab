@@ -1,34 +1,48 @@
-import { build_weighted_connectivities, displayEdges } from "./utils";
-import { groupMutualInclusions, contractConnectivities, expandPath, shortestPath } from "./relations";
+import { reachability, groupMutualInclusions, cheapestPath } from "./relations";
 
 // The edges to draw between the ticked classes, given every inclusion that
 // holds. Ticked classes that are equal are chained with "=" edges. Between
-// groups of equal classes, the recursive search picks which edges to draw, and
-// each is drawn between the groups' first ticked members.
+// groups of equal classes, an edge is drawn for each inclusion with no ticked
+// class strictly between, from one group's first ticked member to the other's.
+// Each edge carries the cheapest path of inclusions explaining it.
 export function graphEdges(classNames, tickedClasses, inclusions) {
+  const groups = tickedGroups(classNames, tickedClasses, inclusions);
+
+  const equalityEdges = groups.flatMap((members) =>
+    members.slice(1).map((name, i) => equalityEdge(members[i], name, inclusions))
+  );
+
+  const representatives = groups.map((members) => members[0]);
+  const inclusionEdges = coveringPairs(representatives, reachability(inclusions)).map(([start, end]) =>
+    describeEdge(start, end, cheapestPath(start, end, inclusions), false)
+  );
+
+  return [...equalityEdges, ...inclusionEdges];
+}
+
+// The ticked classes in groups of equal classes, each in `tickedClasses` order.
+function tickedGroups(classNames, tickedClasses, inclusions) {
   const groupOf = groupMutualInclusions(classNames, inclusions);
   const groups = new Map();
   for (const name of tickedClasses) {
     const id = groupOf.get(name);
     groups.set(id, [...(groups.get(id) ?? []), name]);
   }
+  return [...groups.values()];
+}
 
-  const equalityEdges = [...groups.values()].flatMap((members) =>
-    members.slice(1).map((name, i) => equalityEdge(members[i], name, inclusions))
+// The pairs [a, b] of `classes` (no two equal) with a ⊆ b and none of the
+// others between them: the transitive reduction of inclusion among them.
+function coveringPairs(classes, holds) {
+  const below = (a, b) => a !== b && holds(a, b);
+  return classes.flatMap((a) =>
+    classes.filter((b) => below(a, b) && !classes.some((m) => below(a, m) && below(m, b))).map((b) => [a, b])
   );
-
-  const connectivities = contractConnectivities(build_weighted_connectivities(inclusions), groupOf);
-  const inclusionEdges = displayEdges(connectivities, [...groups.keys()]).map(({ from, to, path }) => {
-    const [start, end] = [groups.get(from)[0], groups.get(to)[0]];
-    return describeEdge(start, end, expandPath(path, start, end, inclusions), false);
-  });
-
-  return [...equalityEdges, ...inclusionEdges];
 }
 
 function equalityEdge(a, b, inclusions) {
-  const there = shortestPath(a, b, inclusions);
-  const back = there.every((step) => step.isEquality) ? [] : shortestPath(b, a, inclusions);
+  const there = cheapestPath(a, b, inclusions);
+  const back = there.every((step) => step.isEquality) ? [] : cheapestPath(b, a, inclusions);
   return describeEdge(a, b, [...there, ...back], true);
 }
 

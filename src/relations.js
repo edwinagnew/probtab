@@ -66,46 +66,31 @@ export function groupMutualInclusions(classNames, inclusions) {
   return new Map(classNames.map((name) => [name, classNames.find((other) => holds(name, other) && holds(other, name))]));
 }
 
-// Rewrites connectivities (class -> outgoing inclusions) to run between groups,
-// so the recursive search sees no cycles. Inclusions inside a group are dropped;
-// `original` keeps the real inclusion.
-export function contractConnectivities(connectivities, groupOf) {
-  const contracted = {};
-  for (const inclusions of Object.values(connectivities)) {
+// What relying on an inclusion costs when explaining another: its
+// complicatedness (0 to 4). A hypothesis is assumed, so free; a derived
+// inclusion costs as much as a hard theorem, so explanations prefer known
+// inclusions and hypotheses to roundabout chains of derived ones.
+const HYPOTHESIS_COST = 0;
+const DERIVED_COST = 3;
+const stepCost = (inclusion) => inclusion.complicatedness ?? (inclusion.isHypothesis ? HYPOTHESIS_COST : DERIVED_COST);
+
+// The cheapest chain of inclusions from start to goal by total step cost, the
+// shortest of those on ties (Dijkstra's algorithm).
+export function cheapestPath(start, goal, inclusions) {
+  const cheaper = (a, b) => a.cost < b.cost || (a.cost === b.cost && a.path.length < b.path.length);
+  const best = new Map([[start, { cost: 0, path: [] }]]);
+  const settled = new Set();
+  for (;;) {
+    const unsettled = [...best].filter(([name]) => !settled.has(name));
+    if (unsettled.length === 0) throw new Error(`No path of inclusions from ${start} to ${goal}`);
+    const [name, { cost, path }] = unsettled.reduce((a, b) => (cheaper(b[1], a[1]) ? b : a));
+    if (name === goal) return path;
+    settled.add(name);
     for (const inclusion of inclusions) {
-      const [from, to] = [groupOf.get(inclusion.from), groupOf.get(inclusion.to)];
-      if (from === to) continue;
-      (contracted[from] ??= []).push({ ...inclusion, from, to, original: inclusion });
+      if (inclusion.from !== name) continue;
+      const candidate = { cost: cost + stepCost(inclusion), path: [...path, inclusion] };
+      const current = best.get(inclusion.to);
+      if (!current || cheaper(candidate, current)) best.set(inclusion.to, candidate);
     }
   }
-  return contracted;
-}
-
-// Turns a path found between groups back into real inclusions from start to
-// end, adding the steps it silently took inside groups.
-export function expandPath(path, start, end, inclusions) {
-  const steps = [];
-  let at = start;
-  for (const { original } of path) {
-    steps.push(...shortestPath(at, original.from, inclusions), original);
-    at = original.to;
-  }
-  steps.push(...shortestPath(at, end, inclusions));
-  return steps;
-}
-
-// Shortest chain of inclusions from start to goal.
-export function shortestPath(start, goal, inclusions) {
-  const paths = new Map([[start, []]]);
-  const queue = [start];
-  while (queue.length > 0) {
-    const name = queue.shift();
-    if (name === goal) return paths.get(name);
-    for (const inclusion of inclusions) {
-      if (inclusion.from !== name || paths.has(inclusion.to)) continue;
-      paths.set(inclusion.to, [...paths.get(name), inclusion]);
-      queue.push(inclusion.to);
-    }
-  }
-  throw new Error(`No path of inclusions from ${start} to ${goal}`);
 }

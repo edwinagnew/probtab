@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 
 import { InlineTex } from "react-tex";
 
-import { makeTooltip, EDGE_COLOUR } from "../utils";
+import { EDGE_COLOUR } from "../utils";
 import { drawArrowheads } from "../arrowheads";
 import { edgeCurves } from "../edgeCurves";
 import { comp_dict, classNames, texName } from "../classes";
@@ -61,7 +61,7 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, graphRef, layo
     const display_nodes = tickedClasses.map((name) => ({
       id: name,
       ...texNode(comp_dict[name].tex),
-      title: makeTooltip(comp_dict[name].shortDescription),
+      title: comp_dict[name].shortDescription,
       level: levels.get(name),
     }));
 
