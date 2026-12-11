@@ -112,21 +112,84 @@ div.vis-tooltip {
     color: #000000;
 }
 
-.zoom-region {
+/* a rounded rectangle rather than an ellipse: deeply nested ellipses get too narrow at the top for their text */
+.zoom-region,
+.zoom-overlap-box {
+    border: 1px solid #555555;
+    border-radius: 48px;
+    background-color: rgba(255, 255, 255, 0.7);
+}
+
+.zoom-region,
+.zoom-overlap-side {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 10px;
-    /* a rounded rectangle rather than an ellipse: deeply nested ellipses get too narrow at the top for their text */
     padding: 14px 28px 24px;
-    border: 1px solid #555555;
-    border-radius: 48px;
-    background-color: rgba(255, 255, 255, 0.7);
-    overflow: hidden; /* clips the complete problems' cap to the ellipse */
+    overflow: hidden; /* clips the complete problems' cap to the rounded corners */
+}
+
+/* two overlapping regions: columns for the first only, both, and the second only, each box spanning two */
+.zoom-overlap {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+}
+
+.zoom-overlap > * {
+    grid-row: 1;
+}
+
+.zoom-overlap-box.first {
+    grid-column: 1 / 3;
+}
+
+.zoom-overlap-box.second {
+    grid-column: 2 / 4;
+}
+
+.zoom-overlap-side.first {
+    grid-column: 1;
+    border-radius: 48px 0 0 48px;
+}
+
+.zoom-overlap-side.second {
+    grid-column: 3;
+    border-radius: 0 48px 48px 0;
+}
+
+/* clear of both boxes' rounded corners */
+.zoom-overlap-both {
+    grid-column: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    min-width: 96px;
+    padding: 28px 24px;
+}
+
+.zoom-tangle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
 }
 
 .zoom-region-name {
     font-size: 1.4em;
+}
+
+.zoom-class-name {
+    border: none;
+    background: none;
+    padding: 0;
+    color: inherit;
+}
+
+.zoom-class-name:hover {
+    text-decoration: underline;
 }
 
 /* the complete problems: a cap of the class's ellipse, its dotted lower edge curving up to the border */
@@ -219,4 +282,12 @@ div.vis-tooltip {
 .zoom-show-all {
     margin: 0 4px;
     font-size: 0.85em;
+}
+
+/* Speculate: hypotheses that hold but can't be drawn, as one of their classes isn't ticked */
+.hidden-hypotheses {
+    width: 0;
+    min-width: 100%; /* wraps to the buttons' width rather than widening them */
+    margin-top: 4px;
+    color: #e8590c; /* HYPOTHETICAL_COLOUR, as for drawn hypotheses */
 }

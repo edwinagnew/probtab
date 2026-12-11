@@ -18,6 +18,9 @@ import { NavComp } from "../components/mainNav";
 import { PresetsComp } from "../components/presets";
 import { useUrlParam, classesParam, hypothesesParam } from "../urlState";
 
+// whether both ends of a hypothesis are ticked, so it can be drawn
+const isShownAmong = (ticked) => ({ from, to }) => ticked.includes(from) && ticked.includes(to);
+
 //left: the known landscape, where hypotheses are drawn as arrows. right: everything that follows from them
 const SpecPage = () => {
 
@@ -32,9 +35,13 @@ const SpecPage = () => {
 
     const consequences = useMemo(() => deriveInclusions(known, hypotheses, conditionals), [hypotheses]);
 
-    const hypothesisEdges = useMemo(() => hypotheses.map(({ from, to }, index) => (
-        { id: "hypothesis_" + index, from, to, color: HYPOTHETICAL_COLOUR, arrowEnds: ["to"], dashes: true }
-    )), [hypotheses]);
+    //hypotheses with an unticked end still hold, but can't be drawn, so they're listed instead
+    const isShown = isShownAmong(tickedNodes);
+    const hiddenHypotheses = hypotheses.filter((hypothesis) => !isShown(hypothesis));
+
+    const hypothesisEdges = useMemo(() => hypotheses.filter(isShownAmong(tickedNodes)).map(({ from, to }) => (
+        { id: "hypothesis_" + from + "_" + to, from, to, color: HYPOTHETICAL_COLOUR, arrowEnds: ["to"], dashes: true }
+    )), [hypotheses, tickedNodes]);
 
     const drawingOptions = {
         manipulation: {
@@ -67,6 +74,11 @@ const SpecPage = () => {
                 <ControlButtonComp graphRef={consequenceGraphRef} onResetLayout={() => setLayoutKey((key) => key + 1)}>
                     <Button onClick={() => hypothesisGraphRef.current.addEdgeMode()}>Draw hypothesis</Button>
                     <Button onClick={() => setHypotheses([])}>Clear hypotheses</Button>
+                    {hiddenHypotheses.length > 0 && (
+                        <small className="hidden-hypotheses">
+                            Also assuming: {hiddenHypotheses.map(({ from, to }) => from + " ⊆ " + to).join(", ")}
+                        </small>
+                    )}
                 </ControlButtonComp>
 
             </div>
