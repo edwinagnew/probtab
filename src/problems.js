@@ -1,13 +1,13 @@
 // Problems (SAT, PRIMES, ...) and the classes they're known to be in, sorted
-// for the zoomed-in view of a class: a Venn diagram with its complete problems
-// along the top, chosen smaller classes as regions inside it (overlapping where
-// they share problems), and each problem inside exactly the regions it's known to be in.
+// for the zoomed-in view of a class: its complete problems along the top, the
+// problems known to be in chosen smaller classes inside nested regions at the
+// bottom, and the rest in between.
 
 import comp_json from "../knowledge/comp_classes.json";
 import { reachability } from "./relations";
 
 // each with name, shortDescription, description, examples ({yes, no}: a simple instance of each, and maybe
-// yesGraph, noGraph: drawings of them, as smallGraph.js takes) and facts ({class, kind: "member" | "complete", source, info})
+// yesGraph, noGraph: drawings of them, as smallGraph.js takes, maybe directed and with labelled vertices) and facts ({class, kind: "member" | "complete", source, info})
 export const problems = comp_json.problems;
 
 export const problemNamed = (name) => problems.find((problem) => problem.name === name);
@@ -24,102 +24,42 @@ export function subclassesWithProblems(name, classNames, inclusions) {
   );
 }
 
-// The zoomed-in view of class `name` with the `shown` classes (in class list order) drawn inside it, as a region:
-//   {kind: "region", names, complete, others, more, parts},
-// where `names` are the classes it stands for (several if they're known to be equal: PP = PostBQP),
-// `complete` its complete problems, `others` the problems for which it's the smallest class known to contain
-// them, `more` those also known to be in some smaller class that isn't shown (e.g. SAT, inside PSPACE with
-// only P shown), and `parts` what's drawn inside it, each one of
-//   - a region, as above;
-//   - {kind: "overlap", sides: [a, b], both}: two regions sharing problems, drawn overlapping. Each side holds
-//     only what's outside the other, and `both` ({others, more, parts}) what's in both, such as P in NP ∩ coNP;
-//   - {kind: "tangle", parts}: regions that overlap in a way two boxes can't show (three at once, or a class
-//     inside one sharing problems with the other), drawn apart, each with everything known to be in it.
-// So each problem is inside every region it's known to be in and outside the others, except across a tangle.
+// The problems known to be in class `name`, as a region:
+// {names, complete: [...], others: [...], more: [...], regions: [the same for the `shown` classes inside it]},
+// where `names` are the shown classes the region stands for: several if they're known to be equal (PP = PostBQP).
+// `others` are the problems for which this is the smallest class known to contain them; `more` are those
+// also known to be in some smaller class that isn't shown (e.g. SAT, inside PSPACE with only P shown).
+// Regions nest but can't overlap, so a shown class inside several others (P inside NP and BPP) is drawn
+// once, inside the first; each problem goes in the smallest region it's known to be in (again, the first).
 export function problemRegions(name, inclusions, shown) {
   const holds = reachability(inclusions);
   const inside = (a, b) => holds(a, b) && !holds(b, a); // a ⊆ b is known, and a = b isn't
-  const members = problems.filter((problem) => isIn(problem, name, holds));
-  const meet = (a, b) => members.some((problem) => isIn(problem, a, holds) && isIn(problem, b, holds));
-  return region({ shown, holds, inside, meet }, [name], members);
+  const placed = new Set();
+  return region([name], problems.filter((problem) => isIn(problem, name, holds)), shown, holds, inside, placed);
 }
 
-// the region for the equal classes `names`, holding `members`, and none of the classes `without`
-function region(venn, names, members, without = []) {
+function region(names, members, shown, holds, inside, placed) {
   const [name] = names;
-  const isComplete = (problem) =>
-    problem.facts.some((fact) => fact.kind === "complete" && venn.holds(fact.class, name) && venn.holds(name, fact.class));
-  const rest = members.filter((problem) => !isComplete(problem));
-  return { kind: "region", names, complete: members.filter(isComplete), ...area(venn, [name], without, rest) };
-}
-
-// what's drawn in the part of the diagram inside all the classes `within` and outside the classes `without`
-function area(venn, within, without, members) {
-  const { holds, inside } = venn;
-  const candidates = venn.shown.filter(
-    (other) => within.every((name) => inside(other, name)) && !without.some((name) => holds(other, name))
+  const complete = members.filter((problem) =>
+    problem.facts.some((fact) => fact.kind === "complete" && holds(fact.class, name) && holds(name, fact.class))
   );
-  const outermost = candidates.filter((other) => !candidates.some((larger) => inside(other, larger)));
-  const groups = equalGroups(outermost, holds);
-  const here = members.filter((problem) => !groups.some(([name]) => isIn(problem, name, holds)));
-  const isTight = (problem) => !problem.facts.some((fact) => within.every((name) => inside(fact.class, name)));
+  const candidates = shown.filter((other) => inside(other, name) && !placed.has(other));
+  const outermost = candidates.filter((child) => !candidates.some((other) => inside(child, other)));
+  const children = outermost.filter((child, i) => !outermost.slice(0, i).some((other) => holds(child, other))); // one of each equal group
+  const equalTo = (child) => outermost.filter((other) => holds(child, other) && holds(other, child));
+  outermost.forEach((child) => placed.add(child));
+  const childOf = (problem) => children.find((child) => isIn(problem, child, holds));
+  const rest = members.filter((problem) => !complete.includes(problem));
+
+  const here = rest.filter((problem) => !childOf(problem));
+  const isTight = (problem) => !problem.facts.some((fact) => inside(fact.class, name));
+
   return {
+    names,
+    complete,
     others: here.filter(isTight),
     more: here.filter((problem) => !isTight(problem)),
-    parts: components(groups, ([a], [b]) => venn.meet(a, b)).map((component) => part(venn, component, members)),
-  };
-}
-
-// one of each group of classes known to be equal, with the others: [[name, ...equal names], ...]
-const equalGroups = (names, holds) =>
-  names
-    .filter((name, i) => !names.slice(0, i).some((other) => holds(name, other)))
-    .map((name) => names.filter((other) => holds(name, other) && holds(other, name)));
-
-// the groups of `items` linked to each other, directly or through others, each in the order of `items`
-function components(items, linked) {
-  const result = [];
-  for (const start of items) {
-    if (result.some((component) => component.includes(start))) continue;
-    const component = [start];
-    for (let i = 0; i < component.length; i++) {
-      component.push(...items.filter((item) => !component.includes(item) && linked(component[i], item)));
-    }
-    result.push(items.filter((item) => component.includes(item)));
-  }
-  return result;
-}
-
-// how to draw sibling regions (lists of equal names) that share problems, directly or through each other:
-// alone, as two overlapping boxes, or else as a tangle, whose first two may still overlap
-function part(venn, component, members) {
-  const full = (names) => region(venn, names, members.filter((problem) => isIn(problem, names[0], venn.holds)));
-  if (component.length === 1) return full(component[0]);
-  const pair = pairs(component).find(([[a], [b]]) => venn.meet(a, b) && drawable(venn, a, b));
-  if (component.length === 2 && pair) return overlap(venn, pair, members);
-  const rest = component.filter((names) => !pair?.includes(names)).map(full);
-  return { kind: "tangle", parts: pair ? [overlap(venn, pair, members), ...rest] : rest };
-}
-
-const pairs = (items) => items.flatMap((a, i) => items.slice(i + 1).map((b) => [a, b]));
-
-// whether two overlapping boxes can draw classes `a` and `b` truthfully:
-// each shown class inside one that shares problems with the other must be known to be inside both
-const drawable = ({ shown, holds, inside, meet }, a, b) =>
-  shown.every((other) =>
-    [[a, b], [b, a]].every(([one, two]) => !inside(other, one) || !meet(other, two) || holds(other, two))
-  );
-
-function overlap(venn, [a, b], members) {
-  const inA = (problem) => isIn(problem, a[0], venn.holds);
-  const inB = (problem) => isIn(problem, b[0], venn.holds);
-  return {
-    kind: "overlap",
-    sides: [
-      region(venn, a, members.filter((problem) => inA(problem) && !inB(problem)), [b[0]]),
-      region(venn, b, members.filter((problem) => inB(problem) && !inA(problem)), [a[0]]),
-    ],
-    both: area(venn, [a[0], b[0]], [], members.filter((problem) => inA(problem) && inB(problem))),
+    regions: children.map((child) => region(equalTo(child), rest.filter((problem) => childOf(problem) === child), shown, holds, inside, placed)),
   };
 }
 
