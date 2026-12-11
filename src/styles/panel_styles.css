@@ -66,6 +66,54 @@ div.vis-tooltip {
     padding: 4px;
 }
 
+/* the diagram, zoomable (components/zoomableDiagram.js) */
+.popup-body:has(.zoom-view) {
+    scrollbar-gutter: stable; /* else a scrollbar coming and going as it's fitted could change the width it's fitted to */
+}
+
+.zoom-controls {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 4px;
+}
+
+.zoom-controls button {
+    border: 1px solid #BBBBBB;
+    background: rgba(255, 255, 255, 0.9);
+    color: #888888;
+    padding: 0 6px;
+    font-size: 0.75em;
+    font-variant-numeric: tabular-nums;
+}
+
+.zoom-controls button + button {
+    border-left: none;
+}
+
+.zoom-controls button:first-child {
+    border-radius: 10px 0 0 10px;
+}
+
+.zoom-controls button:last-child {
+    border-radius: 0 10px 10px 0;
+}
+
+.zoom-controls button:hover:enabled {
+    color: #000000;
+}
+
+.zoom-scaled {
+    margin: 0 auto;
+}
+
+.zoom-content {
+    min-width: min-content;
+    transform-origin: top left;
+}
+
 .zoom-toggles {
     display: flex;
     flex-wrap: wrap;

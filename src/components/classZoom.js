@@ -6,6 +6,7 @@ import { InlineTex } from "react-tex";
 import { classNames, texName } from "../classes";
 import { problemRegions, subclassesWithProblems } from "../problems";
 import { clickPoint } from "./details";
+import { ZoomableDiagram } from "./zoomableDiagram";
 
 const texClass = (name) => "$$" + texName(name) + "$$";
 
@@ -163,7 +164,9 @@ export const ClassZoomComp = ({ name, inclusions, ticked, open }) => {
       {isEmpty ? (
         <div className="zoom-empty">No problems recorded for <InlineTex texContent={texClass(name)} /> yet.</div>
       ) : (
-        <div className="zoom-diagram"><Region region={region} open={open} /></div>
+        <ZoomableDiagram>
+          <div className="zoom-diagram"><Region region={region} open={open} /></div>
+        </ZoomableDiagram>
       )}
     </>
   );
