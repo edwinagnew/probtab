@@ -37,7 +37,7 @@ const MoreProblems = ({ problems, open }) => {
 // a class as a Venn-diagram region: complete problems along the top, smaller classes at the bottom
 const Region = ({ region, open }) => (
   <div className="zoom-region">
-    <div className="zoom-region-name"><InlineTex texContent={texClass(region.name)} /></div>
+    <div className="zoom-region-name"><InlineTex texContent={"$$" + region.names.map(texName).join(" = ") + "$$"} /></div>
     {region.complete.length > 0 && (
       <div className="zoom-complete">
         <ProblemList problems={region.complete} open={open} />
@@ -48,7 +48,7 @@ const Region = ({ region, open }) => (
     <MoreProblems problems={region.more} open={open} />
     {region.regions.length > 0 && (
       <div className="zoom-subregions">
-        {region.regions.map((child) => <Region key={child.name} region={child} open={open} />)}
+        {region.regions.map((child) => <Region key={child.names.join("=")} region={child} open={open} />)}
       </div>
     )}
   </div>

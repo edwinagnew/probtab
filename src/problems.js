@@ -25,7 +25,8 @@ export function subclassesWithProblems(name, classNames, inclusions) {
 }
 
 // The problems known to be in class `name`, as a region:
-// {name, complete: [...], others: [...], more: [...], regions: [the same for the `shown` classes inside it]}.
+// {names, complete: [...], others: [...], more: [...], regions: [the same for the `shown` classes inside it]},
+// where `names` are the shown classes the region stands for: several if they're known to be equal (PP = PostBQP).
 // `others` are the problems for which this is the smallest class known to contain them; `more` are those
 // also known to be in some smaller class that isn't shown (e.g. SAT, inside PSPACE with only P shown).
 // Regions nest but can't overlap, so a shown class inside several others (P inside NP and BPP) is drawn
@@ -34,16 +35,19 @@ export function problemRegions(name, inclusions, shown) {
   const holds = reachability(inclusions);
   const inside = (a, b) => holds(a, b) && !holds(b, a); // a ⊆ b is known, and a = b isn't
   const placed = new Set();
-  return region(name, problems.filter((problem) => isIn(problem, name, holds)), shown, holds, inside, placed);
+  return region([name], problems.filter((problem) => isIn(problem, name, holds)), shown, holds, inside, placed);
 }
 
-function region(name, members, shown, holds, inside, placed) {
+function region(names, members, shown, holds, inside, placed) {
+  const [name] = names;
   const complete = members.filter((problem) =>
     problem.facts.some((fact) => fact.kind === "complete" && holds(fact.class, name) && holds(name, fact.class))
   );
   const candidates = shown.filter((other) => inside(other, name) && !placed.has(other));
-  const children = candidates.filter((child) => !candidates.some((other) => inside(child, other)));
-  children.forEach((child) => placed.add(child));
+  const outermost = candidates.filter((child) => !candidates.some((other) => inside(child, other)));
+  const children = outermost.filter((child, i) => !outermost.slice(0, i).some((other) => holds(child, other))); // one of each equal group
+  const equalTo = (child) => outermost.filter((other) => holds(child, other) && holds(other, child));
+  outermost.forEach((child) => placed.add(child));
   const childOf = (problem) => children.find((child) => isIn(problem, child, holds));
   const rest = members.filter((problem) => !complete.includes(problem));
 
@@ -51,11 +55,11 @@ function region(name, members, shown, holds, inside, placed) {
   const isTight = (problem) => !problem.facts.some((fact) => inside(fact.class, name));
 
   return {
-    name,
+    names,
     complete,
     others: here.filter(isTight),
     more: here.filter((problem) => !isTight(problem)),
-    regions: children.map((child) => region(child, rest.filter((problem) => childOf(problem) === child), shown, holds, inside, placed)),
+    regions: children.map((child) => region(equalTo(child), rest.filter((problem) => childOf(problem) === child), shown, holds, inside, placed)),
   };
 }
 
