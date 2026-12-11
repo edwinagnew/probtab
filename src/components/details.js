@@ -11,6 +11,8 @@ import { comp_dict, texName, splitAtMentions } from '../classes';
 import { problemFacts } from '../problems';
 import { SmallGraph } from './smallGraph';
 
+import '../styles/mention_styles.css';
+
 const texClass = (name) => "$$" + texName(name) + "$$";
 
 // e.g. texRelation("P", "NP") -> "$$\mathsf{P} \subseteq \mathsf{NP}$$"
@@ -35,12 +37,20 @@ const Described = ({ text, name, ticked, onMention }) =>
     </React.Fragment>
   ));
 
-const MentionButton = ({ name, drawn, onMention }) => (
-  <button className={"mention-button" + (drawn ? " drawn" : "")} title={(drawn ? "Open " : "Add to the graph: ") + name}
-    aria-label={(drawn ? "Open " : "Add to the graph: ") + name} onClick={(event) => onMention(name, clickPoint(event))}>
-    {drawn ? "↗" : "⊕"}
-  </button>
-);
+// tiny line icons, drawn in the text colour: a plus, and a box with an arrow leaving it (a popup)
+const mentionIcons = {
+  add: <path d="M8 2.5v11M2.5 8h11" />,
+  open: <path d="M13.5 9v4.5h-11v-11H7M10 2.5h3.5V6M13.5 2.5 7.5 8.5" />,
+};
+
+const MentionButton = ({ name, drawn, onMention }) => {
+  const label = (drawn ? "Open " : "Add to the graph: ") + name;
+  return (
+    <button className="mention" title={label} aria-label={label} onClick={(event) => onMention(name, clickPoint(event))}>
+      <svg viewBox="0 0 16 16" aria-hidden="true">{mentionIcons[drawn ? "open" : "add"]}</svg>
+    </button>
+  );
+};
 
 // a class's definitions, problems and notes. open(kind, key, point) opens another popup
 export const ClassDetails = ({ name, ticked, onMention, open }) => {

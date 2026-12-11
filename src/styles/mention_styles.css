@@ -1,0 +1,29 @@
+/* the small icon after a class named in another's description (components/details.js),
+   superscript and grey like a footnote mark; padding widens the click target, and negative
+   margins keep that padding from spreading the lines apart */
+.mention {
+    border: none;
+    background: none;
+    padding: 0.3em 0.15em;
+    margin: -0.3em 0;
+    font: inherit;
+    line-height: 0;
+    vertical-align: super;
+    color: #999999;
+    cursor: pointer;
+}
+
+.mention:hover,
+.mention:focus-visible {
+    color: #333333;
+}
+
+.mention svg {
+    width: 0.6em;
+    height: 0.6em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
