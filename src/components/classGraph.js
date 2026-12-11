@@ -22,7 +22,7 @@ const NO_EDGES = [];
 const arrowEnds = (isEquality) => (isEquality ? ["to", "from"] : ["to"]);
 
 //draws the ticked classes and the relations between them that follow from `inclusions`, with side panes explaining them
-export const ClassGraphComp = ({ tickedNodes, inclusions, graphRef, extraEdges = NO_EDGES, options = {} }) => {
+export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, graphRef, extraEdges = NO_EDGES, options = {} }) => {
 
   const [selectedNode, setSelectedNode] = useState(""); //for keeping track of selection
   const [selectedEdge, setSelectedEdge] = useState(""); //for keeping track of selection
@@ -130,7 +130,7 @@ export const ClassGraphComp = ({ tickedNodes, inclusions, graphRef, extraEdges =
     <>
       <GraphComp graphRef={graphRef} graph={graph} events={events} options={options}/>
 
-      <NodeSidePaneComp comp_dict={comp_dict} selectedNode={selectedNode} closePanel={() => setSelectedNode("")}/>
+      <NodeSidePaneComp comp_dict={comp_dict} selectedNode={selectedNode} closePanel={() => setSelectedNode("")} ticked={tickedNodes} addClasses={(classes) => onTick(classes, true)}/>
       <EdgeSidePaneComp edge={edgeDict[selectedEdge]} closePanel={() => setSelectedEdge("")}/>
     </>
   );

@@ -5,12 +5,13 @@ import { InlineTex } from 'react-tex';
 import Accordion from 'react-bootstrap/Accordion';
 
 import Offcanvas from 'react-bootstrap/Offcanvas';
+import Button from 'react-bootstrap/Button';
 
-import { texName } from '../classes';
+import { texName, mentionedClasses } from '../classes';
 
 export class NodeSidePaneComp extends Component {
     render() {
-      const { selectedNode, comp_dict, closePanel } = this.props;
+      const { selectedNode, comp_dict, closePanel, ticked, addClasses } = this.props;
 
       return (
         <div>
@@ -24,7 +25,7 @@ export class NodeSidePaneComp extends Component {
                 </Offcanvas.Header>
                 <Offcanvas.Body>
                   <div className="panel-container">
-                    <ClassDetails cls={comp_dict[selectedNode]} />
+                    <ClassDetails name={selectedNode} cls={comp_dict[selectedNode]} ticked={ticked} addClasses={addClasses} />
                   </div>
                 </Offcanvas.Body>
               </>
@@ -39,33 +40,49 @@ export class NodeSidePaneComp extends Component {
     }
   }
 
-  const ClassDetails = ({ cls }) => (
+  // a description of class `name`, with buttons adding the other classes it mentions to the graph
+  const Described = ({ text, name, ticked, addClasses }) => (
     <>
-      <div>Informally: {cls.informalDefinition}</div>
-      <br></br>
-      <div style={{ whiteSpace: "pre-line" }}>Formally: <RichText text={cls.formalDefinition} /></div>
-      <br></br>
-      {cls.includes.length > 0 && (
-        <>
-          <div>Includes:</div>
-          <ul>
-            {cls.includes.map((inc, index) => (
-              <li key={index}>{inc}</li>
-            ))}
-          </ul>
-        </>
-      )}
-      <div>Notes:</div>
-      <ul>
-        {cls.extraInfos.map((info, index) => (
-          <li key={index}>
-            <RichText text={info} />
-          </li>
-        ))}
-      </ul>
-      {cls.source && <div className="small text-muted">Adapted from the <a href={cls.source.url}>{cls.source.name}</a>.</div>}
+      <RichText text={text} />
+      {mentionedClasses(text).filter((other) => other !== name && !ticked.includes(other)).map((other) => (
+        <Button key={other} variant="outline-dark" size="sm" className="mention-button" title="Add to the graph" onClick={() => addClasses([other])}>
+          + <InlineTex texContent={"$$" + texName(other) + "$$"} />
+        </Button>
+      ))}
     </>
   );
+
+  const ClassDetails = ({ name, cls, ticked, addClasses }) => {
+    const describe = (text) => <Described text={text} name={name} ticked={ticked} addClasses={addClasses} />;
+
+    return (
+      <>
+        <div>Informally: {describe(cls.informalDefinition)}</div>
+        <br></br>
+        <div style={{ whiteSpace: "pre-line" }}>Formally: {describe(cls.formalDefinition)}</div>
+        <br></br>
+        {cls.includes.length > 0 && (
+          <>
+            <div>Includes:</div>
+            <ul>
+              {cls.includes.map((inc, index) => (
+                <li key={index}>{inc}</li>
+              ))}
+            </ul>
+          </>
+        )}
+        <div>Notes:</div>
+        <ul>
+          {cls.extraInfos.map((info, index) => (
+            <li key={index}>
+              {describe(info)}
+            </li>
+          ))}
+        </ul>
+        {cls.source && <div className="small text-muted">Adapted from the <a href={cls.source.url}>{cls.source.name}</a>.</div>}
+      </>
+    );
+  };
 
   // e.g. texRelation("P", "NP") -> "$$\mathsf{P} \subseteq \mathsf{NP}$$"
   const texRelation = (from, to, isEquality) =>

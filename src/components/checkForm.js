@@ -2,6 +2,7 @@ import React, { Component, useState } from 'react';
 
 import Form from 'react-bootstrap/Form';
 import FormControl from 'react-bootstrap/FormControl';
+import Button from 'react-bootstrap/Button';
 import { InlineTex } from 'react-tex';
 
 import { texName } from '../classes';
@@ -66,6 +67,7 @@ export class CheckFormComp extends Component {
                   <Form.Label className="mb-0">
                     {family} {/* Display the family name as a label */}
                   </Form.Label>
+                  <FamilyToggle members={groupedCheckboxes[family]} ticked={ticked} changeFunc={changeFunc} />
                   {groupedCheckboxes[family].map((cls) => (
                     <div key={`checkbox-${cls}`}>
                       <Form.Check
@@ -84,6 +86,16 @@ export class CheckFormComp extends Component {
       )
     }
 }
+
+//button ticking every class in a family, or unticking them all if they're all ticked
+const FamilyToggle = ({ members, ticked, changeFunc }) => {
+  const allTicked = members.every((cls) => ticked.includes(cls));
+  return (
+    <Button variant="link" size="sm" className="family-toggle" onClick={() => changeFunc(members, !allTicked)}>
+      {allTicked ? "none" : "all"}
+    </Button>
+  );
+};
 
 //ticked classes, and the change handler for CheckFormComp's checkboxes, which (un)ticks a list of classes
 export function useTickedClasses(initial) {

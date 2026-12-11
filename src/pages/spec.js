@@ -50,11 +50,11 @@ const SpecPage = () => {
                 <NavComp />
 
                 <div className="spec-mid">
-                    <ClassGraphComp tickedNodes={tickedNodes} inclusions={known} graphRef={hypothesisGraphRef} extraEdges={hypothesisEdges} options={drawingOptions} />
+                    <ClassGraphComp tickedNodes={tickedNodes} onTick={changeTicked} inclusions={known} graphRef={hypothesisGraphRef} extraEdges={hypothesisEdges} options={drawingOptions} />
                 </div>
 
                 <div className="spec-right">
-                    <ClassGraphComp tickedNodes={tickedNodes} inclusions={consequences} graphRef={consequenceGraphRef} />
+                    <ClassGraphComp tickedNodes={tickedNodes} onTick={changeTicked} inclusions={consequences} graphRef={consequenceGraphRef} />
                 </div>
 
                 <CheckFormComp comp_dict={comp_dict} ticked={tickedNodes} changeFunc={changeTicked} />

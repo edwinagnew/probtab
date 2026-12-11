@@ -21,3 +21,10 @@
   .form-check {
     margin-left: 10px;
   }
+
+  /* "all"/"none" button beside each family label */
+.family-toggle {
+    padding: 0 4px;
+    font-size: 0.8em;
+    vertical-align: baseline;
+  }

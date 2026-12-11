@@ -25,7 +25,7 @@ const IndexPage = () => {
         <div className="everything-container">
           <NavComp/>
 
-          <ClassGraphComp tickedNodes={tickedNodes} inclusions={known} graphRef={graphRef}/>
+          <ClassGraphComp tickedNodes={tickedNodes} onTick={changeTicked} inclusions={known} graphRef={graphRef}/>
 
           <CheckFormComp comp_dict={comp_dict} ticked={tickedNodes} changeFunc={changeTicked}/>
           <ControlButtonComp graphRef={graphRef}/>

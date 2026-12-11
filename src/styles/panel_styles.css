@@ -63,3 +63,10 @@ div.vis-tooltip {
   border-radius: 3px !important;
 }
 
+/* buttons in a class's description adding the classes it mentions to the graph */
+.mention-button {
+    padding: 0 5px;
+    margin-left: 4px;
+    font-size: 0.75em;
+    line-height: 1.4;
+}
