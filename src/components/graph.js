@@ -1,4 +1,4 @@
-import React, { useId, useMemo, useRef } from 'react';
+import React, { useEffect, useId, useMemo, useRef } from 'react';
 
 import Graph from 'react-graph-vis';
 
@@ -20,9 +20,15 @@ const drawingOptions = (onDrawEdgeRef) => ({
 // rather than moving the node (dragging empty space still pans). vis-network leaves
 // the mode whenever its data changes, so it's entered again each time.
 // "_dataChanged" is vis-network's own event, run after it has left the mode.
+// Returns a function that stops drawing, so that dragging moves nodes again.
 const keepDrawingEdges = (network) => {
-    network.addEdgeMode();
-    network.on("_dataChanged", () => network.addEdgeMode());
+    const drawEdges = () => network.addEdgeMode();
+    drawEdges();
+    network.on("_dataChanged", drawEdges);
+    return () => {
+        network.off("_dataChanged", drawEdges);
+        network.disableEditMode();
+    };
 };
 
 // onDrawEdge(from, to), if given, is called when an edge is drawn by dragging from one node to another
@@ -38,6 +44,11 @@ export const GraphComp = ({ graph, options, events, graphRef, onDrawEdge }) => {
         [options, drawsEdges]
     );
 
+    // after react-graph-vis has made the network and set its options
+    useEffect(() => {
+        if (drawsEdges) return keepDrawingEdges(graphRef.current);
+    }, [drawsEdges, graphRef]);
+
     return (
         <div className='graph-border'>
             <Graph
@@ -47,7 +58,6 @@ export const GraphComp = ({ graph, options, events, graphRef, onDrawEdge }) => {
                 events={events}
                 getNetwork={(network) => {
                     graphRef.current = network;
-                    if (drawsEdges) keepDrawingEdges(network);
                 }}
             />
         </div>
