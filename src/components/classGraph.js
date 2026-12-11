@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 
 import { makeTooltip } from "../utils";
 import { comp_dict, classNames } from "../classes";
+import { texNode, NODE_FONT } from "../texNode";
+import { dotGridDrawer } from "../dotGrid";
 import { graphEdges, graphLevels } from "../graphEdges";
 
 import { NodeSidePaneComp, EdgeSidePaneComp } from "./sidePanes";
@@ -30,6 +32,10 @@ export const ClassGraphComp = ({ tickedNodes, inclusions, graphRef, extraEdges =
     updateGraphDisplay(); // Update the graph when what it shows changes
   }, [tickedNodes, inclusions, extraEdges]);
 
+  useEffect(() => {
+    document.fonts.load(NODE_FONT).then(() => updateGraphDisplay()); // nodes sized before the font loaded need resizing
+  }, [graphRef]);
+
   //draws the ticked classes and the relevant edges between them
   const updateGraphDisplay = () => {
     const tickedClasses = classNames.filter((name) => tickedNodes.includes(name));
@@ -38,7 +44,7 @@ export const ClassGraphComp = ({ tickedNodes, inclusions, graphRef, extraEdges =
 
     const display_nodes = tickedClasses.map((name) => ({
       id: name,
-      label: '*' + name + '*', // makes label bold
+      ...texNode(comp_dict[name].tex),
       title: makeTooltip(comp_dict[name].shortDescription),
       level: levels.get(name),
     }));
@@ -63,6 +69,7 @@ export const ClassGraphComp = ({ tickedNodes, inclusions, graphRef, extraEdges =
   };
 
   const events = {
+    beforeDrawing: dotGridDrawer(graphRef),
     selectNode: ({ nodes }) => {
       const node = nodes[0];
 

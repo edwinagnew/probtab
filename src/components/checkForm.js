@@ -2,6 +2,9 @@ import React, { Component, useState } from 'react';
 
 import Form from 'react-bootstrap/Form';
 import FormControl from 'react-bootstrap/FormControl';
+import { InlineTex } from 'react-tex';
+
+import { texName } from '../classes';
 
 
 
@@ -51,6 +54,13 @@ export class CheckFormComp extends Component {
               className="mb-0"
             />
             <Form>
+              <Form.Check
+                type="switch"
+                label="All"
+                id="select-all"
+                checked={filteredKeys.length > 0 && filteredKeys.every((cls) => ticked.includes(cls))}
+                onChange={(e) => changeFunc(filteredKeys, e.target.checked)}
+              />
               {Object.keys(groupedCheckboxes).map((family) => (
                 <div key={`checkbox-group-${family}`}>
                   <Form.Label className="mb-0">
@@ -59,10 +69,10 @@ export class CheckFormComp extends Component {
                   {groupedCheckboxes[family].map((cls) => (
                     <div key={`checkbox-${cls}`}>
                       <Form.Check
-                        label={cls}
+                        label={<InlineTex texContent={"$$" + texName(cls) + "$$"} />}
                         id={cls}
-                        defaultChecked={ticked.includes(cls)}
-                        onChange={(e) => changeFunc(cls, e.target.checked)}
+                        checked={ticked.includes(cls)}
+                        onChange={(e) => changeFunc([cls], e.target.checked)}
                         
                       />
                     </div>
@@ -75,15 +85,14 @@ export class CheckFormComp extends Component {
     }
 }
 
-//ticked classes, and the change handler for CheckFormComp's checkboxes
+//ticked classes, and the change handler for CheckFormComp's checkboxes, which (un)ticks a list of classes
 export function useTickedClasses(initial) {
   const [ticked, setTicked] = useState(initial);
-  const changeTicked = (cls, checked) => {
-    if (checked) {
-      setTicked((prevTicked) => [...prevTicked, cls]);
-    } else {
-      setTicked((prevTicked) => prevTicked.filter((item) => item !== cls));
-    }
+  const changeTicked = (classes, checked) => {
+    setTicked((prevTicked) => {
+      const others = prevTicked.filter((item) => !classes.includes(item));
+      return checked ? [...others, ...classes] : others;
+    });
   };
   return [ticked, changeTicked];
 }

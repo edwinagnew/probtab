@@ -2,8 +2,6 @@
 // inclusions, one each way. Hypotheses are inclusions too, and so are the
 // conclusions of conditional theorems.
 
-import { makeTexSafe } from "./utils";
-
 // Known inclusions: the listed ones, plus each equality as two inclusions.
 export function knownInclusions({ inclusions, equalities }) {
   const fromEqualities = equalities.flatMap((equality) => {
@@ -30,14 +28,9 @@ export function deriveInclusions(known, hypotheses, conditionals) {
     pending = pending.filter((conditional) => !fired.includes(conditional));
     for (const conditional of fired) {
       const fresh = conditional.then.filter(([from, to]) => !holds(from, to));
-      inclusions.push(...fresh.map(([from, to]) => derivedInclusion(from, to, conditional)));
+      inclusions.push(...fresh.map(([from, to]) => ({ from, to, derivedBy: conditional, info: conditional.info, source: conditional.source })));
     }
   }
-}
-
-function derivedInclusion(from, to, conditional) {
-  const premises = conditional.if.map(([a, b]) => `$$\\mathsf{${makeTexSafe(a)}} \\subseteq \\mathsf{${makeTexSafe(b)}}$$`);
-  return { from, to, derivedBy: conditional, info: `Since ${premises.join(" and ")}: ${conditional.info}`, source: conditional.source };
 }
 
 // Returns holds(a, b): whether a ⊆ b follows from `inclusions` by transitivity.

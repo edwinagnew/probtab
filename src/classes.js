@@ -12,6 +12,7 @@ export const comp_dict = comp_json.classes.reduce((dict, cls) => {
     extraInfos = [],
     includes = [],
     source = null,
+    tex = name,
   } = cls;
 
   dict[name] = {
@@ -22,12 +23,16 @@ export const comp_dict = comp_json.classes.reduce((dict, cls) => {
     extraInfos,
     includes,
     source,
+    tex,
   };
 
   return dict;
 }, {});
 
 export const classNames = Object.keys(comp_dict);
+
+// a class's name as TeX, e.g. "\\mathsf{P^{\\#P}}"
+export const texName = (name) => "\\mathsf{" + comp_dict[name].tex + "}";
 
 export const known = knownInclusions(comp_json.relations);
 

@@ -93,21 +93,16 @@ const FAKE_INFINITY = 100000;
         height: "100%",
     
         nodes: {
-          font: {
-            face: 'courier new',
-            size: 22,
-            multi: 'markdown',
-          },
-          color: { //todo: make nicer colours!
-            border: '#2B7CE9',
-            background: '#97C2FC',
+          color: {
+            border: '#000000',
+            background: '#FFFFFF',
             highlight: {
-              border: '#2B7CE9',
-              background: '#D2E5FF'
+              border: '#000000',
+              background: '#E8E8E8'
             },
             hover: {
-              border: '#2B7CE9',
-              background: '#D2E5FF'
+              border: '#000000',
+              background: '#F2F2F2'
             }
           },
         },
@@ -130,6 +125,7 @@ const FAKE_INFINITY = 100000;
           hierarchical: {
             direction: 'DU',        // UD, DU, LR, RL
             sortMethod: 'directed',  // hubsize, directed
+            nodeSpacing: 160,
           }
         },
         physics: {
@@ -137,7 +133,7 @@ const FAKE_INFINITY = 100000;
           hierarchicalRepulsion: {
             springLength: 250,
             damping:0.04,
-            nodeDistance: 60
+            nodeDistance: 160
             //springConstant:0.015
           }
         }
@@ -156,8 +152,4 @@ const FAKE_INFINITY = 100000;
     //return container;
     
     return text;
-  }
-
-  export function makeTexSafe(text){
-    return text.replaceAll('#', '\\#') // backslashs cause issues but need for P^{#P} -> P^{\\#P}. might need to add more stuff later
   }
