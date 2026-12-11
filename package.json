@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@mdx-js/react": "^2.3.0",
+    "@upsetjs/venn.js": "^2.0.0",
     "bootstrap": "^5.3.1",
     "gatsby": "^5.12.3",
     "gatsby-plugin-image": "^3.12.2",
