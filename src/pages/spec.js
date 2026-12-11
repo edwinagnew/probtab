@@ -11,6 +11,7 @@ import Button from 'react-bootstrap/Button';
 
 import { known, conditionals } from "../classes";
 import { deriveInclusions } from "../relations";
+import { edgeId } from "../graphEdges";
 
 import { CheckFormComp, useTickedClasses } from "../components/checkForm";
 import { ClassGraphComp } from "../components/classGraph";
@@ -54,7 +55,7 @@ const SpecPage = () => {
     const hiddenHypotheses = hypotheses.filter((hypothesis) => !isShown(hypothesis));
 
     const hypothesisEdges = useMemo(() => hypotheses.filter(isShownAmong(tickedNodes)).map(({ from, to }) => (
-        { id: "hypothesis_" + from + "_" + to, from, to, color: HYPOTHETICAL_COLOUR, arrowEnds: ["to"], dashes: true }
+        { id: "hypothesis" + edgeId(from, to), from, to, color: HYPOTHETICAL_COLOUR, arrowEnds: ["to"], dashes: true }
     )), [hypotheses, tickedNodes]);
 
     const drawingOptions = {

@@ -52,8 +52,11 @@ function equalityEdge(a, b, inclusions) {
 function describeEdge(from, to, parts, isEquality) {
   const path = parts.flatMap((part) => part.path);
   const isHypothetical = path.some((step) => step.isHypothesis || step.derivedBy);
-  return { id: `${from}_${to}`, from, to, parts, path, isEquality, isHypothetical };
+  return { id: edgeId(from, to), from, to, parts, path, isEquality, isHypothetical };
 }
+
+// an id for the edge from one class to another, unambiguous whatever characters the names contain
+export const edgeId = (from, to) => JSON.stringify([from, to]);
 
 // Layout levels: every class sits above the classes drawn as included in it,
 // and classes joined by "=" sit level.
