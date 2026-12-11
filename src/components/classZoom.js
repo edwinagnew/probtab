@@ -20,17 +20,31 @@ const ProblemList = ({ problems, open }) =>
     </div>
   );
 
+// problems known to be in smaller classes that aren't shown, behind a "+N more" button
+const MoreProblems = ({ problems, open }) => {
+  const [expanded, setExpanded] = useState(false);
+  if (problems.length === 0) return null;
+  return expanded ? (
+    <ProblemList problems={problems} open={open} />
+  ) : (
+    <button className="zoom-more" title="Problems known to be in smaller classes that aren't shown" onClick={() => setExpanded(true)}>
+      +{problems.length} more
+    </button>
+  );
+};
+
 // a class as a Venn-diagram region: complete problems along the top, smaller classes at the bottom
 const Region = ({ region, open }) => (
   <div className="zoom-region">
     <div className="zoom-region-name"><InlineTex texContent={texClass(region.name)} /></div>
     {region.complete.length > 0 && (
       <div className="zoom-complete">
-        <div className="zoom-caption"><InlineTex texContent={texClass(region.name)} />-complete</div>
         <ProblemList problems={region.complete} open={open} />
+        <div className="zoom-caption">complete</div>
       </div>
     )}
     <ProblemList problems={region.others} open={open} />
+    <MoreProblems problems={region.more} open={open} />
     {region.regions.length > 0 && (
       <div className="zoom-subregions">
         {region.regions.map((child) => <Region key={child.name} region={child} open={open} />)}

@@ -24,7 +24,9 @@ export function subclassesWithProblems(name, classNames, inclusions) {
 }
 
 // The problems known to be in class `name`, as a region:
-// {name, complete: [...], others: [...], regions: [the same for the `shown` classes inside it]}.
+// {name, complete: [...], others: [...], more: [...], regions: [the same for the `shown` classes inside it]}.
+// `others` are the problems for which this is the smallest class known to contain them; `more` are those
+// also known to be in some smaller class that isn't shown (e.g. SAT, inside PSPACE with only P shown).
 // Regions nest but can't overlap, so a shown class inside several others (P inside NP and BPP) is drawn
 // once, inside the first; each problem goes in the smallest region it's known to be in (again, the first).
 export function problemRegions(name, inclusions, shown) {
@@ -44,10 +46,14 @@ function region(name, members, shown, holds, inside, placed) {
   const childOf = (problem) => children.find((child) => isIn(problem, child, holds));
   const rest = members.filter((problem) => !complete.includes(problem));
 
+  const here = rest.filter((problem) => !childOf(problem));
+  const isTight = (problem) => !problem.facts.some((fact) => inside(fact.class, name));
+
   return {
     name,
     complete,
-    others: rest.filter((problem) => !childOf(problem)),
+    others: here.filter(isTight),
+    more: here.filter((problem) => !isTight(problem)),
     regions: children.map((child) => region(child, rest.filter((problem) => childOf(problem) === child), shown, holds, inside, placed)),
   };
 }
