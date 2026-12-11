@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 
 import { makeTooltip, EDGE_COLOUR } from "../utils";
 import { drawArrowheads } from "../arrowheads";
@@ -7,13 +7,17 @@ import { texNode, NODE_FONT } from "../texNode";
 import { dotGridDrawer } from "../dotGrid";
 import { graphEdges, graphLevels } from "../graphEdges";
 
-import { NodeSidePaneComp, EdgeSidePaneComp } from "./sidePanes";
+import { NodeSidePaneComp, EdgeSidePaneComp, ProblemSidePaneComp } from "./sidePanes";
+import { ClassZoomComp } from "./classZoom";
 import { GraphComp } from "./graph";
 
 // width of the side panes (bootstrap's default offcanvas width), used to keep a selection visible beside them
 const SIDE_PANE_WIDTH = 400;
 
 export const HYPOTHETICAL_COLOUR = "#e8590c";
+
+// how long the camera takes to fly into or out of a class
+const ZOOM_MS = 500;
 
 // a constant, so the default doesn't count as a change on every render
 const NO_EDGES = [];
@@ -29,6 +33,9 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, graphRef, layo
   const [selectedEdge, setSelectedEdge] = useState(""); //for keeping track of selection
   const [edgeDict, setEdgeDict] = useState({}); //edge id -> the classes it joins and the path explaining it
   const [graph, setGraph] = useState({nodes: [], edges: []});
+  const [zoomedClass, setZoomedClass] = useState(""); //class whose problems are shown over the graph
+  const [selectedProblem, setSelectedProblem] = useState(null);
+  const viewBeforeZoom = useRef(null);
 
   useEffect(() => {
     updateGraphDisplay(); // Update the graph when what it shows changes
@@ -73,31 +80,60 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, graphRef, layo
     });
   };
 
+  //focuses on a class and opens its side pane
+  const showClass = (node) => {
+    //hide tooltip (otherwise lingers)
+    const tooltips = document.getElementsByClassName("vis-tooltip");
+    if (tooltips.length === 1){
+      const ttip = tooltips.item(0);
+      ttip.style.visibility = 'hidden';
+    }
+    else if (tooltips.length > 1){
+      console.warn("mutliple tooltips found, idk what do");
+      console.log(tooltips);
+    }
+
+    //focus onto selected node with offset to account for side pane
+    graphRef.current.focus(node, {
+      animation:{duration:450, easingFunction:"easeInOutQuad"},
+      offset: {x:-SIDE_PANE_WIDTH/4, y:0}
+    });
+
+    setSelectedNode(node);
+  };
+
+  //a class mentioned in a description: adds it to the graph, or goes to it if it's there
+  const showMentioned = (name) => {
+    if (!tickedNodes.includes(name)) {
+      onTick([name], true);
+    } else {
+      graphRef.current.selectNodes([name]);
+      showClass(name);
+    }
+  };
+
+  //flies into a class, then shows its problems
+  const zoomInto = (name) => {
+    const network = graphRef.current;
+    viewBeforeZoom.current = { position: network.getViewPosition(), scale: network.getScale() };
+    setSelectedNode("");
+    network.focus(name, { scale: 4, animation: { duration: ZOOM_MS, easingFunction: "easeInQuad" } });
+    setTimeout(() => setZoomedClass(name), ZOOM_MS * 0.6);
+  };
+
+  const zoomOut = () => {
+    setZoomedClass("");
+    setSelectedProblem(null);
+    graphRef.current.moveTo({ ...viewBeforeZoom.current, animation: { duration: ZOOM_MS, easingFunction: "easeOutQuad" } });
+  };
+
   const events = {
+    doubleClick: ({ nodes }) => {
+      if (nodes.length === 1) zoomInto(nodes[0]);
+    },
     beforeDrawing: dotGridDrawer(graphRef),
     afterDrawing: (ctx) => drawArrowheads(ctx, graphRef.current, graph.nodes, graph.edges),
-    selectNode: ({ nodes }) => {
-      const node = nodes[0];
-
-      //hide tooltip (otherwise lingers)
-      const tooltips = document.getElementsByClassName("vis-tooltip");
-      if (tooltips.length === 1){
-        const ttip = tooltips.item(0);
-        ttip.style.visibility = 'hidden';
-      }
-      else if (tooltips.length > 1){
-        console.warn("mutliple tooltips found, idk what do");
-        console.log(tooltips);
-      }
-
-      //focus onto selected node with offset to account for side pane
-      graphRef.current.focus(node, {
-        animation:{duration:450, easingFunction:"easeInOutQuad"},
-        offset: {x:-SIDE_PANE_WIDTH/4, y:0}
-      });
-
-      setSelectedNode(node);
-    },
+    selectNode: ({ nodes }) => showClass(nodes[0]),
     deselectNode: () => {
       setSelectedNode("");
     },
@@ -131,8 +167,11 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, graphRef, layo
     <>
       <GraphComp key={layoutKey} graphRef={graphRef} graph={graph} events={events} options={options}/>
 
-      <NodeSidePaneComp comp_dict={comp_dict} selectedNode={selectedNode} closePanel={() => setSelectedNode("")} ticked={tickedNodes} addClasses={(classes) => onTick(classes, true)}/>
+      <NodeSidePaneComp comp_dict={comp_dict} selectedNode={selectedNode} closePanel={() => setSelectedNode("")} ticked={tickedNodes} onMention={showMentioned} zoomInto={zoomInto} selectProblem={setSelectedProblem}/>
       <EdgeSidePaneComp edge={edgeDict[selectedEdge]} closePanel={() => setSelectedEdge("")}/>
+      <ProblemSidePaneComp problem={selectedProblem} closePanel={() => setSelectedProblem(null)}/>
+
+      {zoomedClass && <ClassZoomComp name={zoomedClass} inclusions={inclusions} onClose={zoomOut} onSelectProblem={setSelectedProblem}/>}
     </>
   );
 };

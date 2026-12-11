@@ -70,3 +70,82 @@ div.vis-tooltip {
     font-size: 0.75em;
     line-height: 1.4;
 }
+
+/* zoomed-in view of a class: its problems as a Venn diagram over the graph */
+.class-zoom {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+    padding: 80px 20px 280px;
+    background-color: #FFFFFF;
+    background-image: radial-gradient(rgba(0, 0, 0, 0.13) 1.2px, transparent 1.4px);
+    background-size: 36px 36px;
+    animation: zoom-in 0.35s ease-out;
+}
+
+@keyframes zoom-in {
+    from { opacity: 0; transform: scale(0.2); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.zoom-back {
+    position: absolute;
+    top: 70px;
+    left: 16px;
+}
+
+.zoom-region {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 28px 64px 40px;
+    border: 1px solid #555555;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.7);
+}
+
+.zoom-region-name {
+    font-size: 1.4em;
+}
+
+.zoom-complete {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed #BBBBBB;
+}
+
+.zoom-caption {
+    font-size: 0.8em;
+    color: #666666;
+}
+
+.zoom-problems,
+.zoom-subregions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 14px;
+    max-width: 640px;
+}
+
+.problem-chip {
+    border: none;
+    background: none;
+    padding: 0 2px;
+    font-family: KaTeX_SansSerif, sans-serif;
+}
+
+.problem-chip:hover {
+    text-decoration: underline;
+}
+
+.zoom-empty {
+    color: #666666;
+}

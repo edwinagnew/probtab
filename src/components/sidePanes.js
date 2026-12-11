@@ -8,10 +8,11 @@ import Offcanvas from 'react-bootstrap/Offcanvas';
 import Button from 'react-bootstrap/Button';
 
 import { texName, mentionedClasses } from '../classes';
+import { problemFacts } from '../problems';
 
 export class NodeSidePaneComp extends Component {
     render() {
-      const { selectedNode, comp_dict, closePanel, ticked, addClasses } = this.props;
+      const { selectedNode, comp_dict, closePanel, ticked, onMention, zoomInto, selectProblem } = this.props;
 
       return (
         <div>
@@ -22,10 +23,11 @@ export class NodeSidePaneComp extends Component {
                   <Offcanvas.Title><InlineTex texContent={"$$" + texName(selectedNode) + "$$"} /></Offcanvas.Title>
                   <br></br>
                   <div>({comp_dict[selectedNode].shortDescription})</div>
+                  <Button variant="outline-dark" size="sm" className="ms-auto me-2" onClick={() => zoomInto(selectedNode)}>Zoom in</Button>
                 </Offcanvas.Header>
                 <Offcanvas.Body>
                   <div className="panel-container">
-                    <ClassDetails name={selectedNode} cls={comp_dict[selectedNode]} ticked={ticked} addClasses={addClasses} />
+                    <ClassDetails name={selectedNode} cls={comp_dict[selectedNode]} ticked={ticked} onMention={onMention} selectProblem={selectProblem} />
                   </div>
                 </Offcanvas.Body>
               </>
@@ -40,20 +42,25 @@ export class NodeSidePaneComp extends Component {
     }
   }
 
-  // a description of class `name`, with buttons adding the other classes it mentions to the graph
-  const Described = ({ text, name, ticked, addClasses }) => (
+  // a description of class `name`, with a button for each other class it mentions:
+  // "+" adds it to the graph, "✓" (already drawn) goes to it
+  const Described = ({ text, name, ticked, onMention }) => (
     <>
       <RichText text={text} />
-      {mentionedClasses(text).filter((other) => other !== name && !ticked.includes(other)).map((other) => (
-        <Button key={other} variant="outline-dark" size="sm" className="mention-button" title="Add to the graph" onClick={() => addClasses([other])}>
-          + <InlineTex texContent={"$$" + texName(other) + "$$"} />
-        </Button>
-      ))}
+      {mentionedClasses(text).filter((other) => other !== name).map((other) => {
+        const drawn = ticked.includes(other);
+        return (
+          <Button key={other} variant={drawn ? "outline-secondary" : "outline-dark"} size="sm" className="mention-button"
+            title={drawn ? "Go to it" : "Add to the graph"} onClick={() => onMention(other)}>
+            {drawn ? "✓ " : "+ "}<InlineTex texContent={"$$" + texName(other) + "$$"} />
+          </Button>
+        );
+      })}
     </>
   );
 
-  const ClassDetails = ({ name, cls, ticked, addClasses }) => {
-    const describe = (text) => <Described text={text} name={name} ticked={ticked} addClasses={addClasses} />;
+  const ClassDetails = ({ name, cls, ticked, onMention, selectProblem }) => {
+    const describe = (text) => <Described text={text} name={name} ticked={ticked} onMention={onMention} />;
 
     return (
       <>
@@ -61,16 +68,7 @@ export class NodeSidePaneComp extends Component {
         <br></br>
         <div style={{ whiteSpace: "pre-line" }}>Formally: {describe(cls.formalDefinition)}</div>
         <br></br>
-        {cls.includes.length > 0 && (
-          <>
-            <div>Includes:</div>
-            <ul>
-              {cls.includes.map((inc, index) => (
-                <li key={index}>{inc}</li>
-              ))}
-            </ul>
-          </>
-        )}
+        <ClassProblems name={name} selectProblem={selectProblem} />
         <div>Notes:</div>
         <ul>
           {cls.extraInfos.map((info, index) => (
@@ -83,6 +81,53 @@ export class NodeSidePaneComp extends Component {
       </>
     );
   };
+
+  // the problems recorded as complete for, or in, a class
+  const ClassProblems = ({ name, selectProblem }) => {
+    const facts = problemFacts(name);
+    return facts.length > 0 && (
+      <>
+        <div>Includes:</div>
+        <ul>
+          {facts.map(({ problem, fact }) => (
+            <li key={problem.name}>
+              <button className="problem-chip" onClick={() => selectProblem(problem)}>{problem.name}</button>
+              {fact.kind === "complete" && " (complete)"}: {problem.shortDescription}
+            </li>
+          ))}
+        </ul>
+      </>
+    );
+  };
+
+  //a problem, and what's known about which classes it's in
+  export const ProblemSidePaneComp = ({ problem, closePanel }) => (
+    <Offcanvas show={problem !== null} scroll={true} backdrop={false} onHide={closePanel} placement='end' id="offCanvasProblemComp">
+      {problem && (
+        <>
+          <Offcanvas.Header closeButton>
+            <Offcanvas.Title>{problem.name}</Offcanvas.Title>
+            <br></br>
+            <div>({problem.shortDescription})</div>
+          </Offcanvas.Header>
+          <Offcanvas.Body>
+            <div className="panel-container">
+              <RichText text={problem.description} />
+              <ul className="mt-3">
+                {problem.facts.map((fact) => (
+                  <li key={fact.class}>
+                    <InlineTex texContent={(fact.kind === "complete" ? "Complete for $$" : "In $$") + texName(fact.class) + "$$" + (fact.info ? ". " : ".")} />
+                    {fact.info && <RichText text={fact.info} />}
+                    <div className="small text-muted">Source: <RichText text={fact.source} /></div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Offcanvas.Body>
+        </>
+      )}
+    </Offcanvas>
+  );
 
   // e.g. texRelation("P", "NP") -> "$$\mathsf{P} \subseteq \mathsf{NP}$$"
   const texRelation = (from, to, isEquality) =>

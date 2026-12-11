@@ -10,7 +10,6 @@ export const comp_dict = comp_json.classes.reduce((dict, cls) => {
     formalDefinition = "",
     family = "",
     extraInfos = [],
-    includes = [],
     source = null,
     tex = name,
   } = cls;
@@ -21,7 +20,6 @@ export const comp_dict = comp_json.classes.reduce((dict, cls) => {
     formalDefinition,
     family,
     extraInfos,
-    includes,
     source,
     tex,
   };
