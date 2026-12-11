@@ -9,7 +9,7 @@ import '../styles/spec_styles.css';
 
 import Button from 'react-bootstrap/Button';
 
-import { comp_dict, known, conditionals } from "../classes";
+import { known, conditionals } from "../classes";
 import { deriveInclusions } from "../relations";
 
 import { CheckFormComp, useTickedClasses } from "../components/checkForm";
@@ -88,7 +88,7 @@ const SpecPage = () => {
                 </div>
 
                 <PresetsComp onChoose={setTickedNodes} />
-                <CheckFormComp comp_dict={comp_dict} ticked={tickedNodes} changeFunc={changeTicked} />
+                <CheckFormComp ticked={tickedNodes} changeFunc={changeTicked} />
                 <ControlButtonComp graphRef={consequenceGraphRef} onResetLayout={() => setLayoutKey((key) => key + 1)}>
                     <Button onClick={() => hypothesisGraphRef.current.addEdgeMode()}>Draw hypothesis</Button>
                     <Button onClick={() => setHypotheses([])}>Clear hypotheses</Button>

@@ -6,7 +6,7 @@ import 'katex/dist/katex.min.css';
 
 import '../styles/panel_styles.css';
 
-import { comp_dict, known } from "../classes";
+import { known } from "../classes";
 
 import { CheckFormComp, useTickedClasses } from "../components/checkForm";
 import { ClassGraphComp } from "../components/classGraph";
@@ -33,7 +33,7 @@ const IndexPage = () => {
           <ClassGraphComp tickedNodes={tickedNodes} onTick={changeTicked} inclusions={known} graphRef={graphRef} layoutKey={layoutKey}/>
 
           <PresetsComp onChoose={setTickedNodes}/>
-          <CheckFormComp comp_dict={comp_dict} ticked={tickedNodes} changeFunc={changeTicked}/>
+          <CheckFormComp ticked={tickedNodes} changeFunc={changeTicked}/>
           <ControlButtonComp graphRef={graphRef} onResetLayout={() => setLayoutKey((key) => key + 1)}/>
 
         </div>

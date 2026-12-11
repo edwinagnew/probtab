@@ -1,4 +1,4 @@
-import React, { Component, useState } from 'react';
+import React, { useState } from 'react';
 
 import Form from 'react-bootstrap/Form';
 import FormControl from 'react-bootstrap/FormControl';
@@ -7,85 +7,67 @@ import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 import Tooltip from 'react-bootstrap/Tooltip';
 import { InlineTex } from 'react-tex';
 
-import { texName, matchesSearch } from '../classes';
+import { comp_dict, texName, matchesSearch } from '../classes';
 
 
 
 
 import "../styles/form_styles.css"
 
-export class CheckFormComp extends Component {
-  constructor(props) {
-    super(props);
+export const CheckFormComp = ({ ticked, changeFunc }) => {
+  const [searchQuery, setSearchQuery] = useState('');
 
-    this.state = {
-      searchQuery: '', // State to store the search query
-    };
-  }
+  const filteredKeys = Object.keys(comp_dict).filter((cls) => matchesSearch(cls, searchQuery));
 
-  handleSearchChange = (e) => {
-    this.setState({ searchQuery: e.target.value });
-  };
-
-    render() {
-      const { searchQuery } = this.state;
-      const { comp_dict, ticked, changeFunc } = this.props;
-
-      const filteredKeys = Object.keys(comp_dict).filter((cls) => matchesSearch(cls, searchQuery));
-
-      // Create an object to group checkboxes by family
-      const groupedCheckboxes = {};
-
-      filteredKeys.forEach((cls) => {
-        const family = comp_dict[cls].family || 'Other'; // Use 'Other' if family is undefined
-        if (!groupedCheckboxes[family]) {
-          groupedCheckboxes[family] = [];
-        }
-        groupedCheckboxes[family].push(cls);
-      });
-
-
-      return(
-          <div className='checkbox-container'>
-            <FormControl
-              type="text"
-              placeholder="Search..."
-              value={searchQuery}
-              onChange={this.handleSearchChange}
-              className="mb-0"
-            />
-            <Form>
-              <Form.Check
-                type="switch"
-                label="All"
-                id="select-all"
-                checked={filteredKeys.length > 0 && filteredKeys.every((cls) => ticked.includes(cls))}
-                onChange={(e) => changeFunc(filteredKeys, e.target.checked)}
-              />
-              {Object.keys(groupedCheckboxes).map((family) => (
-                <div key={`checkbox-group-${family}`}>
-                  <Form.Label className="mb-0">
-                    {family} {/* Display the family name as a label */}
-                  </Form.Label>
-                  <FamilyToggle members={groupedCheckboxes[family]} ticked={ticked} changeFunc={changeFunc} />
-                  {groupedCheckboxes[family].map((cls) => (
-                    <div key={`checkbox-${cls}`}>
-                      <Form.Check
-                        label={<ClassLabel name={cls} shortDescription={comp_dict[cls].shortDescription} />}
-                        id={cls}
-                        checked={ticked.includes(cls)}
-                        onChange={(e) => changeFunc([cls], e.target.checked)}
-                        
-                      />
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </Form>
-        </div> 
-      )
+  //filtered classes by family, in the order families first appear
+  const groupedCheckboxes = {};
+  filteredKeys.forEach((cls) => {
+    const family = comp_dict[cls].family || 'Other';
+    if (!groupedCheckboxes[family]) {
+      groupedCheckboxes[family] = [];
     }
-}
+    groupedCheckboxes[family].push(cls);
+  });
+
+  return (
+    <div className='checkbox-container'>
+      <FormControl
+        type="text"
+        placeholder="Search..."
+        value={searchQuery}
+        onChange={(e) => setSearchQuery(e.target.value)}
+        className="mb-0"
+      />
+      <Form>
+        <Form.Check
+          type="switch"
+          label="All"
+          id="select-all"
+          checked={filteredKeys.length > 0 && filteredKeys.every((cls) => ticked.includes(cls))}
+          onChange={(e) => changeFunc(filteredKeys, e.target.checked)}
+        />
+        {Object.keys(groupedCheckboxes).map((family) => (
+          <div key={`checkbox-group-${family}`}>
+            <Form.Label className="mb-0">
+              {family}
+            </Form.Label>
+            <FamilyToggle members={groupedCheckboxes[family]} ticked={ticked} changeFunc={changeFunc} />
+            {groupedCheckboxes[family].map((cls) => (
+              <div key={`checkbox-${cls}`}>
+                <Form.Check
+                  label={<ClassLabel name={cls} shortDescription={comp_dict[cls].shortDescription} />}
+                  id={`class-${cls}`}
+                  checked={ticked.includes(cls)}
+                  onChange={(e) => changeFunc([cls], e.target.checked)}
+                />
+              </div>
+            ))}
+          </div>
+        ))}
+      </Form>
+    </div>
+  );
+};
 
 //a class's name, previewing its description on hover as the graph does
 const ClassLabel = ({ name, shortDescription }) => (
