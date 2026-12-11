@@ -10,7 +10,6 @@ import Button from 'react-bootstrap/Button';
 
 import { comp_dict, known, conditionals } from "../classes";
 import { deriveInclusions } from "../relations";
-import { chevron } from "../arrowheads";
 
 import { CheckFormComp, useTickedClasses } from "../components/checkForm";
 import { ClassGraphComp, HYPOTHETICAL_COLOUR } from "../components/classGraph";
@@ -29,7 +28,7 @@ const SpecPage = () => {
     const consequences = useMemo(() => deriveInclusions(known, hypotheses, conditionals), [hypotheses]);
 
     const hypothesisEdges = useMemo(() => hypotheses.map(({ from, to }, index) => (
-        { id: "hypothesis_" + index, from, to, color: HYPOTHETICAL_COLOUR, arrows: { to: chevron(HYPOTHETICAL_COLOUR) }, dashes: true }
+        { id: "hypothesis_" + index, from, to, color: HYPOTHETICAL_COLOUR, arrowEnds: ["to"], dashes: true }
     )), [hypotheses]);
 
     const drawingOptions = {

@@ -65,5 +65,5 @@ export function texNode(tex) {
   });
 
   // size: half the node's bounding box, which vis uses when fitting the view
-  return { shape: "custom", ctxRenderer, size: width / 2 };
+  return { shape: "custom", ctxRenderer, size: width / 2, radii: { x: width / 2, y: height / 2 } };
 }

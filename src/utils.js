@@ -1,5 +1,3 @@
-import { chevron } from './arrowheads';
-
 
 
 const FAKE_INFINITY = 100000;
@@ -116,7 +114,7 @@ const FAKE_INFINITY = 100000;
         edges: {
           color: EDGE_COLOUR,
           width: 1.2,
-          arrows: { to: chevron(EDGE_COLOUR) },
+          arrows: { to: { enabled: false } }, // drawn by arrowheads.js
         },
     
         interaction: {

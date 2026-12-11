@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 
 import { makeTooltip, EDGE_COLOUR } from "../utils";
-import { chevron } from "../arrowheads";
+import { drawArrowheads } from "../arrowheads";
 import { comp_dict, classNames } from "../classes";
 import { texNode, NODE_FONT } from "../texNode";
 import { dotGridDrawer } from "../dotGrid";
@@ -18,9 +18,8 @@ export const HYPOTHETICAL_COLOUR = "#e8590c";
 // a constant, so the default doesn't count as a change on every render
 const NO_EDGES = [];
 
-// arrowheads for an edge: at both ends for "="
-const arrowsFor = (isEquality, colour) =>
-  isEquality ? { to: chevron(colour), from: chevron(colour) } : { to: chevron(colour) };
+// arrowheads at both ends for "="
+const arrowEnds = (isEquality) => (isEquality ? ["to", "from"] : ["to"]);
 
 //draws the ticked classes and the relations between them that follow from `inclusions`, with side panes explaining them
 export const ClassGraphComp = ({ tickedNodes, inclusions, graphRef, extraEdges = NO_EDGES, options = {} }) => {
@@ -57,7 +56,7 @@ export const ClassGraphComp = ({ tickedNodes, inclusions, graphRef, extraEdges =
         id: edge.id,
         from: edge.from,
         to: edge.to,
-        arrows: arrowsFor(edge.isEquality, colour),
+        arrowEnds: arrowEnds(edge.isEquality),
         color: colour,
       };
     });
@@ -75,6 +74,7 @@ export const ClassGraphComp = ({ tickedNodes, inclusions, graphRef, extraEdges =
 
   const events = {
     beforeDrawing: dotGridDrawer(graphRef),
+    afterDrawing: (ctx) => drawArrowheads(ctx, graphRef.current, graph.nodes, graph.edges),
     selectNode: ({ nodes }) => {
       const node = nodes[0];
 

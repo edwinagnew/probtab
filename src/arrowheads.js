@@ -1,19 +1,38 @@
-// Open, hand-drawn-style arrowheads ("chalk" chevrons) for vis-network edges.
+// Open, chalk-style arrowheads, drawn over the graph. vis-network's own arrowheads
+// are filled, and its image arrowheads leave the line poking out past the tip.
+// Lines run between node centres (nodes cover the ends), so each arrowhead goes
+// where its line meets the edge of the node's ellipse.
 
-const WIDTH = 14;
-const HEIGHT = 9;
+const LENGTH = 10;
+const SPREAD = Math.PI / 5.5; // angle between each side of the arrowhead and the line
+const LINE_WIDTH = 1.4;
 
-// A chevron with its tip at the top centre, which is where vis puts the end of the edge.
-const chevronSvg = (colour) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH * 4}" height="${HEIGHT * 4}" viewBox="0 0 ${WIDTH} ${HEIGHT}">` +
-  `<path d="M1.5 ${HEIGHT - 1} L${WIDTH / 2} 1 L${WIDTH - 1.5} ${HEIGHT - 1}" fill="none" stroke="${colour}" ` +
-  `stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+// Draws the arrowheads of `edges` (each with from, to, color, and arrowEnds: "to" and/or "from")
+// between `nodes` (each with id and the radii of its ellipse).
+export function drawArrowheads(ctx, network, nodes, edges) {
+  const radii = new Map(nodes.map((node) => [node.id, node.radii]));
+  for (const edge of edges) {
+    for (const end of edge.arrowEnds ?? []) {
+      const [tail, head] = end === "to" ? [edge.from, edge.to] : [edge.to, edge.from];
+      drawArrowhead(ctx, network.getPosition(tail), network.getPosition(head), radii.get(head), edge.color);
+    }
+  }
+}
 
-// a vis-network arrow (for arrows.to or arrows.from) in the given colour
-export const chevron = (colour) => ({
-  enabled: true,
-  type: "image",
-  src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(chevronSvg(colour)),
-  imageWidth: WIDTH,
-  imageHeight: HEIGHT,
-});
+function drawArrowhead(ctx, tail, centre, radii, colour) {
+  const [dx, dy] = [tail.x - centre.x, tail.y - centre.y];
+  const t = 1 / Math.hypot(dx / radii.x, dy / radii.y); // fraction of the way to the tail where the line leaves the ellipse
+  const tip = { x: centre.x + t * dx, y: centre.y + t * dy };
+  const back = Math.atan2(dy, dx); // direction from the tip back along the line
+
+  ctx.beginPath();
+  for (const side of [-1, 1]) {
+    ctx.moveTo(tip.x + LENGTH * Math.cos(back + side * SPREAD), tip.y + LENGTH * Math.sin(back + side * SPREAD));
+    ctx.lineTo(tip.x, tip.y);
+  }
+  ctx.strokeStyle = colour;
+  ctx.lineWidth = LINE_WIDTH;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.stroke();
+}
