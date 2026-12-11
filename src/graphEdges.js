@@ -14,7 +14,7 @@ export function graphEdges(classNames, tickedClasses, inclusions) {
 
   const representatives = groups.map((members) => members[0]);
   const inclusionEdges = coveringPairs(representatives, reachability(inclusions)).map(([start, end]) =>
-    describeEdge(start, end, cheapestPath(start, end, inclusions), false)
+    describeEdge(start, end, [{ from: start, to: end, path: cheapestPath(start, end, inclusions) }], false)
   );
 
   return [...equalityEdges, ...inclusionEdges];
@@ -40,15 +40,19 @@ function coveringPairs(classes, holds) {
   );
 }
 
+// a = b, explained as a ⊆ b and b ⊆ a, unless a chain of known equalities does both
 function equalityEdge(a, b, inclusions) {
   const there = cheapestPath(a, b, inclusions);
-  const back = there.every((step) => step.isEquality) ? [] : cheapestPath(b, a, inclusions);
-  return describeEdge(a, b, [...there, ...back], true);
+  if (there.every((step) => step.isEquality)) return describeEdge(a, b, [{ from: a, to: b, path: there }], true);
+  return describeEdge(a, b, [{ from: a, to: b, path: there }, { from: b, to: a, path: cheapestPath(b, a, inclusions) }], true);
 }
 
-function describeEdge(from, to, path, isEquality) {
+// An edge, explained by one or two `parts`, each a chain of inclusions {from, to, path};
+// `path` is all their steps.
+function describeEdge(from, to, parts, isEquality) {
+  const path = parts.flatMap((part) => part.path);
   const isHypothetical = path.some((step) => step.isHypothesis || step.derivedBy);
-  return { id: `${from}_${to}`, from, to, path, isEquality, isHypothetical };
+  return { id: `${from}_${to}`, from, to, parts, path, isEquality, isHypothetical };
 }
 
 // Layout levels: every class sits above the classes drawn as included in it,

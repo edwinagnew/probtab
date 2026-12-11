@@ -158,25 +158,38 @@ const StepLabel = ({ step }) => {
   );
 };
 
-export const EdgeDetails = ({ edge }) => (
-  <>
-    Follows from:
-    <Accordion alwaysOpen={true}>
-      {edge.path.map((step, index) => (
-        <Accordion.Item eventKey={index.toString()} key={index}>
-          <Accordion.Header>
-            <div>
-              <InlineTex texContent={texRelation(step.from, step.to, step.isEquality)} />
-            </div>
-
-            <StepLabel step={step} />
-          </Accordion.Header>
-          <Accordion.Body>
-            <StepExplanation step={step} />
-            {step.source && <div className="small text-muted">Source: <RichText text={step.source} /></div>}
-          </Accordion.Body>
-        </Accordion.Item>
-      ))}
-    </Accordion>
-  </>
+// the steps of one chain of inclusions, each expanding to its explanation
+const Steps = ({ path }) => (
+  <Accordion alwaysOpen={true}>
+    {path.map((step, index) => (
+      <Accordion.Item eventKey={index.toString()} key={index}>
+        <Accordion.Header>
+          <div>
+            <InlineTex texContent={texRelation(step.from, step.to, step.isEquality)} />
+          </div>
+          <StepLabel step={step} />
+        </Accordion.Header>
+        <Accordion.Body>
+          <StepExplanation step={step} />
+          {step.source && <div className="small text-muted">Source: <RichText text={step.source} /></div>}
+        </Accordion.Body>
+      </Accordion.Item>
+    ))}
+  </Accordion>
 );
+
+// why an edge holds; an equality proved as two inclusions shows each under its own heading
+export const EdgeDetails = ({ edge }) =>
+  edge.parts.length === 1 ? (
+    <>
+      Follows from:
+      <Steps path={edge.path} />
+    </>
+  ) : (
+    edge.parts.map((part) => (
+      <div key={part.from} className="edge-part">
+        <InlineTex texContent={texRelation(part.from, part.to, false)} /> follows from:
+        <Steps path={part.path} />
+      </div>
+    ))
+  );

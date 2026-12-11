@@ -72,7 +72,9 @@ export function groupMutualInclusions(classNames, inclusions) {
 // inclusions and hypotheses to roundabout chains of derived ones.
 const HYPOTHESIS_COST = 0;
 const DERIVED_COST = 3;
-const stepCost = (inclusion) => inclusion.complicatedness ?? (inclusion.isHypothesis ? HYPOTHESIS_COST : DERIVED_COST);
+// every step also costs a little, so that explanations stay short: one hard step beats several easier ones
+const STEP_COST = 1;
+const stepCost = (inclusion) => STEP_COST + (inclusion.complicatedness ?? (inclusion.isHypothesis ? HYPOTHESIS_COST : DERIVED_COST));
 
 // The cheapest chain of inclusions from start to goal by total step cost, the
 // shortest of those on ties (Dijkstra's algorithm).

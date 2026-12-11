@@ -320,3 +320,8 @@ div.vis-tooltip {
     margin-left: auto;
     font-size: small;
 }
+
+/* one of the two inclusions explaining an equality */
+.edge-part + .edge-part {
+    margin-top: 16px;
+}
