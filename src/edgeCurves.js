@@ -47,10 +47,10 @@ export function edgeCurve(from, to, obstacles) {
   return null;
 }
 
-// edge id -> curve, for the edges between `nodes` (each with id and radii) at `positions` that need one
+// edge id -> curve, for the straight edges between `nodes` (each with id and radii) at `positions` that need one
 export function edgeCurves(nodes, edges, positions) {
   const curves = {};
-  for (const edge of edges) {
+  for (const edge of edges.filter((edge) => !edge.curve)) {
     const obstacles = nodes
       .filter((node) => node.id !== edge.from && node.id !== edge.to && positions[node.id])
       .map((node) => ({ centre: positions[node.id], radii: node.radii }));
@@ -58,4 +58,18 @@ export function edgeCurves(nodes, edges, positions) {
     if (curve) curves[edge.id] = curve;
   }
   return curves;
+}
+
+const PARALLEL_CURVE = { type: "curvedCW", roundness: 0.2 };
+
+// `edges`, with each edge that joins the same two nodes as an earlier one curved
+// (and drawn curved by vis-network), so the two don't lie on top of each other
+export function curveParallelEdges(edges) {
+  const joined = new Set();
+  return edges.map((edge) => {
+    const pair = JSON.stringify([edge.from, edge.to].sort());
+    const isParallel = joined.has(pair);
+    joined.add(pair);
+    return isParallel ? { ...edge, curve: PARALLEL_CURVE, smooth: { enabled: true, ...PARALLEL_CURVE } } : edge;
+  });
 }
