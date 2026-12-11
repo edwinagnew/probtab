@@ -20,9 +20,13 @@ const texClass = (name) => "$$" + texName(name) + "$$";
 export const texRelation = (from, to, isEquality) =>
   "$$" + texName(from) + (isEquality ? " = " : " \\subseteq ") + texName(to) + "$$";
 
-// text with $$TeX$$ and markdown-style [links](https://...)
+const escapeHtml = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const withLinks = (html) => html.replace(/\[([^[\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>');
+
+// text with $$TeX$$ and markdown-style [links](https://...). InlineTex renders the
+// text outside the TeX as HTML, so that is escaped before the links are made.
 export const RichText = ({ text }) => (
-  <InlineTex texContent={text.replace(/\[([^[\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>')} />
+  <InlineTex texContent={text.split(/(\$\$.*?\$\$)/).map((part, i) => (i % 2 ? part : withLinks(escapeHtml(part)))).join("")} />
 );
 
 // where a click happened, for opening a popup beside it (in a window of its own, if shift was held)
@@ -77,7 +81,7 @@ export const ClassDetails = ({ name, ticked, onMention, open }) => {
           </li>
         ))}
       </ul>
-      {cls.source && <div className="small text-muted">Adapted from the <a href={cls.source.url}>{cls.source.name}</a>.</div>}
+      {cls.source && <div className="small text-muted">Adapted from the <a href={cls.source.url} target="_blank" rel="noreferrer">{cls.source.name}</a>.</div>}
     </>
   );
 };
