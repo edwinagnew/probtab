@@ -1,3 +1,5 @@
+import { chevron } from './arrowheads';
+
 
 
 const FAKE_INFINITY = 100000;
@@ -87,28 +89,34 @@ const FAKE_INFINITY = 100000;
     return edges;
   }
 
+  export const EDGE_COLOUR = "#000000";
+
   export function getGraphOptions() {
     return {
         width: "100%",
         height: "100%",
     
         nodes: {
+          borderWidth: 0.5,
+          borderWidthSelected: 1,
           color: {
-            border: '#000000',
+            border: '#999999',
             background: '#FFFFFF',
             highlight: {
-              border: '#000000',
-              background: '#E8E8E8'
+              border: '#555555',
+              background: '#F2F2F2'
             },
             hover: {
-              border: '#000000',
-              background: '#F2F2F2'
+              border: '#555555',
+              background: '#FFFFFF'
             }
           },
         },
     
         edges: {
-          color: "#000000"
+          color: EDGE_COLOUR,
+          width: 1.2,
+          arrows: { to: chevron(EDGE_COLOUR) },
         },
     
         interaction: {
@@ -132,9 +140,9 @@ const FAKE_INFINITY = 100000;
           solver: "hierarchicalRepulsion",
           hierarchicalRepulsion: {
             springLength: 250,
-            damping:0.04,
+            springConstant: 0.002, // weak springs: dragging a node only tugs its neighbours a little
+            damping: 0.3, // settles without oscillating
             nodeDistance: 160
-            //springConstant:0.015
           }
         }
       };

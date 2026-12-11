@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 
-import { makeTooltip } from "../utils";
+import { makeTooltip, EDGE_COLOUR } from "../utils";
+import { chevron } from "../arrowheads";
 import { comp_dict, classNames } from "../classes";
 import { texNode, NODE_FONT } from "../texNode";
 import { dotGridDrawer } from "../dotGrid";
@@ -17,8 +18,9 @@ export const HYPOTHETICAL_COLOUR = "#e8590c";
 // a constant, so the default doesn't count as a change on every render
 const NO_EDGES = [];
 
-// arrowheads at both ends, matching the default arrowhead at the "to" end
-const EQUALITY_ARROWS = { from: { enabled: true, scaleFactor: 0.5 } };
+// arrowheads for an edge: at both ends for "="
+const arrowsFor = (isEquality, colour) =>
+  isEquality ? { to: chevron(colour), from: chevron(colour) } : { to: chevron(colour) };
 
 //draws the ticked classes and the relations between them that follow from `inclusions`, with side panes explaining them
 export const ClassGraphComp = ({ tickedNodes, inclusions, graphRef, extraEdges = NO_EDGES, options = {} }) => {
@@ -49,13 +51,16 @@ export const ClassGraphComp = ({ tickedNodes, inclusions, graphRef, extraEdges =
       level: levels.get(name),
     }));
 
-    const display_edges = edges.map((edge) => ({
-      id: edge.id,
-      from: edge.from,
-      to: edge.to,
-      arrows: edge.isEquality ? EQUALITY_ARROWS : undefined,
-      color: edge.isHypothetical ? HYPOTHETICAL_COLOUR : undefined,
-    }));
+    const display_edges = edges.map((edge) => {
+      const colour = edge.isHypothetical ? HYPOTHETICAL_COLOUR : EDGE_COLOUR;
+      return {
+        id: edge.id,
+        from: edge.from,
+        to: edge.to,
+        arrows: arrowsFor(edge.isEquality, colour),
+        color: colour,
+      };
+    });
 
     //closes side panes whose node or edge is no longer drawn
     if (!tickedClasses.includes(selectedNode)) setSelectedNode("");

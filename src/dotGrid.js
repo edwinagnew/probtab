@@ -1,9 +1,9 @@
 // Draws a grid of small dots behind the graph, moving and zooming with it.
 
-const SPACING = 24; // between dots, in graph units
-const MIN_SCREEN_SPACING = 12; // dots closer than this on screen are thinned out
+const SPACING = 36; // between dots, in graph units
+const MIN_SCREEN_SPACING = 18; // dots closer than this on screen are thinned out
 const RADIUS = 1.2; // in screen pixels
-const COLOUR = "#C8C8C8";
+const COLOUR = "rgba(0, 0, 0, 0.13)";
 
 // handler for vis-network's beforeDrawing event
 export const dotGridDrawer = (graphRef) => (ctx) => {
