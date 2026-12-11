@@ -1,28 +1,23 @@
-import React, { Component } from 'react';
+import React, { useId } from 'react';
 
 import Graph from 'react-graph-vis';
 
-import {getGraphOptions } from '../utils';
+import { getGraphOptions } from '../utils';
 
-export class GraphComp extends Component {
-    render() {
+export const GraphComp = ({ graph, options, events, graphRef }) => {
+    const id = useId(); //react-graph-vis otherwise makes a random id, which differs between the server's HTML and the client
 
-        const options = { ...getGraphOptions(), ...this.props.options };
-        
-        return (
-
+    return (
         <div className='graph-border'>
             <Graph
-                graph={this.props.graph}
-                options={options}
-                events={this.props.events}
-                getNetwork={network => {
-                    this.props.graphRef.current = network;
+                identifier={id}
+                graph={graph}
+                options={{ ...getGraphOptions(), ...options }}
+                events={events}
+                getNetwork={(network) => {
+                    graphRef.current = network;
                 }}
             />
-
         </div>
-        )
-    }
-
-}
+    );
+};
