@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 
 import { InlineTex } from "react-tex";
 
@@ -21,6 +21,7 @@ export const HYPOTHETICAL_COLOUR = "#e8590c";
 
 // a constant, so the default doesn't count as a change on every render
 const NO_EDGES = [];
+const EMPTY_GRAPH = { nodes: [], edges: [] };
 
 // arrowheads at both ends for "="
 const arrowEnds = (isEquality) => (isEquality ? ["to", "from"] : ["to"]);
@@ -33,57 +34,53 @@ const hideTooltip = () => {
   for (const tooltip of document.getElementsByClassName("vis-tooltip")) tooltip.style.visibility = "hidden";
 };
 
+// a vis-network node for a class, labelled in TeX
+const classNode = (name, level) => ({ id: name, ...texNode(comp_dict[name].tex), title: comp_dict[name].shortDescription, level });
+
+// a vis-network edge for an edge from graphEdges
+const drawnEdge = ({ id, from, to, isEquality, isHypothetical }) => ({
+  id,
+  from,
+  to,
+  arrowEnds: arrowEnds(isEquality),
+  color: isHypothetical ? HYPOTHETICAL_COLOUR : EDGE_COLOUR,
+});
+
+// whether `font` has loaded
+function useFontLoaded(font) {
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    document.fonts.load(font).then(() => setLoaded(true));
+  }, [font]);
+  return loaded;
+}
+
 //draws the ticked classes and the relations between them that follow from `inclusions`, with popups explaining them
 //layoutKey: changing it lays the graph out afresh, undoing any dragging
 export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, graphRef, layoutKey, extraEdges = NO_EDGES, options = {} }) => {
 
-  const [edgeDict, setEdgeDict] = useState({}); //edge id -> the classes it joins and the path explaining it
-  const [graph, setGraph] = useState({nodes: [], edges: []});
   const [curves, setCurves] = useState({}); //edge id -> curve, for edges that would pass behind a node
   const { windows, open, close, closeAll, closeTab, selectTab, focus, closeTabsWhere, closeFront } = usePopups();
+  const fontLoaded = useFontLoaded(NODE_FONT);
 
-  const [fontLoaded, setFontLoaded] = useState(false); //nodes sized before the font loaded need resizing
+  const tickedClasses = useMemo(() => classNames.filter((name) => tickedNodes.includes(name)), [tickedNodes]);
+  const edges = useMemo(() => graphEdges(classNames, tickedClasses, inclusions), [tickedClasses, inclusions]);
+  const edgeDict = useMemo(() => Object.fromEntries(edges.map((edge) => [edge.id, edge])), [edges]); //edge id -> the classes it joins and the path explaining it
 
   useEffect(() => {
-    document.fonts.load(NODE_FONT).then(() => setFontLoaded(true));
-  }, []);
+    closeTabsWhere((tab) => tab.kind === "edge" && !(tab.key in edgeDict)); //their edge is gone
+  }, [edgeDict, closeTabsWhere]);
 
-  useEffect(() => {
-    updateGraphDisplay(); // Update the graph when what it shows changes
-  }, [tickedNodes, inclusions, extraEdges, fontLoaded]);
-
-  //draws the ticked classes and the relevant edges between them
-  const updateGraphDisplay = () => {
-    const tickedClasses = classNames.filter((name) => tickedNodes.includes(name));
-    const edges = graphEdges(classNames, tickedClasses, inclusions);
+  //the ticked classes and the relevant edges between them, as vis-network draws them;
+  //nothing until the font has loaded, as nodes are sized to their labels in it
+  const graph = useMemo(() => {
+    if (!fontLoaded) return EMPTY_GRAPH;
     const levels = graphLevels(tickedClasses, edges);
-
-    const display_nodes = tickedClasses.map((name) => ({
-      id: name,
-      ...texNode(comp_dict[name].tex),
-      title: comp_dict[name].shortDescription,
-      level: levels.get(name),
-    }));
-
-    const display_edges = edges.map((edge) => {
-      const colour = edge.isHypothetical ? HYPOTHETICAL_COLOUR : EDGE_COLOUR;
-      return {
-        id: edge.id,
-        from: edge.from,
-        to: edge.to,
-        arrowEnds: arrowEnds(edge.isEquality),
-        color: colour,
-      };
-    });
-
-    closeTabsWhere((tab) => tab.kind === "edge" && !edges.some((edge) => edge.id === tab.key)); //their edge is gone
-
-    setEdgeDict(Object.fromEntries(edges.map((edge) => [edge.id, edge])));
-    setGraph({
-      nodes: display_nodes,
-      edges: [...display_edges, ...extraEdges],
-    });
-  };
+    return {
+      nodes: tickedClasses.map((name) => classNode(name, levels.get(name))),
+      edges: [...edges.map(drawnEdge), ...extraEdges],
+    };
+  }, [tickedClasses, edges, extraEdges, fontLoaded]);
 
   //a class mentioned in a description: adds it to the graph, or opens it if it's there
   const showMentioned = (name, point) => {
@@ -137,6 +134,7 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, graphRef, layo
         return [problemNamed(key).name, <ProblemDetails problem={problemNamed(key)} />];
       case "edge": {
         const edge = edgeDict[key];
+        if (!edge) return [null, null]; //its edge has just gone, and the effect above closes its tab
         return [<InlineTex texContent={texRelation(edge.from, edge.to, edge.isEquality)} />, <EdgeDetails edge={edge} />];
       }
       default:
