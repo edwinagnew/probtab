@@ -6,7 +6,8 @@
 import comp_json from "../knowledge/comp_classes.json";
 import { reachability } from "./relations";
 
-// each with name, shortDescription, description, examples ({yes, no}: a simple instance of each) and facts ({class, kind: "member" | "complete", source, info})
+// each with name, shortDescription, description, examples ({yes, no}: a simple instance of each, and maybe
+// yesGraph, noGraph: drawings of them, as smallGraph.js takes) and facts ({class, kind: "member" | "complete", source, info})
 export const problems = comp_json.problems;
 
 export const problemNamed = (name) => problems.find((problem) => problem.name === name);

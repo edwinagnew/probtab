@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 
+import Form from "react-bootstrap/Form";
 import { InlineTex } from "react-tex";
 
 import { classNames, texName } from "../classes";
@@ -54,10 +55,12 @@ const Region = ({ region, open }) => (
 );
 
 // chips choosing which smaller classes to draw inside the zoomed-in class
-const SubclassToggles = ({ subclasses, shown, setShown }) =>
+const SubclassToggles = ({ name, subclasses, shown, setShown }) =>
   subclasses.length > 0 && (
     <div className="zoom-toggles">
       <span className="zoom-caption">Show inside:</span>
+      <Form.Check type="switch" id={"zoom-show-all-" + name} className="zoom-show-all" label="All" aria-label="Show all"
+        checked={shown.length === subclasses.length} onChange={(event) => setShown(event.target.checked ? subclasses : [])} />
       {subclasses.map((name) => {
         const isShown = shown.includes(name);
         return (
@@ -79,7 +82,7 @@ export const ClassZoomComp = ({ name, inclusions, ticked, open }) => {
 
   return (
     <>
-      <SubclassToggles subclasses={subclasses} shown={shown} setShown={setShown} />
+      <SubclassToggles name={name} subclasses={subclasses} shown={shown} setShown={setShown} />
       {isEmpty ? (
         <div className="zoom-empty">No problems recorded for <InlineTex texContent={texClass(name)} /> yet.</div>
       ) : (

@@ -117,9 +117,10 @@ div.vis-tooltip {
     flex-direction: column;
     align-items: center;
     gap: 10px;
-    padding: 18px 9% 32px; /* horizontal padding grows with the ellipse, keeping text off its curved sides */
+    /* a rounded rectangle rather than an ellipse: deeply nested ellipses get too narrow at the top for their text */
+    padding: 14px 28px 24px;
     border: 1px solid #555555;
-    border-radius: 50%;
+    border-radius: 48px;
     background-color: rgba(255, 255, 255, 0.7);
     overflow: hidden; /* clips the complete problems' cap to the ellipse */
 }
@@ -134,11 +135,11 @@ div.vis-tooltip {
     flex-direction: column;
     align-items: center;
     align-self: stretch;
-    margin: -18px -36px 0;
-    padding: 18px 36px 2px;
+    margin: -14px -28px 0;
+    padding: 14px 28px 2px;
     border: 1px dashed #999999;
     border-top: none;
-    border-radius: 0 0 50% 50% / 0 0 36px 36px;
+    border-radius: 0 0 48px 48px / 0 0 24px 24px;
 }
 
 .zoom-caption {
@@ -180,4 +181,18 @@ div.vis-tooltip {
 
 .zoom-more:hover {
     text-decoration: underline;
+}
+
+.problem-example {
+    margin-bottom: 6px;
+}
+
+.small-graph {
+    display: block;
+    margin: 4px 0 4px 12px;
+}
+
+.zoom-show-all {
+    margin: 0 4px;
+    font-size: 0.85em;
 }

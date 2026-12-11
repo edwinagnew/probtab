@@ -9,6 +9,7 @@ import Button from 'react-bootstrap/Button';
 
 import { comp_dict, texName, splitAtMentions } from '../classes';
 import { problemFacts } from '../problems';
+import { SmallGraph } from './smallGraph';
 
 const texClass = (name) => "$$" + texName(name) + "$$";
 
@@ -86,6 +87,14 @@ const ClassProblems = ({ name, open }) => {
   );
 };
 
+// an example instance of a problem, drawn if it's a graph
+const Example = ({ label, text, graph }) => (
+  <div className="problem-example">
+    <div><b>{label}:</b> <RichText text={text} /></div>
+    {graph && <SmallGraph graph={graph} />}
+  </div>
+);
+
 // a problem, and what's known about which classes it's in
 export const ProblemDetails = ({ problem }) => (
   <>
@@ -93,8 +102,8 @@ export const ProblemDetails = ({ problem }) => (
     <RichText text={problem.description} />
     {problem.examples && (
       <div className="mt-2">
-        <div><b>Yes:</b> <RichText text={problem.examples.yes} /></div>
-        <div><b>No:</b> <RichText text={problem.examples.no} /></div>
+        <Example label="Yes" text={problem.examples.yes} graph={problem.examples.yesGraph} />
+        <Example label="No" text={problem.examples.no} graph={problem.examples.noGraph} />
       </div>
     )}
     <ul className="mt-3">
