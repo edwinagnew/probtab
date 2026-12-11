@@ -210,6 +210,9 @@
             "name": "ZPP", "shortDescription":"Zero-error probabilistic polynomial time", "family":"Random",
             "informalDefinition":"Randomised algorithms that are never wrong and fast on average",
             "formalDefinition":"The class of decision problems solved by randomised algorithms that always return the correct answer and whose expected running time on every input is polynomial. Equivalently, $$RP \\cap coRP$$ [[Gill 1977](https://doi.org/10.1137/0206049)].",
+            "extraInfos":[
+                "No natural decision problem is known to be in ZPP but not in P. The classic example was primality, put in ZPP by [[Adleman-Huang 1992](https://doi.org/10.1007/BFb0090185)] and then in P by [[Agrawal-Kayal-Saxena 2004](https://doi.org/10.4007/annals.2004.160.781)]. Search problems do separate them as far as we know: finding a quadratic non-residue modulo a prime is easy by random guessing, but no deterministic polynomial-time method is known without assuming the generalised Riemann hypothesis."
+            ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:Z#zpp"}
         },
 
