@@ -51,10 +51,27 @@
   pointer-events: none;
 }
 
+/* the toggle between drawing inclusions and exclusions, at the hypotheses' top right */
+.spec-kind-toggle {
+  position: absolute;
+  z-index: 2;
+  top: 62px;
+  right: 16px;
+}
+
+/* contradictions, under the implications' caption */
+.spec-contradictions {
+  position: absolute;
+  z-index: 2;
+  top: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, 90%);
+}
+
 /* hypotheses that hold but can't be drawn, as one of their classes isn't ticked */
-.hidden-hypotheses {
+.spec-hidden-hypotheses {
   width: 0;
   min-width: 100%; /* wraps to the buttons' width rather than widening them */
   margin-top: 4px;
-  color: #1f3c88; /* HYPOTHETICAL_COLOUR (utils.js), as for drawn hypotheses */
 }

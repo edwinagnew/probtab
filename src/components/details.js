@@ -8,7 +8,8 @@ import Accordion from 'react-bootstrap/Accordion';
 import Button from 'react-bootstrap/Button';
 
 import { comp_dict, texName, splitAtMentions } from '../classes';
-import { HYPOTHETICAL_COLOUR } from "../utils";
+import { HYPOTHETICAL_INCLUSION_COLOUR, HYPOTHETICAL_EXCLUSION_COLOUR } from "../utils";
+import { INCLUSION, EXCLUSION } from "../relations";
 import { problemFacts } from '../problems';
 import { SmallGraph } from './smallGraph';
 
@@ -16,9 +17,16 @@ import '../styles/mention_styles.css';
 
 const texClass = (name) => "$$" + texName(name) + "$$";
 
+const TEX_RELATIONS = { [INCLUSION]: "\\subseteq", [EXCLUSION]: "\\not\\subseteq", "⊊": "\\subsetneq", "=": "=" };
+
+// e.g. texTerms("P", "NP") -> "\mathsf{P} \subseteq \mathsf{NP}"; `relation` is ⊆ (the default), ⊄, ⊊ or =
+const texTerms = (from, to, relation = INCLUSION) => texName(from) + " " + TEX_RELATIONS[relation] + " " + texName(to);
+
 // e.g. texRelation("P", "NP") -> "$$\mathsf{P} \subseteq \mathsf{NP}$$"
-export const texRelation = (from, to, isEquality) =>
-  "$$" + texName(from) + (isEquality ? " = " : " \\subseteq ") + texName(to) + "$$";
+export const texRelation = (from, to, relation) => "$$" + texTerms(from, to, relation) + "$$";
+
+// ⊆, or = for a step that is half of an equality
+const stepRelation = (step) => (step.isEquality ? "=" : INCLUSION);
 
 const escapeHtml = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const withLinks = (html) => html.replace(/\[([^[\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>');
@@ -142,7 +150,7 @@ export const ProblemDetails = ({ problem }) => (
 // why a step of a path holds
 const StepExplanation = ({ step }) => {
   if (step.derivedBy) {
-    const premises = step.derivedBy.if.map(([from, to]) => texRelation(from, to, false)).join(" and ");
+    const premises = step.derivedBy.if.map(([from, to]) => texRelation(from, to)).join(" and ");
     return <RichText text={"Since " + premises + ": " + step.info} />;
   }
   if (step.info) return <RichText text={step.info} />;
@@ -151,40 +159,111 @@ const StepExplanation = ({ step }) => {
 
 const COMPLICATEDNESS = ["Trivial", "Easy", "Medium", "Hard", "Very Hard"];
 
-// the chain of results an edge follows from
-// how hard a step is, or, on Speculate, that it's assumed or follows from what is (in the hypotheses' colour)
-const StepLabel = ({ step }) => {
-  const hypothetical = step.isHypothesis || step.derivedBy;
-  return (
-    <div className="step-label" style={hypothetical ? { color: HYPOTHETICAL_COLOUR } : undefined}>
-      {step.isHypothesis ? "Hypothesis" : step.derivedBy ? "Implied" : COMPLICATEDNESS[step.complicatedness]}
-    </div>
-  );
-};
+// a step's label ([text, colour]): how hard it is, or, on Speculate, whether it is
+// assumed, implied by what is, or known, in the colour of the edges it's drawn as
+const inclusionLabel = (step) =>
+  step.isHypothesis ? ["Hypothesis", HYPOTHETICAL_INCLUSION_COLOUR]
+  : step.derivedBy ? ["Implied", HYPOTHETICAL_INCLUSION_COLOUR]
+  : [COMPLICATEDNESS[step.complicatedness]];
+const exclusionLabel = (explanation) =>
+  explanation.exclusion.isHypothesis ? ["Hypothesis", HYPOTHETICAL_EXCLUSION_COLOUR]
+  : explanation.isHypothetical ? ["Implied", HYPOTHETICAL_EXCLUSION_COLOUR]
+  : ["Known"];
+
+// one step of an explanation: a relation (in TeX), labelled, expanding to why it holds
+const StepItem = ({ eventKey, tex, label: [text, colour], children }) => (
+  <Accordion.Item eventKey={eventKey}>
+    <Accordion.Header>
+      <div>
+        <InlineTex texContent={tex} />
+      </div>
+      <div className="step-label" style={colour ? { color: colour } : undefined}>{text}</div>
+    </Accordion.Header>
+    <Accordion.Body>{children}</Accordion.Body>
+  </Accordion.Item>
+);
+
+const Source = ({ source }) => source && <div className="small text-muted">Source: <RichText text={source} /></div>;
+
+const InclusionItem = ({ eventKey, step }) => (
+  <StepItem eventKey={eventKey} tex={texRelation(step.from, step.to, stepRelation(step))} label={inclusionLabel(step)}>
+    <StepExplanation step={step} />
+    <Source source={step.source} />
+  </StepItem>
+);
 
 // the steps of one chain of inclusions, each expanding to its explanation
 const Steps = ({ path }) => (
   <Accordion alwaysOpen={true}>
-    {path.map((step, index) => (
-      <Accordion.Item eventKey={index.toString()} key={index}>
-        <Accordion.Header>
-          <div>
-            <InlineTex texContent={texRelation(step.from, step.to, step.isEquality)} />
-          </div>
-          <StepLabel step={step} />
-        </Accordion.Header>
-        <Accordion.Body>
-          <StepExplanation step={step} />
-          {step.source && <div className="small text-muted">Source: <RichText text={step.source} /></div>}
-        </Accordion.Body>
-      </Accordion.Item>
-    ))}
+    {path.map((step, index) => <InclusionItem eventKey={index.toString()} key={index} step={step} />)}
   </Accordion>
 );
 
+// an exclusion, expanding to what it follows from, or why it's assumed or known
+const ExclusionItem = ({ eventKey, explanation }) => {
+  const { from, to, exclusion, source } = explanation;
+  const strict = exclusion.strictInclusion;
+  return (
+    <StepItem eventKey={eventKey} tex={texRelation(from, to, EXCLUSION)} label={exclusionLabel(explanation)}>
+      {source ? <ExclusionDetails explanation={explanation} />
+        : <RichText text={(strict ? texRelation(strict.from, strict.to, "⊊") + ". " : "") + exclusion.info} />}
+      {!source && <Source source={exclusion.source} />}
+    </StepItem>
+  );
+};
+
+// a conditional theorem, as used to refute its premise: "A ⊆ B ⇒ X ⊆ Y"
+const ConditionalItem = ({ eventKey, conditional, conclusion }) => {
+  const [[from, to]] = conditional.if;
+  return (
+    <StepItem eventKey={eventKey} tex={"$$" + texTerms(from, to) + " \\Rightarrow " + texTerms(conclusion.from, conclusion.to) + "$$"} label={["Known"]}>
+      <RichText text={conditional.info} />
+      <Source source={conditional.source} />
+    </StepItem>
+  );
+};
+
+// the argument for a derived exclusion X' ⊄ Y', in a line: what it follows from
+function exclusionArgument({ source, paths, conditional }) {
+  const excluded = "$$" + texTerms(source.from, source.to, EXCLUSION) + "$$";
+  if (conditional) {
+    const premise = "$$" + texTerms(conditional.if[0][0], conditional.if[0][1]) + "$$";
+    return "Follows from " + excluded + ", as " + premise + " would imply " + texRelation(source.from, source.to) + ":";
+  }
+  const widenings = paths.filter((path) => path.length > 0).map((path) => texRelation(path[0].from, path[path.length - 1].to));
+  return "Follows from " + [excluded, ...widenings].join(" and ") + ":";
+}
+
+// why an exclusion holds: assumed or known outright, or the exclusion it follows from
+// and the inclusions (or the conditional theorem) that take it there
+export const ExclusionDetails = ({ explanation }) => {
+  const { source, paths, conditional } = explanation;
+  if (!source) {
+    return (
+      <>
+        Follows from:
+        <Accordion alwaysOpen={true}><ExclusionItem eventKey="0" explanation={explanation} /></Accordion>
+      </>
+    );
+  }
+  const steps = (paths ?? []).flat();
+  return (
+    <>
+      <RichText text={exclusionArgument(explanation)} />
+      <Accordion alwaysOpen={true}>
+        <ExclusionItem eventKey="source" explanation={source} />
+        {steps.map((step, index) => <InclusionItem eventKey={index.toString()} key={index} step={step} />)}
+        {conditional && <ConditionalItem eventKey="conditional" conditional={conditional} conclusion={source} />}
+      </Accordion>
+    </>
+  );
+};
+
 // why an edge holds; an equality proved as two inclusions shows each under its own heading
 export const EdgeDetails = ({ edge }) =>
-  edge.parts.length === 1 ? (
+  edge.isExclusion ? (
+    <ExclusionDetails explanation={edge.explanation} />
+  ) : edge.parts.length === 1 ? (
     <>
       Follows from:
       <Steps path={edge.path} />
@@ -192,7 +271,7 @@ export const EdgeDetails = ({ edge }) =>
   ) : (
     edge.parts.map((part) => (
       <div key={part.from} className="edge-part">
-        <InlineTex texContent={texRelation(part.from, part.to, false)} /> follows from:
+        <InlineTex texContent={texRelation(part.from, part.to)} /> follows from:
         <Steps path={part.path} />
       </div>
     ))

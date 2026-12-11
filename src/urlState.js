@@ -4,9 +4,9 @@
 import { useEffect, useRef } from "react";
 
 import { classNames } from "./classes";
+import { INCLUSION, EXCLUSION } from "./relations";
 
 const SEPARATOR = ",";
-const SUBSET = "⊆";
 
 const known = (name) => classNames.includes(name);
 const unique = (items, key = (item) => item) => items.filter((item, i) => items.findIndex((other) => key(other) === key(item)) === i);
@@ -16,19 +16,20 @@ export const classesParam = {
   parse: (param) => unique(param.split(SEPARATOR).map((name) => name.trim()).filter(known)),
 };
 
-// hypotheses as e.g. "NP⊆P,PSPACE⊆BPP"
+// hypotheses as e.g. "NP⊆P,P⊄NC", at most one for each ordered pair of classes
 export const hypothesesParam = {
-  format: (hypotheses) => hypotheses.map(({ from, to }) => from + SUBSET + to).join(SEPARATOR),
-  parse: (param) =>
-    unique(
-      param
-        .split(SEPARATOR)
-        .map((pair) => pair.split(SUBSET).map((name) => name.trim()))
-        .filter((names) => names.length === 2 && names.every(known) && names[0] !== names[1])
-        .map(([from, to]) => ({ from, to })),
-      ({ from, to }) => from + SUBSET + to
-    ),
+  format: (hypotheses) => hypotheses.map(({ from, kind, to }) => from + kind + to).join(SEPARATOR),
+  parse: (param) => unique(param.split(SEPARATOR).map(parseHypothesis).filter(Boolean), ({ from, to }) => JSON.stringify([from, to])),
 };
+
+// e.g. "NP⊆P" -> {from: "NP", kind: "⊆", to: "P"}; null unless it relates two different known classes
+function parseHypothesis(text) {
+  const kind = [INCLUSION, EXCLUSION].find((symbol) => text.includes(symbol));
+  const names = kind ? text.split(kind).map((name) => name.trim()) : [];
+  if (names.length !== 2 || !names.every(known) || names[0] === names[1]) return null;
+  const [from, to] = names;
+  return { from, kind, to };
+}
 
 // Once the page has loaded, restores `value` from the URL parameter `key` if there is one;
 // after that, writes `value` to the URL whenever it changes, without adding to the history.

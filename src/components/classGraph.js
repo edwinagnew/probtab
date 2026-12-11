@@ -2,14 +2,15 @@ import React, { useState, useEffect, useMemo } from "react";
 
 import { InlineTex } from "react-tex";
 
-import { EDGE_COLOUR, HYPOTHETICAL_COLOUR } from "../utils";
-import { drawArrowheads } from "../arrowheads";
-import { edgeCurves } from "../edgeCurves";
+import { EDGE_COLOUR, HYPOTHETICAL_INCLUSION_COLOUR, HYPOTHETICAL_EXCLUSION_COLOUR } from "../utils";
+import { drawArrowheads, drawSlashes } from "../arrowheads";
+import { edgeCurves, curveParallelEdges } from "../edgeCurves";
 import { comp_dict, classNames, texName } from "../classes";
 import { problemNamed } from "../problems";
 import { texNode, NODE_FONT } from "../texNode";
 import { dotGridDrawer } from "../dotGrid";
-import { graphEdges, graphLevels } from "../graphEdges";
+import { graphEdges, separationEdges, graphLevels } from "../graphEdges";
+import { EXCLUSION } from "../relations";
 
 import { ClassDetails, ProblemDetails, EdgeDetails, texRelation } from "./details";
 import { ClassZoomComp } from "./classZoom";
@@ -20,6 +21,7 @@ import { GraphComp } from "./graph";
 
 // a constant, so the default doesn't count as a change on every render
 const NO_EDGES = [];
+const NO_EXCLUSIONS = [];
 const EMPTY_GRAPH = { nodes: [], edges: [] };
 
 // arrowheads at both ends for "="
@@ -42,7 +44,20 @@ const drawnEdge = ({ id, from, to, isEquality, isHypothetical }) => ({
   from,
   to,
   arrowEnds: arrowEnds(isEquality),
-  color: isHypothetical ? HYPOTHETICAL_COLOUR : EDGE_COLOUR,
+  color: isHypothetical ? HYPOTHETICAL_INCLUSION_COLOUR : EDGE_COLOUR,
+});
+
+// a vis-network edge for a separation from separationEdges: dashed and slashed, and
+// left out of the physics, so the layout is that of the inclusions
+const drawnSeparation = ({ id, from, to }) => ({
+  id,
+  from,
+  to,
+  arrowEnds: ["to"],
+  color: HYPOTHETICAL_EXCLUSION_COLOUR,
+  dashes: true,
+  slashed: true,
+  physics: false,
 });
 
 // whether `font` has loaded (or failed to, so the graph is drawn regardless)
@@ -54,9 +69,10 @@ function useFontLoaded(font) {
   return loaded;
 }
 
-//draws the ticked classes and the relations between them that follow from `inclusions`, with popups explaining them
+//draws the ticked classes and the relations between them that follow from `inclusions` (and `exclusions`, if given), with popups explaining them
 //layoutKey: changing it lays the graph out afresh, undoing any dragging
-export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, graphRef, layoutKey, extraEdges = NO_EDGES, options = {} }) => {
+//onDrawEdge(from, to), if given, is called when an edge is drawn by dragging from one class to another, instead of moving the class
+export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, exclusions = NO_EXCLUSIONS, graphRef, layoutKey, extraEdges = NO_EDGES, onDrawEdge }) => {
 
   const [curves, setCurves] = useState({}); //edge id -> curve, for edges that would pass behind a node
   const { windows, open, close, closeAll, closeTab, selectTab, focus, closeTabsWhere, closeFront } = usePopups();
@@ -64,7 +80,9 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, graphRef, layo
 
   const tickedClasses = useMemo(() => classNames.filter((name) => tickedNodes.includes(name)), [tickedNodes]);
   const edges = useMemo(() => graphEdges(classNames, tickedClasses, inclusions), [tickedClasses, inclusions]);
-  const edgeDict = useMemo(() => Object.fromEntries(edges.map((edge) => [edge.id, edge])), [edges]); //edge id -> the classes it joins and the path explaining it
+  const separations = useMemo(() => separationEdges(classNames, tickedClasses, inclusions, exclusions), [tickedClasses, inclusions, exclusions]);
+  //edge id -> the classes it joins and why it holds
+  const edgeDict = useMemo(() => Object.fromEntries([...edges, ...separations].map((edge) => [edge.id, edge])), [edges, separations]);
 
   useEffect(() => {
     closeTabsWhere((tab) => tab.kind === "edge" && !(tab.key in edgeDict)); //their edge is gone
@@ -77,9 +95,9 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, graphRef, layo
     const levels = graphLevels(tickedClasses, edges);
     return {
       nodes: tickedClasses.map((name) => classNode(name, levels.get(name))),
-      edges: [...edges.map(drawnEdge), ...extraEdges],
+      edges: curveParallelEdges([...edges.map(drawnEdge), ...separations.map(drawnSeparation), ...extraEdges]),
     };
-  }, [tickedClasses, edges, extraEdges, fontLoaded]);
+  }, [tickedClasses, edges, separations, extraEdges, fontLoaded]);
 
   //a class mentioned in a description: adds it to the graph, or opens it if it's there
   const showMentioned = (name, point) => {
@@ -120,7 +138,10 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, graphRef, layo
         open("zoom", nodes[0], clickedAt(event));
       },
       beforeDrawing: dotGridDrawer(graphRef),
-      afterDrawing: (ctx) => drawArrowheads(ctx, graphRef.current, curvedGraph.nodes, curvedGraph.edges),
+      afterDrawing: (ctx) => {
+        drawArrowheads(ctx, graphRef.current, curvedGraph.nodes, curvedGraph.edges);
+        drawSlashes(ctx, graphRef.current, curvedGraph.nodes, curvedGraph.edges);
+      },
     };
   }, [graph, curvedGraph, edgeDict, graphRef, open, closeTabsWhere]);
 
@@ -136,7 +157,8 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, graphRef, layo
       case "edge": {
         const edge = edgeDict[key];
         if (!edge) return [null, null]; //its edge has just gone, and the effect above closes its tab
-        return [<InlineTex texContent={texRelation(edge.from, edge.to, edge.isEquality)} />, <EdgeDetails edge={edge} />];
+        const relation = edge.isExclusion ? EXCLUSION : edge.isEquality ? "=" : undefined;
+        return [<InlineTex texContent={texRelation(edge.from, edge.to, relation)} />, <EdgeDetails edge={edge} />];
       }
       default:
         throw new Error("Unknown popup kind " + kind);
@@ -148,7 +170,7 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, graphRef, layo
 
   return (
     <>
-      <GraphComp key={layoutKey} graphRef={graphRef} graph={curvedGraph} events={events} options={options}/>
+      <GraphComp key={layoutKey} graphRef={graphRef} graph={curvedGraph} events={events} onDrawEdge={onDrawEdge}/>
 
       {[...windows].sort((a, b) => a.id - b.id).map((win) => {
         const tabs = win.tabs.map((tab) => ({ id: tab.id, title: popupContents(tab)[0] }));

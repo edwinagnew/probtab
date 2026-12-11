@@ -1,0 +1,38 @@
+/* components/hypotheses.js */
+
+/* the toggle between drawing inclusions and exclusions, checked in the colour it draws in */
+.hypothesis-kind .btn {
+  background-color: #FFFFFF;
+}
+
+.hypothesis-kind .btn-check:checked + .hypothesis-kind-inclusion {
+  color: #FFFFFF;
+  background-color: #2f7d4a; /* HYPOTHETICAL_INCLUSION_COLOUR (utils.js) */
+  border-color: #2f7d4a;
+}
+
+.hypothesis-kind .btn-check:checked + .hypothesis-kind-exclusion {
+  color: #FFFFFF;
+  background-color: #b23b3b; /* HYPOTHETICAL_EXCLUSION_COLOUR (utils.js) */
+  border-color: #b23b3b;
+}
+
+.hypothesis-list {
+  color: #666666;
+}
+
+/* contradictions between the hypotheses and what is known: a notice, not a modal */
+.contradictions {
+  padding: 6px 10px;
+  font-size: 0.9em;
+  text-align: left;
+  color: #6b1f1f;
+  background-color: #fbeeee;
+  border: 1px solid #e2b4b4;
+  border-left: 4px solid #b23b3b; /* HYPOTHETICAL_EXCLUSION_COLOUR (utils.js) */
+  border-radius: 4px;
+}
+
+.contradictions > div + div {
+  margin-top: 4px;
+}

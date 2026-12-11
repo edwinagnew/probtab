@@ -1,4 +1,4 @@
-import { reachability, groupMutualInclusions, cheapestPath } from "./relations";
+import { reachability, groupMutualInclusions, cheapestPath, explainExclusion, isHypotheticalStep } from "./relations";
 
 // The edges to draw between the ticked classes, given every inclusion that
 // holds. Ticked classes that are equal are chained with "=" edges. Between
@@ -51,12 +51,35 @@ function equalityEdge(a, b, inclusions) {
 // `path` is all their steps.
 function describeEdge(from, to, parts, isEquality) {
   const path = parts.flatMap((part) => part.path);
-  const isHypothetical = path.some((step) => step.isHypothesis || step.derivedBy);
+  const isHypothetical = path.some(isHypotheticalStep);
   return { id: edgeId(from, to), from, to, parts, path, isEquality, isHypothetical };
 }
 
-// an id for the edge from one class to another, unambiguous whatever characters the names contain
+// The separations to draw between the ticked classes, given every inclusion and
+// exclusion that holds: X ⊄ Y between groups of equal classes (from one group's
+// first ticked member to the other's), where it follows from a hypothesis, X ⊆ Y
+// doesn't hold too (a contradiction, warned of separately), and no other such
+// separation X2 ⊄ Y2 implies it (by X2 ⊆ X and Y ⊆ Y2). Each carries its explanation.
+export function separationEdges(classNames, tickedClasses, inclusions, exclusions) {
+  const holds = reachability(inclusions);
+  const exclusionOf = new Map(exclusions.map((exclusion) => [edgeId(exclusion.from, exclusion.to), exclusion]));
+  const representatives = tickedGroups(classNames, tickedClasses, inclusions).map((members) => members[0]);
+
+  const separations = representatives
+    .flatMap((from) => representatives.map((to) => exclusionOf.get(edgeId(from, to))))
+    .filter((exclusion) => exclusion && !holds(exclusion.from, exclusion.to))
+    .map((exclusion) => explainExclusion(exclusion, inclusions))
+    .filter((explanation) => explanation.isHypothetical);
+
+  const implies = (a, b) => a !== b && holds(a.from, b.from) && holds(b.to, a.to);
+  return separations
+    .filter((separation) => !separations.some((other) => implies(other, separation)))
+    .map((explanation) => ({ id: separationId(explanation.from, explanation.to), from: explanation.from, to: explanation.to, isExclusion: true, explanation }));
+}
+
+// an id for the edge from one class to another, unambiguous whatever characters the names contain, unambiguous whatever characters the names contain
 export const edgeId = (from, to) => JSON.stringify([from, to]);
+const separationId = (from, to) => "⊄" + edgeId(from, to);
 
 // Layout levels: every class sits above the classes drawn as included in it,
 // and classes joined by "=" sit level.
