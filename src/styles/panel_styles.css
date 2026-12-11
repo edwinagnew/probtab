@@ -183,13 +183,37 @@ div.vis-tooltip {
     text-decoration: underline;
 }
 
+.problem-heading {
+    margin: 16px 0 6px;
+}
+
+.problem-examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
 .problem-example {
-    margin-bottom: 6px;
+    flex: 1 1 180px;
+    padding: 8px 10px;
+    border: 1px solid #E2E2E2;
+    border-radius: 6px;
+}
+
+.problem-example-label {
+    font-size: 0.8em;
+    color: #777777;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.problem-fact {
+    margin-bottom: 10px;
 }
 
 .small-graph {
     display: block;
-    margin: 4px 0 4px 12px;
+    margin: 6px auto;
 }
 
 .zoom-show-all {

@@ -90,31 +90,34 @@ const ClassProblems = ({ name, open }) => {
 // an example instance of a problem, drawn if it's a graph
 const Example = ({ label, text, graph }) => (
   <div className="problem-example">
-    <div><b>{label}:</b> <RichText text={text} /></div>
+    <div className="problem-example-label">{label}</div>
     {graph && <SmallGraph graph={graph} />}
+    <RichText text={text} />
   </div>
 );
 
-// a problem, and what's known about which classes it's in
+// a problem: what it asks, a yes and a no instance, and which classes it's known to be in
 export const ProblemDetails = ({ problem }) => (
   <>
     <div className="text-muted small mb-2">{problem.shortDescription}</div>
     <RichText text={problem.description} />
     {problem.examples && (
-      <div className="mt-2">
-        <Example label="Yes" text={problem.examples.yes} graph={problem.examples.yesGraph} />
-        <Example label="No" text={problem.examples.no} graph={problem.examples.noGraph} />
-      </div>
+      <>
+        <h6 className="problem-heading">Examples</h6>
+        <div className="problem-examples">
+          <Example label="Yes" text={problem.examples.yes} graph={problem.examples.yesGraph} />
+          <Example label="No" text={problem.examples.no} graph={problem.examples.noGraph} />
+        </div>
+      </>
     )}
-    <ul className="mt-3">
-      {problem.facts.map((fact) => (
-        <li key={fact.class}>
-          <InlineTex texContent={(fact.kind === "complete" ? "Complete for " : "In ") + texClass(fact.class) + (fact.info ? ". " : ".")} />
-          {fact.info && <RichText text={fact.info} />}
-          <div className="small text-muted">Source: <RichText text={fact.source} /></div>
-        </li>
-      ))}
-    </ul>
+    <h6 className="problem-heading">Complexity</h6>
+    {problem.facts.map((fact) => (
+      <div key={fact.class} className="problem-fact">
+        <b><InlineTex texContent={(fact.kind === "complete" ? "Complete for " : "In ") + texClass(fact.class) + "."} /></b>{" "}
+        {fact.info && <RichText text={fact.info} />}
+        <div className="small text-muted">Source: <RichText text={fact.source} /></div>
+      </div>
+    ))}
   </>
 );
 
