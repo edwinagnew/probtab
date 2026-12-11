@@ -27,6 +27,14 @@ const withHypothesis = (hypotheses, { from, to }) =>
     hypotheses.some((other) => other.from === from && other.to === to) ? hypotheses : [...hypotheses, { from, to }];
 
 //left: the known landscape, where hypotheses are drawn as arrows. right: everything that follows from them
+// what one of the two graphs shows, at its top
+const SpecCaption = ({ title, subtitle }) => (
+    <div className="spec-caption">
+        <div className="spec-caption-title">{title}</div>
+        {subtitle && <div className="spec-caption-subtitle">{subtitle}</div>}
+    </div>
+);
+
 const SpecPage = () => {
 
     const hypothesisGraphRef = useRef();
@@ -67,12 +75,14 @@ const SpecPage = () => {
                 <NavComp />
 
                 <div className="spec-mid">
-                    <p className="spec-caption">Hypotheses — draw an arrow A → B to assume A ⊆ B</p>
+                    <SpecCaption title="Hypotheses" subtitle="Draw an arrow A → B to assume A ⊆ B" />
                     <ClassGraphComp tickedNodes={tickedNodes} onTick={changeTicked} inclusions={known} graphRef={hypothesisGraphRef} layoutKey={layoutKey} extraEdges={hypothesisEdges} options={drawingOptions} />
                 </div>
 
+                <div className="spec-turnstile" aria-hidden="true">⊢</div>
+
                 <div className="spec-right">
-                    <p className="spec-caption">Consequences</p>
+                    <SpecCaption title="Implications" />
                     <ClassGraphComp tickedNodes={tickedNodes} onTick={changeTicked} inclusions={consequences} graphRef={consequenceGraphRef} layoutKey={layoutKey} />
                 </div>
 

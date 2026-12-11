@@ -21,13 +21,34 @@
 .spec-caption {
   position: absolute;
   z-index: 2;
-  top: 66px;
+  top: 62px;
   width: 100%;
-  margin: 0;
   text-align: center;
+  pointer-events: none; /* so it doesn't block dragging the graph */
+}
+
+.spec-caption-title {
+  font-size: 1.3em;
+  font-weight: 600;
+}
+
+.spec-caption-subtitle {
   font-size: 0.85em;
   color: #666666;
-  pointer-events: none; /* so it doesn't block dragging the graph */
+}
+
+/* "⊢" on the line between the graphs: the hypotheses entail the implications */
+.spec-turnstile {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 4px 0;
+  font-size: 3em;
+  line-height: 1;
+  background-color: #FFFFFF;
+  pointer-events: none;
 }
 
 /* hypotheses that hold but can't be drawn, as one of their classes isn't ticked */
