@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 
 import { InlineTex } from "react-tex";
 
-import { EDGE_COLOUR, HYPOTHETICAL_INCLUSION_COLOUR, HYPOTHETICAL_EXCLUSION_COLOUR } from "../utils";
+import { EDGE_COLOUR, HYPOTHETICAL_INCLUSION_COLOUR, HYPOTHETICAL_EXCLUSION_COLOUR, recentreGraph } from "../utils";
 import { drawArrowheads, drawSlashes } from "../arrowheads";
 import { edgeCurves, curveParallelEdges } from "../edgeCurves";
 import { comp_dict, classNames, texName } from "../classes";
@@ -68,6 +68,17 @@ function useFontLoaded(font) {
   return loaded;
 }
 
+// Fits the graph again whenever `structure` changes, but not when it's first drawn, as vis-network
+// fits the graph it starts with. Anything else, such as resizing, keeps the user's zoom and pan.
+function useFitOnChange(graphRef, structure) {
+  const fittedStructure = useRef(structure);
+  useEffect(() => {
+    if (structure === fittedStructure.current) return;
+    fittedStructure.current = structure;
+    if (graphRef.current) recentreGraph(graphRef.current);
+  }, [graphRef, structure]);
+}
+
 //draws the ticked classes and the relations between them that follow from `inclusions` (and `exclusions`, if given), with popups explaining them
 //layoutKey: changing it lays the graph out afresh, undoing any dragging
 //onDrawEdge(from, to), if given, is called when an edge is drawn by dragging from one class to another, instead of moving the class
@@ -87,14 +98,18 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, exclusions = N
     closeTabsWhere((tab) => tab.kind === "edge" && !(tab.key in edgeDict)); //their edge is gone
   }, [edgeDict, closeTabsWhere]);
 
+  const levels = useMemo(() => graphLevels(tickedClasses, edges), [tickedClasses, edges]);
+
+  //the classes' levels and which of them are equal: when they change, the layout can change
+  //entirely (with every class equal, it's one long row), so the graph is fitted again
+  const structure = JSON.stringify([[...levels], edges.filter((edge) => edge.isEquality).map((edge) => edge.id)]);
+  useFitOnChange(graphRef, structure);
+
   //the ticked classes and the relevant edges between them, as vis-network draws them
-  const graph = useMemo(() => {
-    const levels = graphLevels(tickedClasses, edges);
-    return {
-      nodes: tickedClasses.map((name) => classNode(name, levels.get(name))),
-      edges: curveParallelEdges([...edges.map(drawnEdge), ...separations.map(drawnSeparation), ...extraEdges]),
-    };
-  }, [tickedClasses, edges, separations, extraEdges]);
+  const graph = useMemo(() => ({
+    nodes: tickedClasses.map((name) => classNode(name, levels.get(name))),
+    edges: curveParallelEdges([...edges.map(drawnEdge), ...separations.map(drawnSeparation), ...extraEdges]),
+  }), [tickedClasses, levels, edges, separations, extraEdges]);
 
   //a class mentioned in a description: adds it to the graph, or opens it if it's there
   const showMentioned = (name, point) => {
