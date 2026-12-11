@@ -5,7 +5,7 @@ export const DEFAULT_CLASSES = ["P", "NP", "BPP", "PSPACE"];
 export const PRESETS = [
   { name: "Default", classes: DEFAULT_CLASSES },
   { name: "P vs NP", classes: ["P", "NP", "coNP", "PH", "PSPACE"] },
-  { name: "Randomness", classes: ["P", "ZPP", "RP", "coRP", "BPP", "NP", "PP"] },
+  { name: "Randomness", classes: ["P", "ZPP", "RP", "coRP", "BPP", "PP"] },
   { name: "Quantum", classes: ["P", "BPP", "BQP", "QMA", "PP", "PostBQP", "PSPACE"] },
   { name: "Proofs", classes: ["NP", "MA", "AM", "IP", "QIP", "MIP", "MIP^*", "NEXP", "RE"] },
   { name: "Space", classes: ["L", "SL", "NL", "coNL", "P", "PSPACE", "NPSPACE", "EXPSPACE"] },
