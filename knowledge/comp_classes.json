@@ -326,6 +326,39 @@
                 "Strictly contains PSPACE by the space hierarchy theorem."
             ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:E#expspace"}
+        },
+
+        {
+            "name": "R", "shortDescription":"Decidable (recursive) languages", "family":"Computability",
+            "informalDefinition":"Problems a computer can solve at all",
+            "formalDefinition":"The class of decision problems solved by a Turing machine that halts on every input.",
+            "extraInfos":[
+                "Equals $$RE \\cap coRE$$.",
+                "Often identified with the effectively computable problems (the Church-Turing thesis)."
+            ],
+            "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:R#r"}
+        },
+
+        {
+            "name": "RE", "shortDescription":"Recursively enumerable languages", "family":"Computability",
+            "informalDefinition":"Problems where \"yes\" answers can eventually be confirmed",
+            "formalDefinition":"The class of decision problems for which a Turing machine halts and accepts exactly the \"yes\" instances; on \"no\" instances it may run forever. Equivalently, a Turing machine can list all the \"yes\" instances.",
+            "extraInfos":[
+                "The halting problem is RE-complete, so $$R \\subsetneq RE$$.",
+                "Equals MIP* [Ji-Natarajan-Vidick-Wright-Yuen 2020]."
+            ],
+            "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:R#re"}
+        },
+
+        {
+            "name": "MIP^*", "shortDescription":"MIP with entangled provers", "family":"Interaction",
+            "informalDefinition":"Interrogating provers who share quantum entanglement",
+            "formalDefinition":"Like MIP, but the provers may share arbitrarily many entangled qubits. The verifier and all messages stay classical.",
+            "extraInfos":[
+                "Contains NEXP [Ito-Vidick 2012].",
+                "Equals RE [Ji-Natarajan-Vidick-Wright-Yuen 2020], which also refuted Connes' embedding conjecture."
+            ],
+            "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:M#mipstar"}
         }
         
     ],
@@ -394,7 +427,10 @@
             {"from":"MA", "to":"QMA", "complicatedness":1, "info":"A classical proof is a special case of a quantum proof, and the quantum verifier can simulate Arthur", "source":"Complexity Zoo, QMA: https://complexityzoo.net/Complexity_Zoo:Q#qma"},
             {"from":"QMA", "to":"PP", "complicatedness":3, "info":"Shown by Kitaev and Watrous (unpublished); Marriott and Watrous give a proof", "source":"C. Marriott and J. Watrous, Quantum Arthur-Merlin games, Comput. Complexity 14(2), 2005"},
             {"from":"EXP", "to":"NEXP", "complicatedness":0, "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2"},
-            {"from":"NEXP", "to":"EXPSPACE", "complicatedness":1, "info":"Try every branch of the nondeterministic computation one after another, reusing space", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 4"}
+            {"from":"NEXP", "to":"EXPSPACE", "complicatedness":1, "info":"Try every branch of the nondeterministic computation one after another, reusing space", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 4"},
+            {"from":"EXPSPACE", "to":"R", "complicatedness":0, "info":"An exponential-space machine can be made to halt on every input by counting its steps", "source":"M. Sipser, Introduction to the Theory of Computation, 3rd ed., 2012, Ch. 4"},
+            {"from":"R", "to":"RE", "complicatedness":0, "strictness":"Known to be strict: the halting problem is in RE but not R", "source":"M. Sipser, Introduction to the Theory of Computation, 3rd ed., 2012, Ch. 4"},
+            {"from":"NEXP", "to":"MIP^*", "complicatedness":4, "info":"Making the multi-prover protocol for NEXP sound against entangled provers", "source":"T. Ito and T. Vidick, A multi-prover interactive proof for NEXP sound against entangled provers, FOCS 2012"}
         ],
         "equalities":
         [
@@ -404,7 +440,8 @@
             {"classes":["PSPACE", "NPSPACE"], "complicatedness":2, "info":"Savitch's theorem: reachability in the configuration graph can be decided recursively by guessing midpoints, squaring the space used", "source":"W. Savitch, Relationships between nondeterministic and deterministic tape complexities, J. Comput. Syst. Sci. 4(2), 1970"},
             {"classes":["PSPACE", "QIP"], "complicatedness":4, "info":"$$PSPACE \\subseteq QIP$$ since $$IP \\subseteq QIP$$; the converse simulates the protocol with a parallel algorithm for semidefinite programs", "source":"R. Jain, Z. Ji, S. Upadhyay and J. Watrous, QIP = PSPACE, J. ACM 58(6), 2011"},
             {"classes":["PP", "PostBQP"], "complicatedness":3, "source":"S. Aaronson, Quantum computing, postselection, and probabilistic polynomial-time, Proc. R. Soc. A 461(2063), 2005"},
-            {"classes":["NEXP", "MIP"], "complicatedness":4, "info":"$$MIP \\subseteq NEXP$$ is easy: guess the provers' strategies. The converse is the Babai-Fortnow-Lund theorem", "source":"L. Babai, L. Fortnow and C. Lund, Non-deterministic exponential time has two-prover interactive protocols, Comput. Complexity 1(1), 1991"}
+            {"classes":["NEXP", "MIP"], "complicatedness":4, "info":"$$MIP \\subseteq NEXP$$ is easy: guess the provers' strategies. The converse is the Babai-Fortnow-Lund theorem", "source":"L. Babai, L. Fortnow and C. Lund, Non-deterministic exponential time has two-prover interactive protocols, Comput. Complexity 1(1), 1991"},
+            {"classes":["RE", "MIP^*"], "complicatedness":4, "info":"$$MIP^* \\subseteq RE$$ is easy: enumerate strategies of growing dimension. The converse reduces the halting problem to a nonlocal game, via compression of games", "source":"Z. Ji, A. Natarajan, T. Vidick, J. Wright and H. Yuen, MIP* = RE, arXiv:2001.04383, 2020; Commun. ACM 64(11), 2021"}
         ],
         "collapses":
         [
