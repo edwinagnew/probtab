@@ -85,10 +85,11 @@ export const ClassDetails = ({ name, ticked, onMention, open }) => {
 
 // the problems recorded as complete for, or in, a class
 const ClassProblems = ({ name, open }) => {
-  const facts = useLandscape().problemFacts(name);
+  const { problemFacts, terms } = useLandscape();
+  const facts = problemFacts(name);
   return facts.length > 0 && (
     <>
-      <div>Includes:</div>
+      <div>{terms.problems}</div>
       <ul>
         {facts.map(({ problem, fact }) => (
           <li key={problem.name}>
@@ -142,9 +143,10 @@ export const ProblemDetails = ({ problem }) => (
 );
 
 // e.g. "Complete for NP."
-const FactClaim = ({ fact }) => (
-  <InlineTex texContent={(fact.kind === "complete" ? "Complete for " : "In ") + useLandscape().texClass(fact.class) + "."} />
-);
+const FactClaim = ({ fact }) => {
+  const { terms, texClass } = useLandscape();
+  return <InlineTex texContent={terms[fact.kind] + " " + texClass(fact.class) + "."} />;
+};
 
 // why a step of a path holds
 const StepExplanation = ({ step }) => {
