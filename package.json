@@ -12,7 +12,9 @@
     "start": "gatsby develop",
     "build": "gatsby build",
     "serve": "gatsby serve",
-    "clean": "gatsby clean"
+    "clean": "gatsby clean",
+    "credence-worlds": "node --no-warnings --import ./scripts/resolve-js.mjs scripts/credence-worlds.mjs",
+    "check-credence-worlds": "node --no-warnings --import ./scripts/resolve-js.mjs scripts/credence-worlds.mjs --check"
   },
   "dependencies": {
     "@mdx-js/react": "^2.3.0",

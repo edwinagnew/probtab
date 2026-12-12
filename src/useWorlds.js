@@ -1,0 +1,27 @@
+// The worlds over the Speculate page's classes: shipped ready for the default classes
+// (knowledge/credence_worlds.json), worked out in a worker for any others, and kept for the visit.
+
+import { useEffect, useState } from "react";
+
+import defaultWorlds from "../knowledge/credence_worlds.json";
+import { classSetKey, decodeWorlds } from "./credences";
+
+const cache = new Map([[classSetKey(defaultWorlds.classes), decodeWorlds(defaultWorlds)]]);
+
+// the worlds over `classNames`, or null while they're being worked out
+export function useWorlds(classNames) {
+  const key = classSetKey(classNames);
+  const [, setDone] = useState(null); // to show the worlds once they're in the cache
+  useEffect(() => {
+    if (cache.has(key)) return undefined;
+    const worker = new Worker(new URL("./credences.worker.js", import.meta.url));
+    worker.onmessage = ({ data }) => {
+      cache.set(key, decodeWorlds(data));
+      setDone(key);
+      worker.terminate();
+    };
+    worker.postMessage(key.split(","));
+    return () => worker.terminate(); // the classes changed before it answered
+  }, [key]);
+  return cache.get(key) ?? null;
+}

@@ -1,6 +1,7 @@
 {
-  "_comment": "The Speculate page (docs/speculate.md): the classes whose worlds credences range over, the propositions shown, and the preset views with their sources. Polls are given as counts and markets as prices, as published (sources checked in docs/speculate.md); presetConstraints in credences.js turns them into bounds. A poll's reading says what its share of agreeing respondents bounds: Pr(proposition) = share, = 1 − share, or ≤ 1 − share.",
-  "worldClasses": ["P", "NP", "coNP", "PH", "BPP", "BQP", "PSPACE", "EXP"],
+  "_comment": "The Speculate page (docs/speculate.md): the classes whose worlds credences range over by default (their worlds are precomputed in credence_worlds.json, by scripts/credence-worlds.mjs), the curated propositions (each shown while both its classes are), the most classes a world may have, and the preset views with their sources. Polls are given as counts and markets as prices, as published (sources checked in docs/speculate.md); presetConstraints in credences.js turns them into bounds. A poll's reading says what its share of agreeing respondents bounds: Pr(proposition) = share or = 1 − share. Only questions the poll asked in so many words are used.",
+  "defaultClasses": ["P", "NP", "coNP", "PH", "BPP", "BQP", "PSPACE"],
+  "maxClasses": 9,
   "propositions": [
     { "id": "P=NP", "classes": ["P", "NP"], "relation": "=" },
     { "id": "NP=coNP", "classes": ["NP", "coNP"], "relation": "=" },
@@ -12,13 +13,17 @@
     { "id": "BQP⊆PH", "classes": ["BQP", "PH"], "relation": "⊆" },
     { "id": "PH=PSPACE", "classes": ["PH", "PSPACE"], "relation": "=" },
     { "id": "P=PSPACE", "classes": ["P", "PSPACE"], "relation": "=" },
-    { "id": "PSPACE=EXP", "classes": ["PSPACE", "EXP"], "relation": "=" }
+    { "id": "PSPACE=EXP", "classes": ["PSPACE", "EXP"], "relation": "=" },
+    { "id": "L=NL", "classes": ["L", "NL"], "relation": "=" },
+    { "id": "L=P", "classes": ["L", "P"], "relation": "=" },
+    { "id": "NP=MA", "classes": ["NP", "MA"], "relation": "=" },
+    { "id": "P=PP", "classes": ["P", "PP"], "relation": "=" }
   ],
   "views": [
     {
       "id": "theorists",
       "name": "Theorists",
-      "description": "Gasarch's 2019 poll of (mostly) complexity theorists. A poll share is not a probability: each is read as the share of respondents giving that answer.",
+      "description": "Gasarch's 2019 poll of (mostly) complexity theorists, on the two questions it asked that are statements about these classes: $$\\mathsf{P}$$ vs $$\\mathsf{NP}$$ and $$\\mathsf{P}$$ vs $$\\mathsf{BPP}$$. (It also asked whether $$\\mathsf{PH}$$ collapses, which no statement between two classes says.) A poll share is not a probability: each is read as the share of respondents giving that answer.",
       "estimates": [
         {
           "proposition": "P=NP",
@@ -28,12 +33,6 @@
         {
           "proposition": "P=BPP",
           "poll": { "question": "$$\\mathsf{P} = \\mathsf{BPP}$$?", "agree": 61, "respondents": 94, "reading": "share" },
-          "source": { "text": "Gasarch, SIGACT News 50(1), 38–59 (2019)", "url": "https://doi.org/10.1145/3319627.3319636" }
-        },
-        {
-          "proposition": "NP=coNP",
-          "poll": { "question": "Does $$\\mathsf{PH}$$ collapse? No", "agree": 88, "respondents": 103, "reading": "at most 1 − share" },
-          "reasoning": "$$\\mathsf{NP} = \\mathsf{coNP}$$ would collapse $$\\mathsf{PH}$$ to its first level, so its probability is at most the share who didn't say $$\\mathsf{PH}$$ is infinite.",
           "source": { "text": "Gasarch, SIGACT News 50(1), 38–59 (2019)", "url": "https://doi.org/10.1145/3319627.3319636" }
         }
       ]

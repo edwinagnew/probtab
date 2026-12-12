@@ -44,8 +44,7 @@
 }
 
 .speculate-caveat,
-.speculate-loading,
-.preset-reasoning {
+.speculate-loading {
   font-size: 0.9em;
   color: #666666;
 }
@@ -171,19 +170,187 @@
   gap: 8px;
 }
 
-.credence-controls .form-range {
+/* your credence: native range inputs over its bar, inset by half a handle so a handle's centre sits at its value */
+.credence-slider {
+  position: relative;
   flex: 1;
+  display: flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+}
+
+.credence-slider input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* two handles: only they take the pointer, so either can be grabbed */
+.credence-slider.is-range input {
+  pointer-events: none;
+}
+
+.credence-slider input::-webkit-slider-runnable-track {
+  background: transparent;
+}
+
+.credence-slider input::-moz-range-track {
+  background: transparent;
+}
+
+.credence-slider input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  pointer-events: auto;
+  width: 16px;
+  height: 16px;
+  background-color: #3d4b59;
+  border: 2px solid #FFFFFF;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #3d4b59;
+  cursor: grab;
+}
+
+.credence-slider input::-moz-range-thumb {
+  pointer-events: auto;
+  width: 12px;
+  height: 12px;
+  background-color: #3d4b59;
+  border: 2px solid #FFFFFF;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #3d4b59;
+  cursor: grab;
+}
+
+.credence-slider input:focus-visible {
+  outline: none;
+}
+
+.credence-slider input:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 1px #3d4b59, 0 0 0 4px rgba(13, 110, 253, 0.4);
+}
+
+.credence-slider input:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 1px #3d4b59, 0 0 0 4px rgba(13, 110, 253, 0.4);
+}
+
+.credence-boxes {
+  flex: none;
+  font-size: 0.85em;
+  font-weight: bold;
+  color: #333333;
+  white-space: nowrap;
+}
+
+.credence-input {
+  width: 3.4em;
+  padding: 0 2px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  border: 1px solid #d0d0d0;
+  border-radius: 3px;
+  -moz-appearance: textfield;
+}
+
+.credence-input::-webkit-inner-spin-button,
+.credence-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.credence-controls .credence-estimate {
+  flex: 1;
+  min-width: 0;
+}
+
+.credence-mode.btn {
+  padding: 0;
+  font-size: 0.8em;
+  color: #6c757d;
+}
+
+.credence-warning {
+  margin-top: 2px;
+  font-size: 0.8em;
+  color: #9a3412;
 }
 
 .credence-clear {
   flex: none;
+  margin-left: auto;
   font-size: 0.6em;
 }
 
-.credence-note {
-  flex: 1;
-  font-size: 0.8em;
+.credence-proposition {
+  white-space: nowrap;
+}
+
+.credence-proposition .credence-clear {
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+/* the worlds' classes, as chips */
+.class-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.class-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 4px 1px 8px;
+  background-color: #FFFFFF;
+  border: 1px solid #c9d1d9;
+  border-radius: 12px;
+}
+
+.class-chip-remove {
+  padding: 0 4px;
+  line-height: 1;
   color: #888888;
+  background: none;
+  border: none;
+  border-radius: 50%;
+}
+
+.class-chip-remove:hover,
+.class-chip-remove:focus-visible {
+  color: #333333;
+  background-color: #eeeeee;
+}
+
+.class-chip-add.btn {
+  padding: 0 4px;
+  font-size: 0.85em;
+  color: #6c757d;
+}
+
+.class-chip-menu {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.statement-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 0.9em;
+}
+
+.statement-form .form-select {
+  width: auto;
 }
 
 .credence-coherent {

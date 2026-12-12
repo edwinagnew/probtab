@@ -63,13 +63,58 @@ function enumerateWorlds(relations, classNames) {
 
 const worldsCache = new Map();
 
+// a set of classes as a key, the same whatever their order
+export const classSetKey = (classNames) => [...classNames].sort().join(",");
+
 // enumerateWorlds, worked out once for each landscape (by its relations) and set of classes
 export function worldsOver(relations, classNames) {
-  const key = JSON.stringify(classNames);
+  const key = classSetKey(classNames);
   if (!worldsCache.has(relations)) worldsCache.set(relations, new Map());
   const cached = worldsCache.get(relations);
   if (!cached.has(key)) cached.set(key, enumerateWorlds(relations, classNames));
   return cached.get(key);
+}
+
+// Worlds over `classNames` as {classes, worlds}, each world a string with a 1 for each of the
+// classes' ordered pairs (in orderedPairs' order) it has ⊆ for, to be stored or sent to a page. The
+// worlds are sorted, so the same worlds are encoded the same however they were found.
+export function encodeWorlds(worlds, classNames) {
+  const keys = orderedPairs(classNames).map(({ from, to }) => pairKey(from, to));
+  return { classes: classNames, worlds: worlds.map((world) => keys.map((key) => (world.has(key) ? "1" : "0")).join("")).sort() };
+}
+
+// encodeWorlds' {classes, worlds}, back as worlds
+export function decodeWorlds({ classes, worlds }) {
+  const keys = orderedPairs(classes).map(({ from, to }) => pairKey(from, to));
+  return worlds.map((bits) => new Set(keys.filter((_, i) => bits[i] === "1")));
+}
+
+// A proposition relates two classes: {id, classes: [A, B], relation: "=" | "⊆"}, its id "A=B" or "A⊆B".
+export const RELATIONS = ["=", "⊆"];
+
+export const propositionId = ({ classes: [a, b], relation }) => a + relation + b;
+
+// whether two propositions say the same (A = B says what B = A does)
+export const sameProposition = (a, b) =>
+  a.relation === b.relation && (a.classes.join() === b.classes.join() || (a.relation === "=" && a.classes.join() === [...b.classes].reverse().join()));
+
+// the proposition with id e.g. "P=NP", or null unless it relates two different classes among `classNames`
+export function propositionOf(id, classNames) {
+  const relation = RELATIONS.find((symbol) => id.includes(symbol));
+  const classes = relation ? id.split(relation) : [];
+  if (classes.length !== 2 || !classes.every((name) => classNames.includes(name)) || classes[0] === classes[1]) return null;
+  return { id, classes, relation };
+}
+
+// The propositions shown for the classes `classNames`: the `curated` ones between two of them, then
+// those with ids `addedIds` between two of them (marked `added`), leaving out any that say the same as one before.
+export function shownPropositions(curated, classNames, addedIds) {
+  const shown = curated.filter(({ classes }) => classes.every((name) => classNames.includes(name)));
+  for (const id of addedIds) {
+    const proposition = propositionOf(id, classNames);
+    if (proposition && !shown.some((other) => sameProposition(other, proposition))) shown.push({ ...proposition, added: true });
+  }
+  return shown;
 }
 
 // the inclusions a proposition ({classes: [A, B], relation: "=" | "⊆"}) consists of
@@ -96,7 +141,6 @@ export function atomsOf(worlds, propositions) {
 const POLL_READINGS = {
   "share": (share) => [share, share],
   "1 − share": (share) => [1 - share, 1 - share],
-  "at most 1 − share": (share) => [0, 1 - share],
 };
 
 // The bounds an estimate (a poll or a market, see knowledge/credences.json) puts on Pr(proposition).
@@ -151,16 +195,47 @@ const clamp = (p) => Math.min(1, Math.max(0, p));
 
 export const isCoherent = (atoms, constraints) => solveLP(atoms.map(() => 0), linearConstraints(atoms, constraints)).status === "optimal";
 
-// The coherent range [min, max] of each of `propositionCount` propositions, or null if the
-// constraints are incoherent. A constrained proposition's range is the one the other constraints
-// allow it, so it shows how far its own credence could move.
-export function coherentRanges(atoms, constraints, propositionCount) {
-  if (!isCoherent(atoms, constraints)) return null;
-  return [...new Array(propositionCount).keys()].map((index) => {
-    const others = constraints.filter(({ proposition }) => proposition !== index);
-    return objectiveRange(atoms, others, indicator(atoms, index));
-  });
+// The coherent range [min, max] of proposition `index` given the constraints on the others: the
+// values its own credence can take, or null if the others are incoherent by themselves.
+export function coherentInterval(atoms, constraints, index) {
+  const others = constraints.filter(({ proposition }) => proposition !== index);
+  return objectiveRange(atoms, others, indicator(atoms, index));
 }
+
+const coherentIntervals = (atoms, constraints, propositionCount) =>
+  [...new Array(propositionCount).keys()].map((index) => coherentInterval(atoms, constraints, index));
+
+// The coherent range of each of `propositionCount` propositions (see coherentInterval), or null if
+// the constraints are incoherent.
+export const coherentRanges = (atoms, constraints, propositionCount) =>
+  isCoherent(atoms, constraints) ? coherentIntervals(atoms, constraints, propositionCount) : null;
+
+// Whether a credence {lower, upper} is coherent with `interval`, its proposition's coherent range
+// given the other constraints: whether they overlap (for a range, Pr may be anywhere within it).
+export const fitsInterval = ({ lower, upper }, [min, max]) => lower <= max + 1e-9 && upper >= min - 1e-9;
+
+// the least a range's bounds are apart, so that it stays a range (lower = upper is an exact credence)
+const RANGE_GAP = 0.01;
+
+// A credence with its bound `handle` ("lower" or "upper"; both, for an exact credence) moved to
+// `value`, stopped where it would stop being coherent with `interval` (null: the other constraints
+// are incoherent anyway, so it isn't stopped) and, for a range, RANGE_GAP short of the other bound.
+export function movedCredence(credence, handle, value, interval) {
+  const [min, max] = interval ?? [0, 1];
+  const clamp = (p, low, high) => Math.min(high, Math.max(low, p));
+  if (credence.lower === credence.upper) {
+    const p = clamp(value, min, max);
+    return { lower: p, upper: p };
+  }
+  if (handle === "lower") return { ...credence, lower: clamp(value, 0, Math.min(max, credence.upper - RANGE_GAP)) };
+  return { ...credence, upper: clamp(value, Math.max(min, credence.lower + RANGE_GAP), 1) };
+}
+
+// an exact credence widened to a range around it, ±`width`, within [0, 1]
+export const asRange = ({ lower, upper }, width = 0.1) => ({ lower: Math.max(0, lower - width), upper: Math.min(1, upper + width) });
+
+// a range narrowed to an exact credence: its midpoint, moved into `interval` if it's coherent elsewhere
+export const asExact = ({ lower, upper }, interval) => movedCredence({ lower: 0, upper: 0 }, "lower", (lower + upper) / 2, interval);
 
 // A minimal incoherent subset of incoherent `constraints`: dropping any one of them makes the rest
 // coherent. Found by dropping each constraint in turn and keeping it out if the rest stay incoherent.
@@ -222,20 +297,21 @@ function halfSpaces(atoms, constraints) {
 }
 
 // What `constraints` say about `propositionCount` propositions:
-//   ranges: each one's coherent range (see coherentRanges), or null if they're incoherent;
+//   intervals: each one's coherent range given the constraints on the others (see coherentInterval);
+//   ranges: the intervals, or null if the constraints are incoherent;
 //   conflict: if they're incoherent, a minimal set of them that conflicts, else null;
 //   implications: [a, b] for each proposition a in the conflict that implies another, b;
 //   estimates: if `withMaxEntropy` and they're coherent, each one's max-entropy probability.
 export function assess(atoms, constraints, propositionCount, withMaxEntropy) {
-  const ranges = coherentRanges(atoms, constraints, propositionCount);
-  if (ranges === null) {
+  const intervals = coherentIntervals(atoms, constraints, propositionCount);
+  if (!isCoherent(atoms, constraints)) {
     const conflict = minimalConflict(atoms, constraints);
     const involved = [...new Set(conflict.map(({ proposition }) => proposition))];
     const implications = involved.flatMap((a) => involved.filter((b) => b !== a && implies(atoms, a, b)).map((b) => [a, b]));
-    return { ranges, conflict, implications, estimates: null };
+    return { intervals, ranges: null, conflict, implications, estimates: null };
   }
   const estimates = withMaxEntropy ? propositionProbabilities(atoms, maxEntropy(atoms, constraints), propositionCount) : null;
-  return { ranges, conflict: null, implications: [], estimates };
+  return { intervals, ranges: intervals, conflict: null, implications: [], estimates };
 }
 
 // the probability of each proposition under `atomProbabilities`

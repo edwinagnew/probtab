@@ -68,7 +68,19 @@ If only Pr(a) = 0.03 is entered, Pr(NP = coNP) ∈ [0.03, 1]. Entering Pr(a) = 0
 | P, NP, PSPACE | 6 | 3 | 4 |
 | + coNP | 12 | 7 | 5 |
 | P, NP, coNP, BPP, BQP, PH, PSPACE | 42 | 27 | 172 |
-| + EXP, L, NL | 90 | 47 | 1,200 |
+| + EXP, L, NL | 90 | 47 | 1,200 (now 1,199: NL ⊊ PSPACE is in the data) |
+
+**[verified]** How the page's enumeration (`worldsOver` in `src/credences.js`, in node on the dev machine) grows from the 7 default classes, by which classes are added:
+
+| classes | + EXP, L, NL | + PP, MA, AM | + EXP, PP, ZPP |
+|---|---|---|---|
+| 7 (default) | 172 worlds, 0.4 s | 172, 0.4 s | 172, 0.4 s |
+| 8 | 343, 0.7 s | 524, 1.3 s | 343, 0.7 s |
+| 9 | 514, 1.7 s | 2,071, 7.4 s | |
+| 10 | 1,199, 3.5 s | 9,623, 37 s | |
+| 11 | | 19,246, 62 s | |
+
+The cost depends on how loosely the added classes are tied to the others, not just on how many there are: classes with few known relations to the rest (PP, MA, AM) multiply the worlds. So the page lets a world have at most 9 classes (`maxClasses` in `knowledge/credences.json`), a few seconds at worst. The worlds over the default classes ship with the page (`knowledge/credence_worlds.json`, written by `npm run credence-worlds`; `npm run check-credence-worlds` fails if it no longer matches the data). Any other set of classes is worked out in a Web Worker, so the page doesn't freeze, and kept for the visit. The LPs that follow have one variable per atom, at most a few hundred, and take milliseconds.
 
 Growth is fast but far below 2^(open pairs), because the theorems prune heavily. **[proposal]** Two ways to keep it small:
 
@@ -110,7 +122,7 @@ The 2019 poll also asked about other questions. How each could be stated in our 
 | belief | evidence | how solid as "the consensus" | in our data? |
 |---|---|---|---|
 | P ≠ NP | 88% (2019), 99% of experts | strong | NP ⊄ P |
-| PH infinite | "Does PH collapse?" No: 88/103 (85%) | fairly strong | only partly: we can say PH ⊄ Σ2P and Σ2P ≠ Π2P, not "no collapse at any level" |
+| PH infinite | "Does PH collapse?" No: 88/103 (85%) | fairly strong | no: no statement between two classes says "no collapse at any level", so the page doesn't use it (it once bounded NP = coNP with it; the Theorists column now has only questions the poll asked in so many words) |
 | P = BPP | 2019: 61/94 (65%) yes; experts 98%; 2012: all 13 who commented said yes. Theory: Impagliazzo–Wigderson, STOC 1997 (P = BPP if E needs exponential circuits) | strong among experts, weaker overall | BPP ⊆ P |
 | NP ⊄ BQP | not polled directly. 2019 asked "does SAT ∈ BQP imply PH collapses?" (40/40 split), a different question. A few 2012 comments | widely held folklore, but **[unverified]** as a measured consensus | NP ⊄ BQP |
 | P ≠ NP ∩ coNP | 2019: 71/98 (72%) no | moderate | no class NP ∩ coNP yet |

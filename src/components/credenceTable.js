@@ -6,10 +6,10 @@ import { InlineTex } from "react-tex";
 
 import Button from "react-bootstrap/Button";
 import CloseButton from "react-bootstrap/CloseButton";
-import Form from "react-bootstrap/Form";
 import Table from "react-bootstrap/Table";
 
-import { boundsOn } from "../credences";
+import { boundsOn, fitsInterval, movedCredence, asRange, asExact } from "../credences";
+import { CredenceSlider, CredenceBoxes } from "./credenceInputs";
 
 const percent = (p) => (p > 0 && p < 0.005 ? "<1%" : Math.round(p * 100) + "%");
 
@@ -55,29 +55,48 @@ const CredenceCell = ({ range, credence, estimate, children }) => (
   </td>
 );
 
-// Your credence in one proposition: a slider once it's set, else a button to set it
-function YourCell({ range, credence, estimate, setCredence, clearCredence }) {
-  const suggestion = estimate ?? (range ? (range[0] + range[1]) / 2 : 0.5);
+// Your credence in one proposition, before it's set: its range, and a button to set it
+function UnsetCell({ range, estimate, setCredence }) {
+  const suggestion = Math.round((estimate ?? (range ? (range[0] + range[1]) / 2 : 0.5)) * 100) / 100;
   return (
-    <CredenceCell range={range} credence={credence} estimate={estimate}>
-      {!credence && (
-        <Button variant="link" size="sm" className="credence-set" onClick={() => setCredence(Math.round(suggestion * 100) / 100)}>
-          set
-        </Button>
-      )}
-      {credence && (
-        <div className="credence-controls">
-          {credence.lower === credence.upper ? (
-            <Form.Range min={0} max={100} step={1} value={Math.round(credence.lower * 100)} onChange={(event) => setCredence(event.target.value / 100)} />
-          ) : (
-            <span className="credence-note">a bound</span>
-          )}
-          <CloseButton className="credence-clear" aria-label="Unset" title="Unset" onClick={clearCredence} />
-        </div>
-      )}
+    <CredenceCell range={range} estimate={estimate}>
+      <Button variant="link" size="sm" className="credence-set" onClick={() => setCredence({ lower: suggestion, upper: suggestion })}>
+        set
+      </Button>
     </CredenceCell>
   );
 }
+
+// Your credence in one proposition, once it's set: a slider over its bar, whose handles stop at the
+// edge of the `interval` your other credences allow it; boxes to type it in, with a warning if what's
+// typed falls outside that interval; a switch between an exact value and a range; and × to unset it.
+function SetCell({ label, interval, credence, estimate, setCredence, clearCredence }) {
+  const isRange = credence.lower < credence.upper;
+  return (
+    <td className="credence-cell">
+      <div className="credence-cell-row">
+        <CredenceSlider credence={credence} label={label} onMove={(handle, p) => setCredence(movedCredence(credence, handle, p, interval))}>
+          <RangeBar range={interval} credence={isRange ? credence : undefined} estimate={estimate} />
+        </CredenceSlider>
+        <CredenceBoxes credence={credence} label={label} onMove={(handle, p) => setCredence(movedCredence(credence, handle, p, null))} />
+      </div>
+      {interval && !fitsInterval(credence, interval) && (
+        <div className="credence-warning" role="alert">
+          Outside {percentRange(interval)}, what your other credences allow.
+        </div>
+      )}
+      <div className="credence-controls">
+        <Button variant="link" size="sm" className="credence-mode" onClick={() => setCredence(isRange ? asExact(credence, interval) : asRange(credence))}>
+          {isRange ? "exact value" : "range"}
+        </Button>
+        {estimate !== undefined && <span className="credence-estimate">max ent. {percent(estimate)}</span>}
+        <CloseButton className="credence-clear" aria-label="Unset" title="Unset" onClick={clearCredence} />
+      </div>
+    </td>
+  );
+}
+
+const YourCell = ({ credence, ...props }) => (credence ? <SetCell credence={credence} {...props} /> : <UnsetCell {...props} />);
 
 // Why a view's credences are incoherent: the conflicting ones, and what implies what among them
 function ConflictNotice({ assessment: { conflict, implications }, propositions, texOf }) {
@@ -104,7 +123,8 @@ const CoherenceStatus = ({ assessment, propositions, texOf }) =>
 
 // `views`: [{id, name, constraints, assessment}], the last of them yours (its constraints by
 // proposition id in `yours`); setYours(id, credence | null) changes yours. texOf(proposition) is its TeX.
-export function CredenceTable({ propositions, texOf, views, yours, setYours }) {
+// onRemove(id) takes out a proposition the reader `added`.
+export function CredenceTable({ propositions, texOf, views, yours, setYours, onRemove }) {
   const yourView = views[views.length - 1];
   return (
     <Table responsive className="credence-table">
@@ -117,15 +137,20 @@ export function CredenceTable({ propositions, texOf, views, yours, setYours }) {
       <tbody>
         {propositions.map((proposition, index) => (
           <tr key={proposition.id}>
-            <th scope="row" className="credence-proposition"><Tex tex={texOf(proposition)} /></th>
+            <th scope="row" className="credence-proposition">
+              <Tex tex={texOf(proposition)} />
+              {proposition.added && <CloseButton className="credence-clear" aria-label="Remove statement" title="Remove statement" onClick={() => onRemove(proposition.id)} />}
+            </th>
             {views.slice(0, -1).map((view) => (
               <CredenceCell key={view.id} range={view.assessment.ranges?.[index]} credence={boundsOn(view.constraints, index)} estimate={view.assessment.estimates?.[index]} />
             ))}
             <YourCell
+              label={proposition.classes.join(" " + proposition.relation + " ")}
               range={yourView.assessment.ranges?.[index]}
+              interval={yourView.assessment.intervals[index]}
               credence={yours[proposition.id]}
               estimate={yourView.assessment.estimates?.[index]}
-              setCredence={(p) => setYours(proposition.id, { lower: p, upper: p })}
+              setCredence={(credence) => setYours(proposition.id, credence)}
               clearCredence={() => setYours(proposition.id, null)}
             />
           </tr>
