@@ -3,8 +3,8 @@
 // Lines run between node centres (nodes cover the ends), so each arrowhead goes
 // where its line meets the edge of the node's ellipse, pointing along the line
 // (for a curved edge, along the tangent at its end, which heads to the curve's control point).
-// Edges marked `slashed` (exclusions, ⊄) also get a slanted stroke across their middle, and those marked
-// `isStrict` (inclusions known to be strict, ⊊) a small tick square across it.
+// Edges marked `slashed` (exclusions, ⊄) or `isStrict` (inclusions known to be strict, ⊊) also get a slash
+// across their middle, as in ⊄ and ≠.
 
 import { curveControlPoint, edgeMidpoint } from "./edgeCurves";
 
@@ -13,7 +13,6 @@ const SPREAD = Math.PI / 5.5; // angle between each side of the arrowhead and th
 const LINE_WIDTH = 1.4;
 const SLASH_LENGTH = 14;
 const SLASH_TILT = Math.PI / 3; // angle between the slash and the line, as in ⊄
-const TICK_LENGTH = 7; // a strict inclusion's tick, square across the line
 
 // Draws the arrowheads of `edges` (each with from, to, color, arrowEnds: "to" and/or "from", and maybe a curve)
 // between `nodes` (each with id and the radii of its ellipse). Edges with an end that isn't among `nodes` are skipped.
@@ -30,22 +29,21 @@ export function drawArrowheads(ctx, network, nodes, edges) {
   }
 }
 
-// Draws the mark across the middle of each slashed or strict edge in `edges`, as drawArrowheads does arrowheads.
+// Draws the slash across the middle of each slashed or strict edge in `edges`, as drawArrowheads does arrowheads.
 export function drawEdgeMarks(ctx, network, nodes, edges) {
   const drawn = new Set(nodes.map((node) => node.id));
   for (const edge of edges) {
     if (!(edge.slashed || edge.isStrict) || !drawn.has(edge.from) || !drawn.has(edge.to)) continue;
     const [from, to] = [network.getPosition(edge.from), network.getPosition(edge.to)];
-    const [length, tilt] = edge.slashed ? [SLASH_LENGTH, SLASH_TILT] : [TICK_LENGTH, Math.PI / 2];
-    drawCrossing(ctx, edgeMidpoint(from, to, edge.curve), from, to, length, tilt, edge.color);
+    drawSlash(ctx, edgeMidpoint(from, to, edge.curve), from, to, edge.color);
   }
 }
 
-// a stroke of `length` through `middle`, the middle of the line from `from` to `to`, at `tilt` to it
-// (halfway along a curve, it runs parallel to its chord, so the stroke is tilted from the chord)
-function drawCrossing(ctx, middle, from, to, length, tilt, colour) {
-  const angle = Math.atan2(to.y - from.y, to.x - from.x) + tilt;
-  const [dx, dy] = [(length / 2) * Math.cos(angle), (length / 2) * Math.sin(angle)];
+// a slash through `middle`, the middle of the line from `from` to `to`
+// (halfway along a curve, it runs parallel to its chord, so the slash is tilted from the chord)
+function drawSlash(ctx, middle, from, to, colour) {
+  const angle = Math.atan2(to.y - from.y, to.x - from.x) + SLASH_TILT;
+  const [dx, dy] = [(SLASH_LENGTH / 2) * Math.cos(angle), (SLASH_LENGTH / 2) * Math.sin(angle)];
 
   ctx.beginPath();
   ctx.moveTo(middle.x - dx, middle.y - dy);
