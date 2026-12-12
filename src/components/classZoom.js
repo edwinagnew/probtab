@@ -37,19 +37,16 @@ const ClassNames = ({ names, open }) => (
   </div>
 );
 
-const Caption = () => <div className="zoom-caption">complete</div>;
-
 // the non-empty sublists of a list
 const sublists = (items) => items.reduce((lists, item) => [...lists, ...lists.map((list) => [...list, item])], [[]]).slice(1);
 
 // What the layout needs measured, each [key, element], whichever subclasses are shown: every problem, every name
-// a class's shape could have (PP, PostBQP or PP = PostBQP), every "+N more" and the caption. `diagram` is the
+// a class's shape could have (PP, PostBQP or PP = PostBQP), and every "+N more". `diagram` is the
 // zoomed-in class's with all its subclasses shown.
 const measured = (diagram) => [
   ...problems.map((problem) => ["problem " + problem.name, <ProblemChip problem={problem} open={() => {}} />]),
   ...[diagram.outer, ...diagram.shapes].flatMap((shape) => sublists(shape.names)).map((names) => ["names " + names.join("="), <ClassNames names={names} open={() => {}} />]),
   ...problems.map((_, i) => ["more " + (i + 1), <MoreButton count={i + 1} />]),
-  ["caption", <Caption />],
 ];
 
 // how many problems a diagram holds
@@ -83,7 +80,6 @@ function useSizes(elements) {
         problem: (problem) => measures["problem " + problem.name],
         names: (names) => measures["names " + names.join("=")],
         more: (count) => measures["more " + count],
-        caption: measures.caption,
       },
     [measures]
   );
@@ -98,13 +94,12 @@ function useSizes(elements) {
 // an item placed in the diagram, centred on (x, y)
 const at = ({ x, y }) => ({ left: x, top: y });
 
-// a class's complete problems, wrapped into rows, over a "complete" caption
+// a class's complete problems, wrapped into rows
 const CompleteBlock = ({ item, open }) => (
   <div className="zoom-complete" style={{ left: item.x - item.width / 2, top: item.y - item.height / 2, width: item.width, height: item.height }}>
     {item.chips.map((chip) => (
       <div key={chip.problem.name} className="zoom-item" style={at(chip)}><ProblemChip problem={chip.problem} open={open} /></div>
     ))}
-    <div className="zoom-item" style={at(item.caption)}><Caption /></div>
   </div>
 );
 
@@ -125,6 +120,13 @@ const itemKey = (item) => item.kind + " " + (item.problem?.name ?? item.names?.j
 const shapeNames = ({ shapes, outer }, k) => (shapes[k] ?? outer).names;
 
 // the shapes and the classes' names and problems placed by eulerLayout()
+// says what the complete problems' colour means, under the diagram
+const CompleteLegend = () => (
+  <div className="zoom-caption">
+    <span className="zoom-legend-complete">Problem</span>: complete for the innermost class around it
+  </div>
+);
+
 const EulerDiagram = ({ layout, open, reveal }) => (
   <div className="zoom-diagram" style={{ width: layout.width, height: layout.height }}>
     <svg className="zoom-shapes" width={layout.width} height={layout.height}>
@@ -194,6 +196,7 @@ export const ClassZoomComp = ({ name, inclusions, ticked, open }) => {
         layout && (
           <ZoomableDiagram>
             <EulerDiagram layout={layout} open={open} reveal={(more) => setRevealed([...revealed, ...more])} />
+            {layout.placed.some((item) => item.kind === "complete") && <CompleteLegend />}
             {layout.unplaced.map((unplaced) => (
               <Unplaced key={unplaced.problems.map((problem) => problem.name).join()} diagram={layout.diagram} unplaced={unplaced} open={open} />
             ))}

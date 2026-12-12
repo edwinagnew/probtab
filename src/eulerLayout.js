@@ -40,7 +40,7 @@ export function layoutZoom(diagramOf, shown, sizes, isExpanded) {
 // problems}) the problems with no room in their zone's region, with the indices of the shapes that zone is; and
 // `misdrawn` the shapes that aren't inside those they're known to be inside, or have no room for their name, so no
 // region of their own: drawn, they'd claim something false.
-// `sizes` measures what's drawn ({problem(problem), names(names), more(count), caption}, each giving {width, height});
+// `sizes` measures what's drawn ({problem(problem), names(names), more(count)}, each giving {width, height});
 // `isExpanded(zone)` tells whether a zone's "+N more" has been clicked.
 export function eulerLayout(diagram, sizes, isExpanded) {
   const items = diagramItems(diagram, sizes, isExpanded);
@@ -110,8 +110,8 @@ function completeBlocks(problems, sizes) {
   return { ...blocks[0], blocks };
 }
 
-// a class's complete problems, wrapped at `maxWidth` into centred rows above a "complete" caption, each with its
-// centre relative to the block's top left corner: {width, height, chips, caption}
+// a class's complete problems, wrapped at `maxWidth` into centred rows, each with its centre relative to the
+// block's top left corner: {width, height, chips}
 function completeBlock(problems, maxWidth, sizes) {
   const chips = problems.map((problem) => ({ problem, ...sizes.problem(problem) }));
   const rowWidth = (row) => row.reduce((width, chip) => width + chip.width, CHIP_GAP * (row.length - 1));
@@ -121,7 +121,7 @@ function completeBlock(problems, maxWidth, sizes) {
     if (row && rowWidth([...row, chip]) <= maxWidth) row.push(chip);
     else rows.push([chip]);
   }
-  const width = Math.max(sizes.caption.width, ...rows.map(rowWidth));
+  const width = Math.max(...rows.map(rowWidth));
   const placed = [];
   let y = 0;
   for (const row of rows) {
@@ -133,8 +133,7 @@ function completeBlock(problems, maxWidth, sizes) {
     }
     y += height;
   }
-  const caption = { x: width / 2, y: y + sizes.caption.height / 2 };
-  return { width, height: y + sizes.caption.height, chips: placed, caption };
+  return { width, height: y, chips: placed };
 }
 
 // the problems of a zone, all unplaced if any are

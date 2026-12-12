@@ -88,9 +88,9 @@ div.vis-tooltip {
     position: absolute;
 }
 
-/* complete problems and their caption in an accent colour, apart from the class's other problems */
+/* complete problems in an accent colour, apart from the class's other problems, as the legend says */
 .zoom-complete .problem-chip,
-.zoom-complete .zoom-caption {
+.zoom-legend-complete {
     color: #6a3d9a;
 }
 
