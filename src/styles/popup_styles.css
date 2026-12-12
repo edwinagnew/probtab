@@ -95,3 +95,10 @@
     right: 12px;
     z-index: 3; /* in front of the navbar */
 }
+
+/* where the navbar's links fold away (expand="md", mainNav.js), left of its toggle */
+@media (max-width: 767.98px) {
+    .close-all-popups {
+        right: 80px;
+    }
+}
