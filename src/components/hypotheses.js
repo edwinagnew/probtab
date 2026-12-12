@@ -40,7 +40,8 @@ export const HypothesisTools = ({ tool, onChange }) => (
 );
 
 // what dragging on the hypotheses' graph does with `tool`
-export const toolHint = (tool) => (tool === MOVE ? "Drag classes to move them" : "Draw an arrow from A to B to assume A " + tool + " B");
+export const toolHint = (tool) =>
+  tool === MOVE ? "Drag classes to move them" : "Draw inclusion (green) or exclusion (red) arrows to see what follows";
 
 // hypotheses ({from, kind, to}) in a line, each in its colour, e.g. "Also assuming: NP ⊆ P, P ⊄ NC",
 // and with a × calling onRemove(hypothesis), if it's given
