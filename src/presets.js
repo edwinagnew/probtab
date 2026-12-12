@@ -13,7 +13,5 @@ export const BOOLEAN_PRESETS = [
 
 export const ALGEBRAIC_PRESETS = [
   { name: "Default", classes: ["VF", "VBP", "VP", "VNP"] },
-  { name: "VP vs VNP", classes: ["VP", "VNP"] },
-  { name: "Determinant", classes: ["VF", "VBP", "VP_{ws}", "VP"] },
-  { name: "Quasipolynomial", classes: ["VP", "VQP", "VNP"] },
+  { name: "All", classes: ["VF", "VBP", "VP_{ws}", "VP", "VQP", "VNP"] },
 ];

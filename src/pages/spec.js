@@ -40,7 +40,7 @@ const SpecPage = () => {
                 <NavComp />
 
                 <div className="spec-mid">
-                    <GraphCaption title="Hypotheses" subtitle={toolHint(world.tool)} />
+                    <GraphCaption title="If…" subtitle={toolHint(world.tool)} />
                     <div className="spec-tools">
                         <HypothesisTools tool={world.tool} onChange={world.setTool} />
                     </div>
@@ -50,7 +50,7 @@ const SpecPage = () => {
                 <div className="turnstile spec-turnstile" aria-hidden="true">⊢</div>
 
                 <div className="spec-right">
-                    <GraphCaption title="Implications" />
+                    <GraphCaption title="…then" />
                     <div className="spec-contradictions">
                         <ContradictionWarnings contradictions={world.contradictions} inclusions={world.inclusions} />
                     </div>

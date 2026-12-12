@@ -17,7 +17,7 @@ export const WorldPanel = ({ world, tickedNodes, onTick, graphRef, layoutKey, on
       <div className="world-tools">
         <HypothesisTools tool={world.tool} onChange={world.setTool} />
       </div>
-      <GraphCaption title="Hypotheses" subtitle={toolHint(world.tool)} />
+      <GraphCaption title="If…" subtitle={toolHint(world.tool)} />
       <button className="world-close" title="Close the conditional world" aria-label="Close the conditional world" onClick={onClose}>×</button>
     </header>
 

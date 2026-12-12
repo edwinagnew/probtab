@@ -85,7 +85,7 @@ const Inspect = ({ onChooseLandscape }) => {
           <div className="inspect-stage" onTransitionEnd={fitOnceSettled}>
             {isWorldOpen && (
               <header className="world-header">
-                <GraphCaption title="Implications"/>
+                <GraphCaption title="…then"/>
               </header>
             )}
             <div className="world-graph">
