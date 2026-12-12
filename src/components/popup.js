@@ -4,8 +4,9 @@ import "../styles/popup_styles.css";
 
 const SIZE = { width: 560, height: 520 };
 const GAP = 24; // between a popup and the point it opened from
+const TOP = 56; // the navbar's height (--navbar-height, world_styles.css): popups stay below it, clear of Close all
 
-// top-left corner for a popup opening beside `anchor` (a point on screen), kept on screen
+// top-left corner for a popup opening beside `anchor` (a point on screen), kept on screen below the navbar
 function besideAnchor(anchor) {
   const fits = (x) => x >= 0 && x + SIZE.width <= window.innerWidth;
   const right = anchor.x + GAP;
@@ -13,11 +14,13 @@ function besideAnchor(anchor) {
   const x = fits(right) || !fits(left) ? right : left;
   return {
     x: Math.max(0, Math.min(x, window.innerWidth - SIZE.width)),
-    y: Math.max(0, Math.min(anchor.y - SIZE.height / 3, window.innerHeight - SIZE.height)),
+    y: Math.max(TOP, Math.min(anchor.y - SIZE.height / 3, window.innerHeight - SIZE.height)),
   };
 }
 
-// A floating window with tabs, like gwern.net's popups: drag it by its title bar,
+const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+
+// A floating window with tabs, like gwern.net's popups: drag it by its title bar (kept on screen, below the navbar),
 // resize it from its corner, close a tab or the whole window with ×.
 // tabs: [{id, title}]; children: the active tab's contents.
 export const Popup = ({ tabs, active, anchor, zIndex, onSelectTab, onCloseTab, onClose, onFocus, children }) => {
@@ -30,7 +33,12 @@ export const Popup = ({ tabs, active, anchor, zIndex, onSelectTab, onCloseTab, o
     event.currentTarget.setPointerCapture(event.pointerId);
   };
   const drag = (event) => {
-    if (dragOffset.current) setPosition({ x: event.clientX - dragOffset.current.x, y: event.clientY - dragOffset.current.y });
+    if (!dragOffset.current) return;
+    const title = event.currentTarget;
+    setPosition({
+      x: clamp(event.clientX - dragOffset.current.x, 0, window.innerWidth - title.parentElement.offsetWidth),
+      y: clamp(event.clientY - dragOffset.current.y, TOP, window.innerHeight - title.offsetHeight),
+    });
   };
 
   return (

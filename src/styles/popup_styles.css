@@ -88,9 +88,10 @@
     padding: 12px 14px;
 }
 
+/* in the navbar, which popups can't be dragged over (popup.js), so it never covers their title bars */
 .close-all-popups {
     position: fixed;
-    top: 66px;
+    top: 12px;
     right: 12px;
-    z-index: 1000;
+    z-index: 3; /* in front of the navbar */
 }

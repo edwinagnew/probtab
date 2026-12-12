@@ -214,7 +214,7 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, exclusions: gi
           </Popup>
         );
       })}
-      {windows.length > 1 && <Button variant="outline-dark" size="sm" className="close-all-popups" onClick={closeAll}>Close all</Button>}
+      {windows.length > 1 && <Button variant="outline-light" size="sm" className="close-all-popups" onClick={closeAll}>Close all</Button>}
     </>
   );
 };
