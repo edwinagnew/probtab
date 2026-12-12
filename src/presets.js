@@ -9,3 +9,10 @@ export const BOOLEAN_PRESETS = [
   { name: "Space", classes: ["L", "SL", "NL", "coNL", "P", "PSPACE", "NPSPACE", "EXPSPACE"] },
   { name: "Circuits", classes: ["AC0", "NC1", "L", "NL", "NC", "P"] },
 ];
+
+export const ALGEBRAIC_PRESETS = [
+  { name: "Default", classes: ["VF", "VBP", "VP", "VNP"] },
+  { name: "VP vs VNP", classes: ["VP", "VNP"] },
+  { name: "Determinant", classes: ["VF", "VBP", "VP_{ws}", "VP"] },
+  { name: "Quasipolynomial", classes: ["VP", "VQP", "VNP"] },
+];

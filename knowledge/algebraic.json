@@ -1,0 +1,186 @@
+{
+  "classes": [
+    {
+      "name": "VF",
+      "shortDescription": "Polynomial-size formulas (also written VPₑ)",
+      "family": "Formulas and branching programs",
+      "informalDefinition": "Polynomials with small formulas: circuits that are trees, so that no intermediate result is used twice.",
+      "formalDefinition": "The class of families $$(f_n)$$ of polynomials over a fixed field computed by arithmetic formulas (circuits of $$+$$ and $$\\times$$ gates, each used at most once) of size polynomial in $$n$$.",
+      "extraInfos": [
+        "A formula of size $$s$$ computes a polynomial of degree at most $$s$$, so the degree needn't be bounded separately.",
+        "Every formula is a projection of a determinant of about its size ([L. G. Valiant, Completeness classes in algebra, STOC 1979](https://doi.org/10.1145/800135.804419)): a first hint that the determinant is complete for VBP."
+      ]
+    },
+    {
+      "name": "VBP",
+      "shortDescription": "Polynomial-size algebraic branching programs",
+      "family": "Formulas and branching programs",
+      "informalDefinition": "Polynomials that are a sum over paths: the paths through a small layered graph whose edges are labelled by variables or constants.",
+      "formalDefinition": "The class of families $$(f_n)$$ of polynomials over a fixed field such that $$f_n$$ is computed by an algebraic branching program of size polynomial in $$n$$: a directed acyclic graph with a source and a sink, each edge labelled by a variable or a constant, where $$f_n$$ is the sum, over all paths from the source to the sink, of the product of the labels along the path.",
+      "extraInfos": [
+        "The determinant and iterated matrix multiplication are complete for it under p-projections.",
+        "Equal to VP_{ws}: branching programs are exactly as powerful as weakly skew circuits."
+      ]
+    },
+    {
+      "name": "VP_{ws}",
+      "tex": "VP_{ws}",
+      "shortDescription": "Polynomial-size weakly skew circuits",
+      "family": "Formulas and branching programs",
+      "informalDefinition": "Polynomials with small circuits in which every product has a factor that is computed just for it.",
+      "formalDefinition": "The class of families $$(f_n)$$ of polynomials over a fixed field computed by weakly skew arithmetic circuits of size polynomial in $$n$$: circuits in which, at every multiplication gate, one of the two factors is computed by a subcircuit that is connected to the rest of the circuit only through that gate.",
+      "extraInfos": [
+        "Toda showed that weakly skew circuits, algebraic branching programs and determinants of polynomial size compute the same families; Malod and Portier gave a direct characterisation."
+      ]
+    },
+    {
+      "name": "VP",
+      "shortDescription": "Valiant's P: polynomial-size arithmetic circuits",
+      "family": "Circuits",
+      "informalDefinition": "The class of efficiently-solvable problems in Valiant's algebraic complexity theory.",
+      "formalDefinition": "The input consists of constants and indeterminates $$X_1, \\ldots, X_n$$ over a base field $$k$$ (for instance the complex numbers, or $$\\mathbb{Z}_2$$). The desired output is a family of polynomials $$(f_n)$$ in the $$X_i$$, of degree polynomial in $$n$$. The complexity is the minimum number of additions, subtractions and multiplications needed by a straight-line program (an arithmetic circuit) to compute $$f_n$$. VP is the class of families whose complexity is polynomial in $$n$$.",
+      "extraInfos": [
+        "Nonuniform: each $$f_n$$ may have its own circuit, with no algorithm needed to produce it.",
+        "Depth reduction: a circuit of size $$s$$ computing a polynomial of degree $$d$$ can be made to have depth $$O(\\log s \\cdot \\log d)$$ and size polynomial in $$s$$ and $$d$$ ([L. G. Valiant, S. Skyum, S. Berkowitz and C. Rackoff, Fast parallel computation of polynomials using few processors, SIAM J. Comput. 12(4), 1983](https://doi.org/10.1137/0212043)). So every family in VP has formulas of quasipolynomial size, as [L. Hyafil, On the parallel evaluation of multivariate polynomials, SIAM J. Comput. 8(2), 1979](https://doi.org/10.1137/0208010) first showed.",
+        "Whether the determinant, which is complete for VBP, is also complete for VP is open."
+      ],
+      "source": { "name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:V#vp" }
+    },
+    {
+      "name": "VQP",
+      "shortDescription": "Valiant's QP: quasipolynomial-size arithmetic circuits",
+      "family": "Circuits",
+      "informalDefinition": "Has the same relation to VP as QP does to P.",
+      "formalDefinition": "The class of families $$(f_n)$$ of polynomials over a fixed field, of degree polynomial in $$n$$, computed by arithmetic circuits of size $$2^{(\\log n)^{O(1)}}$$.",
+      "extraInfos": [
+        "The determinant is complete for VQP under qp-projections ([P. Bürgisser, Completeness and Reduction in Algebraic Complexity Theory, Springer, 2000](https://doi.org/10.1007/978-3-662-04179-6)). It is an open problem whether it is complete for VP.",
+        "Bürgisser's extended Valiant hypothesis is that VNP is not contained in VQP: that the permanent has no circuits of quasipolynomial size."
+      ],
+      "source": { "name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:V#vqp" }
+    },
+    {
+      "name": "VNP",
+      "shortDescription": "Valiant's NP: exponential sums of VP polynomials",
+      "family": "Sums",
+      "informalDefinition": "A superclass of VP in Valiant's algebraic complexity theory, but not quite the analogue of NP.",
+      "formalDefinition": "A family $$(f_n)$$ is in VNP if there is a family $$(g_n)$$ in VP and a polynomially bounded $$m$$ such that $$f_n(X) = \\sum_{e \\in \\{0,1\\}^{m(n)}} g_n(X, e)$$: summing $$g_n$$ over all $$2^{m(n)}$$ assignments of 0 and 1 to its extra variables gives $$f_n$$.",
+      "extraInfos": [
+        "The permanent is complete for VNP under p-projections over any field of characteristic other than 2, and the Hamiltonian cycle polynomial over every field.",
+        "Valiant's hypothesis is that VP is not equal to VNP, over every field. It is open. Unconditional lower bounds for explicit polynomials in VNP are known only for restricted models, such as superpolynomial lower bounds for circuits of constant depth ([N. Limaye, S. Srinivasan and S. Tavenas, Superpolynomial lower bounds against low-depth algebraic circuits, FOCS 2021](https://doi.org/10.1109/FOCS52979.2021.00083)).",
+        "Bürgisser related Valiant's hypothesis to Boolean complexity ([P. Bürgisser, Completeness and Reduction in Algebraic Complexity Theory, Springer, 2000](https://doi.org/10.1007/978-3-662-04179-6); [P. Bürgisser, Cook's versus Valiant's hypothesis, Theor. Comput. Sci. 235(1), 2000](https://doi.org/10.1016/S0304-3975%2899%2900183-8)). If VP = VNP over a finite field, then NC²/poly = P/poly = NP/poly = PH/poly. If VP = VNP over a field of characteristic 0, then, assuming the Generalized Riemann Hypothesis, NC³/poly = P/poly = NP/poly = PH/poly and #P/poly = FP/poly. In both cases PH collapses to Σ₂P. So showing P/poly ≠ NP/poly would show VP ≠ VNP over finite fields, and, assuming the Generalized Riemann Hypothesis, in characteristic 0.",
+        "In November 2026 Anthropic and OpenAI each published manuscripts written by AI models and formalised in Lean, claiming that VP ≠ VNP over every field, with quasipolynomial lower bounds ([Anthropic](https://github.com/anthropics/formal-math/tree/main/vp-vnp); [OpenAI](https://github.com/openai/math/tree/main/preprints/VP-and-VNP-are-different-November-23-2026)). As of December 2026 neither has been peer-reviewed or checked by human mathematicians, so VP ⊊ VNP isn't drawn here."
+      ],
+      "source": { "name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:V#vnp" }
+    }
+  ],
+  "problems": [
+    {
+      "name": "PERMANENT",
+      "shortDescription": "The permanent of an n × n matrix of variables",
+      "description": "The family of polynomials $$\\mathrm{per}_n = \\sum_{\\sigma \\in S_n} \\prod_{i=1}^n x_{i\\sigma(i)}$$ in the $$n^2$$ variables $$x_{ij}$$: the determinant without its signs. Like every problem here it's a family of polynomials, to be computed, rather than a question with a yes or no answer, so its examples are its first polynomials.",
+      "instances": [
+        { "label": "Size 2", "text": "$$x_{11}x_{22} + x_{12}x_{21}$$" },
+        { "label": "Size 3", "text": "$$x_{11}x_{22}x_{33} + x_{11}x_{23}x_{32} + x_{12}x_{21}x_{33} + x_{12}x_{23}x_{31} + x_{13}x_{21}x_{32} + x_{13}x_{22}x_{31}$$" }
+      ],
+      "facts": [
+        {
+          "class": "VNP",
+          "kind": "complete",
+          "info": "Valiant's completeness theorem, under p-projections, over any field of characteristic other than 2 (in characteristic 2 the permanent is the determinant). Its Boolean counterpart is that computing the permanent of a 0-1 matrix, the number of perfect matchings of a bipartite graph, is #P-complete.",
+          "source": "[L. G. Valiant, Completeness classes in algebra, STOC 1979](https://doi.org/10.1145/800135.804419); [P. Bürgisser, Completeness and Reduction in Algebraic Complexity Theory, Springer, 2000](https://doi.org/10.1007/978-3-662-04179-6); for #P, [L. G. Valiant, The complexity of computing the permanent, Theor. Comput. Sci. 8(2), 1979](https://doi.org/10.1016/0304-3975%2879%2990044-6)"
+        }
+      ]
+    },
+    {
+      "name": "HAMILTONIAN CYCLE",
+      "shortDescription": "The Hamiltonian cycle polynomial",
+      "description": "The family $$\\mathrm{HC}_n = \\sum_{\\sigma} \\prod_{i=1}^n x_{i\\sigma(i)}$$, summed over the permutations $$\\sigma$$ of $$\\{1, \\ldots, n\\}$$ that are a single cycle: a monomial for each Hamiltonian cycle of the complete directed graph on $$n$$ vertices.",
+      "instances": [
+        { "label": "Size 2", "text": "$$x_{12}x_{21}$$" },
+        { "label": "Size 3", "text": "$$x_{12}x_{23}x_{31} + x_{13}x_{32}x_{21}$$" }
+      ],
+      "facts": [
+        {
+          "class": "VNP",
+          "kind": "complete",
+          "info": "Under p-projections, over every field, including those of characteristic 2.",
+          "source": "[L. G. Valiant, Completeness classes in algebra, STOC 1979](https://doi.org/10.1145/800135.804419); [P. Bürgisser, Completeness and Reduction in Algebraic Complexity Theory, Springer, 2000](https://doi.org/10.1007/978-3-662-04179-6)"
+        }
+      ]
+    },
+    {
+      "name": "DETERMINANT",
+      "shortDescription": "The determinant of an n × n matrix of variables",
+      "description": "The family of polynomials $$\\det_n = \\sum_{\\sigma \\in S_n} \\mathrm{sgn}(\\sigma) \\prod_{i=1}^n x_{i\\sigma(i)}$$ in the $$n^2$$ variables $$x_{ij}$$.",
+      "instances": [
+        { "label": "Size 2", "text": "$$x_{11}x_{22} - x_{12}x_{21}$$" },
+        { "label": "Size 3", "text": "$$x_{11}x_{22}x_{33} - x_{11}x_{23}x_{32} - x_{12}x_{21}x_{33} + x_{12}x_{23}x_{31} + x_{13}x_{21}x_{32} - x_{13}x_{22}x_{31}$$" }
+      ],
+      "facts": [
+        {
+          "class": "VBP",
+          "kind": "complete",
+          "info": "Under p-projections: weakly skew circuits, branching programs and determinants are equally powerful. Mahajan and Vinay give a direct branching program for it, with no divisions. Under the coarser qp-projections it is complete for VQP.",
+          "source": "S. Toda, Classes of arithmetic circuits capturing the complexity of computing the determinant, IEICE Trans. Inf. & Syst. E75-D(1), 1992 ([CiNii](http://ci.nii.ac.jp/naid/10007217249)); [G. Malod and N. Portier, Characterizing Valiant's algebraic complexity classes, J. Complexity 24(1), 2008](https://doi.org/10.1016/j.jco.2006.09.006); [M. Mahajan and V. Vinay, Determinant: combinatorics, algorithms, and complexity, Chicago J. Theor. Comput. Sci., 1997](https://doi.org/10.4086/cjtcs.1997.005)"
+        }
+      ]
+    },
+    {
+      "name": "IMM",
+      "shortDescription": "Iterated matrix multiplication",
+      "description": "The family $$\\mathrm{IMM}_{n,d}$$: an entry, say the top left one, of the product of $$d$$ matrices of size $$n \\times n$$ whose entries are distinct variables. A product of matrices is a layered branching program, each matrix the edges between two layers.",
+      "instances": [
+        { "label": "Two 2 × 2 matrices", "text": "$$x_{11}y_{11} + x_{12}y_{21}$$" },
+        { "label": "Three 1 × 1 matrices", "text": "$$xyz$$" }
+      ],
+      "facts": [
+        {
+          "class": "VBP",
+          "kind": "complete",
+          "info": "Under p-projections, with $$n$$ and $$d$$ polynomial in the size: a branching program of width $$n$$ and length $$d$$ is a product of $$d$$ matrices.",
+          "source": "[G. Malod and N. Portier, Characterizing Valiant's algebraic complexity classes, J. Complexity 24(1), 2008](https://doi.org/10.1016/j.jco.2006.09.006); [A. Shpilka and A. Yehudayoff, Arithmetic circuits: a survey of recent results and open questions, Found. Trends Theor. Comput. Sci. 5(3-4), 2010](https://doi.org/10.1561/0400000039)"
+        }
+      ]
+    }
+  ],
+  "relations": {
+    "inclusions": [
+      {
+        "from": "VF",
+        "to": "VBP",
+        "complicatedness": 1,
+        "info": "A formula becomes a branching program of about its size: a sum is two programs side by side, a product two programs one after the other.",
+        "source": "[L. G. Valiant, Completeness classes in algebra, STOC 1979](https://doi.org/10.1145/800135.804419); [G. Malod and N. Portier, Characterizing Valiant's algebraic complexity classes, J. Complexity 24(1), 2008](https://doi.org/10.1016/j.jco.2006.09.006)"
+      },
+      {
+        "from": "VBP",
+        "to": "VP",
+        "complicatedness": 0,
+        "info": "A circuit computes a branching program's polynomial layer by layer: the sum over paths to each vertex from the sums for the layer before.",
+        "source": "[G. Malod and N. Portier, Characterizing Valiant's algebraic complexity classes, J. Complexity 24(1), 2008](https://doi.org/10.1016/j.jco.2006.09.006)"
+      },
+      {
+        "from": "VP",
+        "to": "VNP",
+        "complicatedness": 0,
+        "info": "A family in VP is its own sum over no extra variables.",
+        "source": "[L. G. Valiant, Completeness classes in algebra, STOC 1979](https://doi.org/10.1145/800135.804419)"
+      },
+      {
+        "from": "VP",
+        "to": "VQP",
+        "complicatedness": 0,
+        "source": "[P. Bürgisser, Completeness and Reduction in Algebraic Complexity Theory, Springer, 2000](https://doi.org/10.1007/978-3-662-04179-6)"
+      }
+    ],
+    "equalities": [
+      {
+        "classes": ["VBP", "VP_{ws}"],
+        "complicatedness": 2,
+        "info": "Toda showed that weakly skew circuits, branching programs and determinants of polynomial size compute the same families; Malod and Portier gave a direct proof.",
+        "source": "S. Toda, Classes of arithmetic circuits capturing the complexity of computing the determinant, IEICE Trans. Inf. & Syst. E75-D(1), 1992 ([CiNii](http://ci.nii.ac.jp/naid/10007217249)); [G. Malod and N. Portier, Characterizing Valiant's algebraic complexity classes, J. Complexity 24(1), 2008](https://doi.org/10.1016/j.jco.2006.09.006)"
+      }
+    ],
+    "conditionals": []
+  }
+}
