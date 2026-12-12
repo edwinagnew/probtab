@@ -241,9 +241,8 @@ function exclusionArgument({ source, paths, conditional }, { texTerms, texRelati
 // why an exclusion holds: assumed or known outright, or the exclusion it follows from
 // and the inclusions (or the conditional theorem) that take it there
 export const ExclusionDetails = ({ explanation }) => {
-  const { source, paths, conditional } = explanation;
   const landscape = useLandscape();
-  if (!source) {
+  if (!explanation.source) {
     return (
       <>
         Follows from:
@@ -251,28 +250,41 @@ export const ExclusionDetails = ({ explanation }) => {
       </>
     );
   }
-  const steps = (paths ?? []).flat();
   return (
     <>
       <RichText text={exclusionArgument(explanation, landscape)} />
-      <Accordion alwaysOpen={true}>
-        <ExclusionItem eventKey="source" explanation={source} />
-        {steps.map((step, index) => <InclusionItem eventKey={index.toString()} key={index} step={step} />)}
-        {conditional && <ConditionalItem eventKey="conditional" conditional={conditional} conclusion={source} />}
-      </Accordion>
+      <ExclusionSteps explanation={explanation} />
     </>
   );
 };
 
+// the steps a derived exclusion follows from: the exclusion it widens or refutes with, then the inclusions or the conditional theorem
+const ExclusionSteps = ({ explanation: { source, paths, conditional } }) => (
+  <Accordion alwaysOpen={true}>
+    <ExclusionItem eventKey="source" explanation={source} />
+    {(paths ?? []).flat().map((step, index) => <InclusionItem eventKey={index.toString()} key={index} step={step} />)}
+    {conditional && <ConditionalItem eventKey="conditional" conditional={conditional} conclusion={source} />}
+  </Accordion>
+);
+
 // Why an inclusion A ⊆ B is strict (`explanation`, of B ⊄ A), as its own step under the inclusion's:
-// B ⊄ A known outright, or what it follows from
+// B ⊄ A known outright, or the steps it follows from
 const StrictNote = ({ explanation }) => {
   const { texRelation } = useLandscape();
+  const exclusion = <InlineTex texContent={texRelation(explanation.from, explanation.to, EXCLUSION)} />;
   return (
     <div className="edge-strict">
-      Strict, as <InlineTex texContent={texRelation(explanation.from, explanation.to, EXCLUSION)} />:
-      {explanation.source ? <ExclusionDetails explanation={explanation} />
-        : <Accordion alwaysOpen={true}><ExclusionItem eventKey="strict" explanation={explanation} /></Accordion>}
+      {explanation.source ? (
+        <>
+          <div>Strict, as {exclusion}, which follows from:</div>
+          <ExclusionSteps explanation={explanation} />
+        </>
+      ) : (
+        <>
+          <div>Strict, as {exclusion}:</div>
+          <Accordion alwaysOpen={true}><ExclusionItem eventKey="strict" explanation={explanation} /></Accordion>
+        </>
+      )}
     </div>
   );
 };
