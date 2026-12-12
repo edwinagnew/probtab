@@ -1,7 +1,7 @@
 import { EXCLUSION } from "./relations";
 
 export const EDGE_COLOUR = "#000000";
-// hypotheses and what follows from them, on Speculate: inclusions (⊆) and exclusions (⊄)
+// hypotheses and what follows from them, in the conditional world: inclusions (⊆) and exclusions (⊄)
 export const HYPOTHETICAL_INCLUSION_COLOUR = "#2f7d4a";
 export const HYPOTHETICAL_EXCLUSION_COLOUR = "#b23b3b";
 export const hypothesisColour = (kind) => (kind === EXCLUSION ? HYPOTHETICAL_EXCLUSION_COLOUR : HYPOTHETICAL_INCLUSION_COLOUR);

@@ -162,7 +162,7 @@ const StepExplanation = ({ step }) => {
 
 const COMPLICATEDNESS = ["Trivial", "Easy", "Medium", "Hard", "Very Hard"];
 
-// a step's label ([text, colour]): how hard it is, or, on Speculate, whether it is
+// a step's label ([text, colour]): how hard it is, or, in the conditional world, whether it is
 // assumed, implied by what is, or known, in the colour of the edges it's drawn as
 const inclusionLabel = (step) =>
   step.isHypothesis ? ["Hypothesis", HYPOTHETICAL_INCLUSION_COLOUR]
