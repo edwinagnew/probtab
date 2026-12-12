@@ -91,7 +91,7 @@ export function separationEdges(classNames, tickedClasses, inclusions, exclusion
     .map((explanation) => ({ id: separationId(explanation.from, explanation.to), from: explanation.from, to: explanation.to, isExclusion: true, explanation }));
 }
 
-// an id for the edge from one class to another, unambiguous whatever characters the names contain, unambiguous whatever characters the names contain
+// an id for the edge from one class to another, unambiguous whatever characters the names contain
 export const edgeId = (from, to) => JSON.stringify([from, to]);
 const separationId = (from, to) => "⊄" + edgeId(from, to);
 
