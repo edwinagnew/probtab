@@ -60,6 +60,8 @@ const drawnSeparation = ({ id, from, to }) => ({
 });
 
 // whether `font` has loaded (or failed to, so the graph is drawn regardless)
+const NO_GRAPH = { nodes: [], edges: [] };
+
 function useFontLoaded(font) {
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
@@ -109,11 +111,12 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, exclusions: gi
   const structure = JSON.stringify([[...levels], edges.filter((edge) => edge.isEquality).map((edge) => edge.id)]);
   useFitOnChange(graphRef, structure);
 
-  //the ticked classes and the relevant edges between them, as vis-network draws them
-  const graph = useMemo(() => ({
+  //the ticked classes and the relevant edges between them, as vis-network draws them; only in the browser, once the
+  //labels' font has loaded, as their sizes are measured on a canvas (so not while Gatsby renders the page's HTML)
+  const graph = useMemo(() => fontLoaded ? {
     nodes: tickedClasses.map((name) => classNode(name, levels.get(name), comp_dict)),
     edges: curveParallelEdges([...edges.map(drawnEdge), ...separations.map(drawnSeparation), ...extraEdges]),
-  }), [tickedClasses, levels, edges, separations, extraEdges, comp_dict]);
+  } : NO_GRAPH, [fontLoaded, tickedClasses, levels, edges, separations, extraEdges, comp_dict]);
 
   //a class mentioned in a description: adds it to the graph, or opens it if it's there
   const showMentioned = (name, point) => {
