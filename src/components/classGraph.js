@@ -3,7 +3,7 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import { InlineTex } from "react-tex";
 
 import { EDGE_COLOUR, HYPOTHETICAL_INCLUSION_COLOUR, HYPOTHETICAL_EXCLUSION_COLOUR, recentreGraph } from "../utils";
-import { drawArrowheads, drawSlashes } from "../arrowheads";
+import { drawArrowheads, drawEdgeMarks } from "../arrowheads";
 import { edgeCurves, curveParallelEdges } from "../edgeCurves";
 import { useLandscape } from "../landscapes";
 import { texNode, NODE_FONT } from "../texNode";
@@ -162,7 +162,7 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, exclusions: gi
       beforeDrawing: dotGridDrawer(graphRef),
       afterDrawing: (ctx) => {
         drawArrowheads(ctx, graphRef.current, curvedGraph.nodes, curvedGraph.edges);
-        drawSlashes(ctx, graphRef.current, curvedGraph.nodes, curvedGraph.edges);
+        drawEdgeMarks(ctx, graphRef.current, curvedGraph.nodes, curvedGraph.edges);
       },
     };
   }, [graph, curvedGraph, edgeDict, graphRef, open, closeTabsWhere]);
