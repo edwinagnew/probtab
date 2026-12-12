@@ -15,3 +15,13 @@ export const ALGEBRAIC_PRESETS = [
   { name: "Default", classes: ["VF", "VBP", "VP", "VNP"] },
   { name: "All", classes: ["VF", "VBP", "VP_{ws}", "VP", "VQP", "VNP"] },
 ];
+
+export const CIRCUIT_PRESETS = [
+  { name: "Default", classes: ["AC0", "AC0[2]", "ACC0", "TC0", "NC1", "P/poly"] },
+  { name: "Modular gates", classes: ["AC0", "AC0[2]", "AC0[3]", "ACC0"] },
+];
+
+export const PROOF_PRESETS = [
+  { name: "Default", classes: ["Res_{tree}", "Res", "CP", "Frege", "EF"] },
+  { name: "All", classes: ["Res_{tree}", "Res", "CP", "PC", "Frege_{d}", "Frege", "EF"] },
+];

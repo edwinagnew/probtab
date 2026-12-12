@@ -1,0 +1,250 @@
+{
+  "classes": [
+    {
+      "name": "AC0",
+      "tex": "AC^0",
+      "shortDescription": "Constant-depth, polynomial-size circuits of unbounded fan-in (non-uniform)",
+      "family": "Constant depth",
+      "informalDefinition": "Problems solved by circuits of AND, OR and NOT gates of constant depth and polynomial size, where a gate may have any number of inputs.",
+      "formalDefinition": "A language $$L$$ is in AC0 if there are a constant $$d$$ and a polynomial $$p$$ such that, for each $$n$$, some circuit of AND and OR gates of unbounded fan-in and NOT gates, of depth at most $$d$$ and size at most $$p(n)$$, decides $$L$$ on inputs of length $$n$$. Non-uniform: nothing need compute the circuits.",
+      "extraInfos": [
+        "Computing the parity or majority of $$n$$ bits is not in AC0 ([M. Furst, J. B. Saxe and M. Sipser, Parity, circuits, and the polynomial-time hierarchy, Math. Systems Theory 17, 1984](https://doi.org/10.1007/BF01744431)).",
+        "In the Boolean landscape AC0 is uniform: its circuits are made by a simple algorithm."
+      ],
+      "source": { "name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:A#ac0" }
+    },
+    {
+      "name": "AC0[2]",
+      "tex": "AC^0[2]",
+      "shortDescription": "AC0 with parity gates (also written AC0[⊕]; non-uniform)",
+      "family": "Constant depth",
+      "informalDefinition": "As AC0, but the circuits may also use parity gates, MOD 2 gates.",
+      "formalDefinition": "As AC0, but the circuits may also have MOD 2 gates of unbounded fan-in. A MOD $$m$$ gate outputs 0 if the number of its inputs that are 1 is a multiple of $$m$$, and 1 otherwise.",
+      "extraInfos": [
+        "AC0 with MOD p gates is defined in the same way for any prime p; this is its first case, and AC0[3] its second. The two are incomparable."
+      ],
+      "source": { "name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:A#ac0m" }
+    },
+    {
+      "name": "AC0[3]",
+      "tex": "AC^0[3]",
+      "shortDescription": "AC0 with MOD 3 gates (non-uniform)",
+      "family": "Constant depth",
+      "informalDefinition": "As AC0, but the circuits may also use MOD 3 gates.",
+      "formalDefinition": "As AC0, but the circuits may also have MOD 3 gates of unbounded fan-in, which output 0 if the number of their inputs that are 1 is a multiple of 3, and 1 otherwise.",
+      "extraInfos": [
+        "Smolensky's theorem: for distinct primes $$p$$ and $$q$$, MOD $$q$$ is not in AC0 with MOD $$p$$ gates. So parity isn't in AC0[3], nor MOD 3 in AC0[2]."
+      ],
+      "source": { "name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:A#ac0m" }
+    },
+    {
+      "name": "ACC0",
+      "tex": "ACC^0",
+      "shortDescription": "AC0 with MOD m gates, for any fixed m (non-uniform)",
+      "family": "Constant depth",
+      "informalDefinition": "As AC0, but the circuits may also use MOD m gates, for one fixed m.",
+      "formalDefinition": "Languages decided by AC0 circuits that may also have MOD $$m$$ gates of unbounded fan-in, for some fixed $$m$$, which needn't be prime.",
+      "extraInfos": [
+        "No lower bound like Smolensky's is known for composite $$m$$: whether NP is in AC0 with MOD 6 gates is open.",
+        "Williams showed that NEXP, a uniform class, is not in (non-uniform) ACC0 ([R. Williams, Nonuniform ACC circuit lower bounds, J. ACM 61(1), 2014](https://doi.org/10.1145/2559903)), and Murray and Williams that nondeterministic quasipolynomial time isn't either ([C. Murray and R. Williams, Circuit lower bounds for nondeterministic quasi-polytime, STOC 2018](https://doi.org/10.1145/3188745.3188910))."
+      ],
+      "source": { "name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:A#acc0" }
+    },
+    {
+      "name": "TC0",
+      "tex": "TC^0",
+      "shortDescription": "Constant-depth, polynomial-size threshold circuits (non-uniform)",
+      "family": "Constant depth",
+      "informalDefinition": "Problems solved by circuits of constant depth and polynomial size with majority gates, which output 1 when more than half their inputs are 1.",
+      "formalDefinition": "As AC0, but the circuits may also have MAJORITY gates of unbounded fan-in.",
+      "extraInfos": [
+        "Integer arithmetic is here: adding $$n$$ numbers, multiplication, division and iterated multiplication.",
+        "Whether ACC0 = TC0, or even TC0 = NC1, is open."
+      ],
+      "source": { "name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:T#tc0" }
+    },
+    {
+      "name": "NC1",
+      "tex": "NC^1",
+      "shortDescription": "Logarithmic-depth circuits of fan-in 2, or polynomial-size formulas (non-uniform)",
+      "family": "Logarithmic depth",
+      "informalDefinition": "Problems solved by polynomial-size Boolean formulas: circuits of depth O(log n) whose gates have at most two inputs.",
+      "formalDefinition": "A language is in NC1 if it is decided by circuits of AND, OR and NOT gates of fan-in at most 2, of depth $$O(\\log n)$$ (so of polynomial size). Equivalently, by Boolean formulas of polynomial size.",
+      "extraInfos": [
+        "Equal to the languages of polynomial-size branching programs of width 5 ([D. A. Barrington, Bounded-width polynomial-size branching programs recognize exactly those languages in NC1, J. Comput. Syst. Sci. 38(1), 1989](https://doi.org/10.1016/0022-0000%2889%2990037-8))."
+      ],
+      "source": { "name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:N#nc1" }
+    },
+    {
+      "name": "P/poly",
+      "tex": "P/poly",
+      "shortDescription": "Polynomial-size circuits",
+      "family": "Polynomial size",
+      "informalDefinition": "Problems solved by circuits of polynomial size, with no bound on their depth; equivalently, in polynomial time with advice that depends only on the input's length.",
+      "formalDefinition": "A language is in P/poly if it is decided by a family of Boolean circuits $$(C_n)$$ with $$C_n$$ of size polynomial in $$n$$, or equivalently by a polynomial-time machine given an advice string of polynomial length that depends only on $$n$$.",
+      "extraInfos": [
+        "Contains P, BPP ([L. Adleman, Two theorems on random polynomial time, FOCS 1978](https://doi.org/10.1109/SFCS.1978.37)), and undecidable languages, such as unary ones."
+      ],
+      "source": { "name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:P#ppoly" }
+    }
+  ],
+  "problems": [
+    {
+      "name": "PARITY",
+      "shortDescription": "Is the number of 1s odd?",
+      "description": "Given $$n$$ bits, is an odd number of them 1?",
+      "examples": { "yes": "10110", "no": "1001" },
+      "facts": [
+        {
+          "class": "AC0[2]",
+          "kind": "member",
+          "info": "A single MOD 2 gate. It isn't in AC0, where depth $$d$$ needs size $$2^{\\Omega(n^{1/(d-1)})}$$ (Håstad), nor in AC0[3] (Smolensky).",
+          "source": "[M. Furst, J. B. Saxe and M. Sipser, Parity, circuits, and the polynomial-time hierarchy, Math. Systems Theory 17, 1984](https://doi.org/10.1007/BF01744431); [M. Ajtai, Σ¹₁-formulae on finite structures, Ann. Pure Appl. Logic 24(1), 1983](https://doi.org/10.1016/0168-0072%2883%2990038-6); [J. Håstad, Almost optimal lower bounds for small depth circuits, STOC 1986](https://doi.org/10.1145/12130.12132); [R. Smolensky, Algebraic methods in the theory of lower bounds for Boolean circuit complexity, STOC 1987](https://doi.org/10.1145/28395.28404)"
+        }
+      ]
+    },
+    {
+      "name": "MOD 3",
+      "shortDescription": "Is the number of 1s a multiple of 3?",
+      "description": "Given $$n$$ bits, is the number of them that are 1 a multiple of 3?",
+      "examples": { "yes": "101010", "no": "1100" },
+      "facts": [
+        {
+          "class": "AC0[3]",
+          "kind": "member",
+          "info": "A single MOD 3 gate, negated. It isn't in AC0[2] (Smolensky, extending Razborov's method).",
+          "source": "[R. Smolensky, Algebraic methods in the theory of lower bounds for Boolean circuit complexity, STOC 1987](https://doi.org/10.1145/28395.28404); [A. A. Razborov, Lower bounds on the size of bounded depth circuits over a complete basis with logical addition, Math. Notes 41(4), 1987](https://doi.org/10.1007/BF01137685)"
+        }
+      ]
+    },
+    {
+      "name": "MAJORITY",
+      "shortDescription": "Are most of the bits 1?",
+      "description": "Given $$n$$ bits, are more than half of them 1?",
+      "examples": { "yes": "1101", "no": "1001" },
+      "facts": [
+        {
+          "class": "TC0",
+          "kind": "complete",
+          "info": "Under constant-depth reductions: a threshold gate is a MAJORITY gate with some inputs fixed. It isn't in AC0 with MOD p gates for any prime $$p$$ (Razborov for $$p = 2$$, Smolensky in general); whether it's in ACC0 is open.",
+          "source": "[A. K. Chandra, L. Stockmeyer and U. Vishkin, Constant depth reducibility, SIAM J. Comput. 13(2), 1984](https://doi.org/10.1137/0213028); [A. A. Razborov, Lower bounds on the size of bounded depth circuits over a complete basis with logical addition, Math. Notes 41(4), 1987](https://doi.org/10.1007/BF01137685); [R. Smolensky, Algebraic methods in the theory of lower bounds for Boolean circuit complexity, STOC 1987](https://doi.org/10.1145/28395.28404)"
+        }
+      ]
+    },
+    {
+      "name": "ITERATED MULTIPLICATION",
+      "shortDescription": "A bit of the product of n numbers",
+      "description": "Given $$n$$ numbers of $$n$$ bits each and an index $$i$$, is bit $$i$$ of their product 1? Division, given two numbers, is equivalent.",
+      "examples": { "yes": "Numbers 11, 11 (3 × 3 = 1001), bit 0", "no": "Numbers 11, 11, bit 1" },
+      "facts": [
+        {
+          "class": "TC0",
+          "kind": "member",
+          "info": "Even in uniform TC0, by Chinese remaindering; non-uniform circuits were known earlier.",
+          "source": "[W. Hesse, E. Allender and D. A. Mix Barrington, Uniform constant-depth threshold circuits for division and iterated multiplication, J. Comput. Syst. Sci. 65(4), 2002](https://doi.org/10.1016/S0022-0000%2802%2900025-9)"
+        }
+      ]
+    },
+    {
+      "name": "BOOLEAN FORMULA VALUE",
+      "shortDescription": "Evaluate a Boolean formula with no variables",
+      "description": "Given a Boolean formula of constants 0 and 1, AND, OR and NOT, is its value 1?",
+      "examples": { "yes": "$$(1 \\lor 0) \\land \\lnot 0$$", "no": "$$(1 \\land 0) \\lor \\lnot 1$$" },
+      "facts": [
+        {
+          "class": "NC1",
+          "kind": "complete",
+          "info": "Under AC0 reductions, even uniform ones. Buss showed it's in NC1, though a formula may be much deeper than $$\\log n$$; it's hard as a formula with its input plugged in is an instance.",
+          "source": "[S. R. Buss, The Boolean formula value problem is in ALOGTIME, STOC 1987](https://doi.org/10.1145/28395.28409)"
+        }
+      ]
+    },
+    {
+      "name": "CIRCUIT VALUE",
+      "shortDescription": "Evaluate a Boolean circuit with no variables",
+      "description": "Given a Boolean circuit of constants 0 and 1, AND, OR and NOT gates, is its output 1?",
+      "examples": { "yes": "$$g_1 = 1 \\land 1,\\ g_2 = g_1 \\lor 0,\\ g_3 = g_1 \\land g_2$$", "no": "$$g_1 = 1 \\land 0,\\ g_2 = \\lnot 1,\\ g_3 = g_1 \\lor g_2$$" },
+      "facts": [
+        {
+          "class": "P/poly",
+          "kind": "member",
+          "info": "It's in P, so in P/poly. It is P-complete under logspace reductions, so it's in NC1 only if every problem in P is.",
+          "source": "[R. E. Ladner, The circuit value problem is log space complete for P, SIGACT News 7(1), 1975](https://doi.org/10.1145/990518.990519)"
+        }
+      ]
+    }
+  ],
+  "relations": {
+    "inclusions": [
+      {
+        "from": "AC0",
+        "to": "AC0[2]",
+        "complicatedness": 0,
+        "info": "An AC0 circuit is an AC0[2] circuit with no MOD 2 gates.",
+        "strictness": "The parity function, PARITY, is in AC0[2] but not in AC0, as Furst, Saxe and Sipser and, independently, Ajtai showed; Håstad's switching lemma gave the exponential lower bound.",
+        "strictComplicatedness": 3,
+        "source": "[M. Furst, J. B. Saxe and M. Sipser, Parity, circuits, and the polynomial-time hierarchy, Math. Systems Theory 17, 1984](https://doi.org/10.1007/BF01744431); [M. Ajtai, Σ¹₁-formulae on finite structures, Ann. Pure Appl. Logic 24(1), 1983](https://doi.org/10.1016/0168-0072%2883%2990038-6); [J. Håstad, Almost optimal lower bounds for small depth circuits, STOC 1986](https://doi.org/10.1145/12130.12132)"
+      },
+      {
+        "from": "AC0",
+        "to": "AC0[3]",
+        "complicatedness": 0,
+        "info": "An AC0 circuit is an AC0[3] circuit with no MOD 3 gates.",
+        "source": "[H. Vollmer, Introduction to Circuit Complexity, Springer, 1999](https://doi.org/10.1007/978-3-662-03927-4)"
+      },
+      {
+        "from": "AC0[2]",
+        "to": "ACC0",
+        "complicatedness": 0,
+        "info": "ACC0 allows MOD m gates for any one m, such as 2.",
+        "source": "[H. Vollmer, Introduction to Circuit Complexity, Springer, 1999](https://doi.org/10.1007/978-3-662-03927-4)"
+      },
+      {
+        "from": "AC0[3]",
+        "to": "ACC0",
+        "complicatedness": 0,
+        "info": "ACC0 allows MOD m gates for any one m, such as 3.",
+        "source": "[H. Vollmer, Introduction to Circuit Complexity, Springer, 1999](https://doi.org/10.1007/978-3-662-03927-4)"
+      },
+      {
+        "from": "ACC0",
+        "to": "TC0",
+        "complicatedness": 1,
+        "info": "Whether exactly k inputs are 1 is two threshold gates, so a MOD m gate is an OR of polynomially many of them.",
+        "source": "[H. Vollmer, Introduction to Circuit Complexity, Springer, 1999](https://doi.org/10.1007/978-3-662-03927-4)"
+      },
+      {
+        "from": "TC0",
+        "to": "NC1",
+        "complicatedness": 2,
+        "info": "Adding n numbers takes depth O(log n) with fan-in 2, by carry-save addition, so each threshold gate becomes a circuit of logarithmic depth.",
+        "source": "[H. Vollmer, Introduction to Circuit Complexity, Springer, 1999](https://doi.org/10.1007/978-3-662-03927-4)"
+      },
+      {
+        "from": "NC1",
+        "to": "P/poly",
+        "complicatedness": 0,
+        "info": "A circuit of logarithmic depth and fan-in 2 has polynomial size.",
+        "source": "[S. Arora and B. Barak, Computational Complexity: A Modern Approach, Cambridge University Press, 2009](https://doi.org/10.1017/CBO9780511804090)"
+      }
+    ],
+    "exclusions": [
+      {
+        "from": "AC0[2]",
+        "to": "AC0[3]",
+        "complicatedness": 3,
+        "info": "The parity function, PARITY, is in AC0[2] but not in AC0[3], by Smolensky's theorem.",
+        "source": "[R. Smolensky, Algebraic methods in the theory of lower bounds for Boolean circuit complexity, STOC 1987](https://doi.org/10.1145/28395.28404)"
+      },
+      {
+        "from": "AC0[3]",
+        "to": "AC0[2]",
+        "complicatedness": 3,
+        "info": "The problem MOD 3 is in AC0[3] but not in AC0[2]: Razborov's method of approximating circuits by low-degree polynomials, as Smolensky extended it.",
+        "source": "[A. A. Razborov, Lower bounds on the size of bounded depth circuits over a complete basis with logical addition, Math. Notes 41(4), 1987](https://doi.org/10.1007/BF01137685); [R. Smolensky, Algebraic methods in the theory of lower bounds for Boolean circuit complexity, STOC 1987](https://doi.org/10.1145/28395.28404)"
+      }
+    ],
+    "equalities": [],
+    "conditionals": []
+  }
+}

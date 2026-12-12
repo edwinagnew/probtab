@@ -1,0 +1,188 @@
+{
+  "classes": [
+    {
+      "name": "Res_{tree}",
+      "tex": "Res_{tree}",
+      "shortDescription": "Tree-like Resolution",
+      "family": "Resolution",
+      "informalDefinition": "Resolution in which each derived clause is used only once, so that a proof is a tree; the same as the runs of the DPLL algorithm behind SAT solvers.",
+      "formalDefinition": "A tree-like Resolution refutation of a CNF is a Resolution refutation whose derivations form a tree: every derived clause is used as a premise at most once, so a clause needed twice must be derived twice."
+    },
+    {
+      "name": "Res",
+      "shortDescription": "Resolution",
+      "family": "Resolution",
+      "informalDefinition": "Refutes an unsatisfiable CNF by repeatedly combining two clauses that clash on a variable, until it reaches the empty clause.",
+      "formalDefinition": "A Resolution refutation of a CNF $$F$$ is a sequence of clauses, each in $$F$$ or derived from two earlier ones by the rule $$\\frac{C \\lor x \\quad D \\lor \\lnot x}{C \\lor D}$$, ending in the empty clause. A tautology is proved by refuting its negation, as a CNF.",
+      "extraInfos": [
+        "Its proofs are as long as their clauses are wide, roughly: a refutation of size $$S$$ of a CNF of $$n$$ variables, with short clauses, can be made of clauses of width $$O(\\sqrt{n \\log S})$$, the source of most lower bounds for it ([E. Ben-Sasson and A. Wigderson, Short proofs are narrow — resolution made simple, J. ACM 48(2), 2001](https://doi.org/10.1145/375827.375835))."
+      ]
+    },
+    {
+      "name": "CP",
+      "shortDescription": "Cutting Planes",
+      "family": "Semi-algebraic",
+      "informalDefinition": "Reasons with linear inequalities over the integers: adds them, multiplies them by positive numbers, and rounds down, until it reaches 0 ≥ 1.",
+      "formalDefinition": "Each clause becomes a linear inequality over the integers, e.g. $$x \\lor \\lnot y$$ becomes $$x + (1 - y) \\geq 1$$, with $$0 \\leq x \\leq 1$$ for each variable. The rules add inequalities, multiply them by positive integers, and divide $$\\sum a_i x_i \\geq b$$ by a $$c$$ dividing every $$a_i$$, giving $$\\sum (a_i/c) x_i \\geq \\lceil b/c \\rceil$$. A refutation derives $$0 \\geq 1$$."
+    },
+    {
+      "name": "PC",
+      "shortDescription": "Polynomial Calculus over 𝔽₂",
+      "family": "Algebraic",
+      "informalDefinition": "Reasons with polynomial equations: each clause is a polynomial that must vanish, and the proof derives 1 = 0 by adding them and multiplying them by variables.",
+      "formalDefinition": "Each clause becomes a polynomial over a field, here the two-element field $$\\mathbb{F}_2$$, that is 0 exactly when the clause holds, e.g. $$x \\lor \\lnot y$$ becomes $$(1 - x)y$$, with $$x^2 - x$$ for each variable. The rules take linear combinations of polynomials and multiply a polynomial by a variable; a refutation derives 1. Its size counts monomials.",
+      "extraInfos": [
+        "Resolution doesn't p-simulate it, as TSEITIN shows.",
+        "Over a field of characteristic other than 2 it's a different system, and the Tseitin formulas are hard for it ([S. Buss, D. Grigoriev, R. Impagliazzo and T. Pitassi, Linear gaps between degrees for the polynomial calculus modulo distinct primes, J. Comput. Syst. Sci. 62(2), 2001](https://doi.org/10.1006/jcss.2000.1726)).",
+        "Introduced by [M. Clegg, J. Edmonds and R. Impagliazzo, Using the Groebner basis algorithm to find proofs of unsatisfiability, STOC 1996](https://doi.org/10.1145/237814.237860)."
+      ]
+    },
+    {
+      "name": "Frege_{d}",
+      "tex": "Frege_{d}",
+      "shortDescription": "Bounded-depth Frege (AC0-Frege)",
+      "family": "Frege",
+      "informalDefinition": "A Frege system whose lines are formulas of depth at most d, for a fixed d: the proofs that reason with constant-depth circuits, AC0.",
+      "formalDefinition": "For a constant $$d$$, a Frege system restricted to formulas of AND and OR of unbounded fan-in, and NOT, of depth at most $$d$$. Lower bounds for it hold for every fixed $$d$$."
+    },
+    {
+      "name": "Frege",
+      "shortDescription": "Frege systems: textbook propositional logic",
+      "family": "Frege",
+      "informalDefinition": "The proof systems of logic textbooks: a finite set of axiom schemes and rules, such as modus ponens, applied to propositional formulas.",
+      "formalDefinition": "A Frege system has a finite set of sound and implicationally complete axiom schemes and inference rules, such as modus ponens; a proof is a sequence of formulas, each an instance of an axiom or following from earlier ones by a rule. All Frege systems p-simulate each other ([S. A. Cook and R. A. Reckhow, The relative efficiency of propositional proof systems, J. Symb. Logic 44(1), 1979](https://doi.org/10.2307/2273702)).",
+      "extraInfos": [
+        "No superpolynomial lower bound on the size of its proofs is known for any family of tautologies."
+      ]
+    },
+    {
+      "name": "EF",
+      "shortDescription": "Extended Frege",
+      "family": "Frege",
+      "informalDefinition": "Frege with abbreviations: a proof may name a formula by a new variable and then use the name, which lets it reason with circuits rather than formulas.",
+      "formalDefinition": "A Frege system with the extension rule: a proof may introduce $$p \\leftrightarrow A$$ for a formula $$A$$ and a variable $$p$$ appearing neither in $$A$$, in earlier lines, nor in the formula to be proved.",
+      "extraInfos": [
+        "Cook and Reckhow: NP = coNP if and only if some propositional proof system has proofs of polynomial size for every tautology ([S. A. Cook and R. A. Reckhow, The relative efficiency of propositional proof systems, J. Symb. Logic 44(1), 1979](https://doi.org/10.2307/2273702)). Showing that none is would show P ≠ NP. No superpolynomial lower bound is known even for this one."
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "name": "PHP",
+      "shortDescription": "The pigeonhole principle: n + 1 pigeons don't fit in n holes",
+      "description": "The tautology that no map from $$n + 1$$ pigeons to $$n$$ holes is one-to-one, refuted as the CNF with a variable $$p_{ij}$$ for pigeon $$i$$ in hole $$j$$: each pigeon is in some hole, $$p_{i1} \\lor \\cdots \\lor p_{in}$$, and no two share one, $$\\lnot p_{ij} \\lor \\lnot p_{kj}$$.",
+      "instances": [
+        { "label": "1 hole", "text": "$$p_{11},\\ p_{21},\\ \\lnot p_{11} \\lor \\lnot p_{21}$$" },
+        { "label": "2 holes", "text": "$$p_{i1} \\lor p_{i2}$$ for $$i \\leq 3$$; $$\\lnot p_{ij} \\lor \\lnot p_{kj}$$ for $$i < k \\leq 3$$, $$j \\leq 2$$" }
+      ],
+      "facts": [
+        {
+          "class": "CP",
+          "kind": "member",
+          "info": "By counting: summing the inequalities gives $$n + 1$$ pigeons in at most $$n$$ places. Frege has short proofs too (Buss). Resolution needs size $$2^{\\Omega(n)}$$ (Haken), and bounded-depth Frege exponential size (Krajíček, Pudlák and Woods; Pitassi, Beame and Impagliazzo).",
+          "source": "[W. Cook, C. R. Coullard and Gy. Turán, On the complexity of cutting-plane proofs, Discrete Appl. Math. 18(1), 1987](https://doi.org/10.1016/0166-218X%2887%2990039-4); [S. R. Buss, Polynomial size proofs of the propositional pigeonhole principle, J. Symb. Logic 52(4), 1987](https://doi.org/10.2307/2273826); [A. Haken, The intractability of resolution, Theor. Comput. Sci. 39, 1985](https://doi.org/10.1016/0304-3975%2885%2990144-6); [J. Krajíček, P. Pudlák and A. Woods, An exponential lower bound to the size of bounded depth Frege proofs of the pigeonhole principle, Random Struct. Algorithms 7(1), 1995](https://doi.org/10.1002/rsa.3240070103); [T. Pitassi, P. Beame and R. Impagliazzo, Exponential lower bounds for the pigeonhole principle, Comput. Complexity 3, 1993](https://doi.org/10.1007/BF01200117)"
+        }
+      ]
+    },
+    {
+      "name": "TSEITIN",
+      "shortDescription": "Parity on a graph: the sum of the degrees is even",
+      "description": "Given a graph with a charge of 0 or 1 at each vertex, whose total is odd, the CNF says that the variables on the edges at each vertex sum to its charge, mod 2. Summing over all vertices counts each edge twice, so it's unsatisfiable. The hard instances are on expander graphs of bounded degree.",
+      "instances": [
+        { "label": "A triangle, charge 1 at one vertex", "text": "$$a \\oplus b = 1,\\ b \\oplus c = 0,\\ a \\oplus c = 0$$, each written as clauses" }
+      ],
+      "facts": [
+        {
+          "class": "PC",
+          "kind": "member",
+          "info": "Over $$\\mathbb{F}_2$$ each vertex's constraint is a linear equation, derived from its clauses in degree bounded by the graph's, and their sum is $$0 = 1$$. On expanders Resolution needs exponential size (Urquhart), and bounded-depth Frege too (Ben-Sasson).",
+          "source": "[S. Buss, D. Grigoriev, R. Impagliazzo and T. Pitassi, Linear gaps between degrees for the polynomial calculus modulo distinct primes, J. Comput. Syst. Sci. 62(2), 2001](https://doi.org/10.1006/jcss.2000.1726); [A. Urquhart, Hard examples for resolution, J. ACM 34(1), 1987](https://doi.org/10.1145/7531.8928); [E. Ben-Sasson, Hard examples for bounded depth Frege, STOC 2002](https://doi.org/10.1145/509907.509988)"
+        }
+      ]
+    },
+    {
+      "name": "PEBBLING",
+      "shortDescription": "Pebbling formulas: truth spreads through a graph",
+      "description": "Given a directed acyclic graph, the CNF says that its sources are true, each vertex is true if its predecessors are, and its sink is false.",
+      "instances": [
+        { "label": "Two sources a, b and a sink c", "text": "$$a,\\ b,\\ \\lnot a \\lor \\lnot b \\lor c,\\ \\lnot c$$" }
+      ],
+      "facts": [
+        {
+          "class": "Res",
+          "kind": "member",
+          "info": "Resolution derives each vertex in turn, in linear size; on suitable graphs tree-like Resolution needs size $$2^{\\Omega(n/\\log n)}$$.",
+          "source": "[E. Ben-Sasson, R. Impagliazzo and A. Wigderson, Near optimal separation of tree-like and general resolution, Combinatorica 24(4), 2004](https://doi.org/10.1007/s00493-004-0036-5)"
+        }
+      ]
+    }
+  ],
+  "relations": {
+    "inclusions": [
+      {
+        "from": "Res_{tree}",
+        "to": "Res",
+        "complicatedness": 0,
+        "info": "A tree-like Resolution proof is a Resolution proof.",
+        "strictness": "Pebbling formulas have Resolution proofs of linear size but need tree-like ones of size $$2^{\\Omega(n/\\log n)}$$ (Ben-Sasson, Impagliazzo and Wigderson); Bonet, Esteban, Galesi and Johannsen gave the first exponential separation.",
+        "strictComplicatedness": 3,
+        "source": "[E. Ben-Sasson, R. Impagliazzo and A. Wigderson, Near optimal separation of tree-like and general resolution, Combinatorica 24(4), 2004](https://doi.org/10.1007/s00493-004-0036-5); [M. L. Bonet, J. L. Esteban, N. Galesi and J. Johannsen, On the relative complexity of resolution refinements and cutting planes proof systems, SIAM J. Comput. 30(5), 2000](https://doi.org/10.1137/S0097539799352474); [J. Krajíček, Proof Complexity, Cambridge University Press, 2019](https://doi.org/10.1017/9781108242066)"
+      },
+      {
+        "from": "Res",
+        "to": "CP",
+        "complicatedness": 1,
+        "info": "Each resolution step becomes a few additions of inequalities and a division, rounding down: adding the two premises cancels the variable they clash on.",
+        "strictness": "The pigeonhole principle, PHP, has Cutting Planes proofs of polynomial size (Cook, Coullard and Turán) but needs Resolution proofs of exponential size (Haken).",
+        "strictComplicatedness": 3,
+        "source": "[W. Cook, C. R. Coullard and Gy. Turán, On the complexity of cutting-plane proofs, Discrete Appl. Math. 18(1), 1987](https://doi.org/10.1016/0166-218X%2887%2990039-4); [A. Haken, The intractability of resolution, Theor. Comput. Sci. 39, 1985](https://doi.org/10.1016/0304-3975%2885%2990144-6)"
+      },
+      {
+        "from": "Res",
+        "to": "Frege_{d}",
+        "complicatedness": 0,
+        "info": "A clause is a formula of depth 1, and the resolution rule a short derivation in any Frege system.",
+        "source": "[J. Krajíček, Proof Complexity, Cambridge University Press, 2019](https://doi.org/10.1017/9781108242066)"
+      },
+      {
+        "from": "Frege_{d}",
+        "to": "Frege",
+        "complicatedness": 0,
+        "info": "A bounded-depth Frege proof is a Frege proof.",
+        "source": "[J. Krajíček, Proof Complexity, Cambridge University Press, 2019](https://doi.org/10.1017/9781108242066)"
+      },
+      {
+        "from": "CP",
+        "to": "Frege",
+        "complicatedness": 2,
+        "info": "Frege can write a linear inequality with coefficients in binary as a formula, and prove each step, with the arithmetic done by formulas of logarithmic depth.",
+        "source": "[A. Goerdt, Cutting plane versus Frege proof systems, CSL 1990, LNCS 533, 1991](https://doi.org/10.1007/3-540-54487-9_59)"
+      },
+      {
+        "from": "Frege",
+        "to": "EF",
+        "complicatedness": 0,
+        "info": "A Frege proof is an Extended Frege proof that doesn't use the extension rule.",
+        "source": "[S. A. Cook and R. A. Reckhow, The relative efficiency of propositional proof systems, J. Symb. Logic 44(1), 1979](https://doi.org/10.2307/2273702)"
+      }
+    ],
+    "exclusions": [
+      {
+        "from": "CP",
+        "to": "Frege_{d}",
+        "complicatedness": 3,
+        "info": "The pigeonhole principle, PHP, has Cutting Planes proofs of polynomial size, but bounded-depth Frege proofs of it need exponential size.",
+        "source": "[W. Cook, C. R. Coullard and Gy. Turán, On the complexity of cutting-plane proofs, Discrete Appl. Math. 18(1), 1987](https://doi.org/10.1016/0166-218X%2887%2990039-4); [J. Krajíček, P. Pudlák and A. Woods, An exponential lower bound to the size of bounded depth Frege proofs of the pigeonhole principle, Random Struct. Algorithms 7(1), 1995](https://doi.org/10.1002/rsa.3240070103); [T. Pitassi, P. Beame and R. Impagliazzo, Exponential lower bounds for the pigeonhole principle, Comput. Complexity 3, 1993](https://doi.org/10.1007/BF01200117)"
+      },
+      {
+        "from": "PC",
+        "to": "Res",
+        "complicatedness": 3,
+        "info": "The TSEITIN formulas on expanders have polynomial-size proofs in the Polynomial Calculus over $$\\mathbb{F}_2$$, but need Resolution proofs of exponential size (Urquhart).",
+        "source": "[S. Buss, D. Grigoriev, R. Impagliazzo and T. Pitassi, Linear gaps between degrees for the polynomial calculus modulo distinct primes, J. Comput. Syst. Sci. 62(2), 2001](https://doi.org/10.1006/jcss.2000.1726); [A. Urquhart, Hard examples for resolution, J. ACM 34(1), 1987](https://doi.org/10.1145/7531.8928)"
+      }
+    ],
+    "equalities": [],
+    "conditionals": []
+  }
+}
