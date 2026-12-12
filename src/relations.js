@@ -46,7 +46,10 @@ export function deriveInclusions(known, hypotheses, conditionals) {
 export function knownExclusions({ inclusions }) {
   return inclusions
     .filter((inclusion) => inclusion.strictness)
-    .map((inclusion) => ({ from: inclusion.to, to: inclusion.from, strictInclusion: inclusion, info: inclusion.strictness, source: inclusion.source }));
+    .map((inclusion) => ({
+      from: inclusion.to, to: inclusion.from, strictInclusion: inclusion,
+      info: inclusion.strictness, complicatedness: inclusion.strictComplicatedness, source: inclusion.source,
+    }));
 }
 
 const pairKey = ({ from, to }) => JSON.stringify([from, to]);

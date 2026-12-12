@@ -168,7 +168,7 @@ const inclusionLabel = (step) =>
 const exclusionLabel = (explanation) =>
   explanation.exclusion.isHypothesis ? ["Hypothesis", HYPOTHETICAL_EXCLUSION_COLOUR]
   : explanation.isHypothetical ? ["Implied", HYPOTHETICAL_EXCLUSION_COLOUR]
-  : ["Known"];
+  : [COMPLICATEDNESS[explanation.exclusion.complicatedness] ?? "Known"];
 
 // one step of an explanation: a relation (in TeX), labelled, expanding to why it holds
 const StepItem = ({ eventKey, tex, label: [text, colour], children }) => (
@@ -262,14 +262,15 @@ export const ExclusionDetails = ({ explanation }) => {
   );
 };
 
-// Why an inclusion A ⊆ B is strict (`explanation`, of B ⊄ A): a strict inclusion, with its reason and source,
-// or what B ⊄ A follows from
+// Why an inclusion A ⊆ B is strict (`explanation`, of B ⊄ A), as its own step under the inclusion's:
+// B ⊄ A known outright, or what it follows from
 const StrictNote = ({ explanation }) => {
-  const { from, to, exclusion, source } = explanation;
+  const { texRelation } = useLandscape();
   return (
     <div className="edge-strict">
-      <b>Strict:</b> <InlineTex texContent={useLandscape().texRelation(from, to, EXCLUSION)} />.{" "}
-      {source ? <ExclusionDetails explanation={explanation} /> : <><RichText text={exclusion.info} /><Source source={exclusion.source} /></>}
+      Strict, as <InlineTex texContent={texRelation(explanation.from, explanation.to, EXCLUSION)} />:
+      {explanation.source ? <ExclusionDetails explanation={explanation} />
+        : <Accordion alwaysOpen={true}><ExclusionItem eventKey="strict" explanation={explanation} /></Accordion>}
     </div>
   );
 };
@@ -281,9 +282,9 @@ export const EdgeDetails = ({ edge }) => {
     <ExclusionDetails explanation={edge.explanation} />
   ) : edge.parts.length === 1 ? (
     <>
-      {edge.strict && <StrictNote explanation={edge.strict} />}
       Follows from:
       <Steps path={edge.path} />
+      {edge.strict && <StrictNote explanation={edge.strict} />}
     </>
   ) : (
     edge.parts.map((part) => (
