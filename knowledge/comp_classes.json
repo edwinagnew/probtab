@@ -123,6 +123,16 @@
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:P#psharpp"}
         },
         {
+            "name": "QP", "shortDescription":"Quasipolynomial time", "family":"Time",
+            "informalDefinition":"Problems solvable in time $$2^{(\\log n)^k}$$ for some constant $$k$$: just beyond polynomial",
+            "formalDefinition":"$$\\mathsf{DTIME}(2^{\\mathrm{polylog}(n)})$$: the class of decision problems solved by a Turing machine in time $$2^{(\\log n)^k}$$ for some constant $$k$$.",
+            "extraInfos":[
+                "Strictly between P and E, by the time hierarchy theorem.",
+                "Graph isomorphism is in QP ([L. Babai, Graph isomorphism in quasipolynomial time, STOC 2016](https://doi.org/10.1145/2897518.2897542))."
+            ],
+            "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:Q#qp"}
+        },
+        {
             "name": "E", "shortDescription":"Exponential time with linear exponent", "family":"Time",
             "informalDefinition":"Problems solvable in time exponential in the length of the input, $$2^{O(n)}$$",
             "formalDefinition":"$$\\mathsf{DTIME}(2^{O(n)})$$: the class of decision problems solved by a Turing machine in time $$2^{cn}$$ for some constant $$c$$.",
@@ -628,6 +638,8 @@
         "_randomcomment": "shouldnt be exhaustive list of all inclusions. Should have some basic ones that can be easily checked",
         "inclusions":
         [
+            {"from":"P", "to":"QP", "complicatedness":0, "strictness":"Known to be strict due to the deterministic time hierarchy theorem: some problem solvable in time $$2^{(\\log n)^2}$$ isn't solvable in time $$n^k$$ for any $$k$$", "source":"[J. Hartmanis and R. E. Stearns, On the computational complexity of algorithms, Trans. Amer. Math. Soc. 117, 1965](https://doi.org/10.1090/S0002-9947-1965-0170805-7)"},
+            {"from":"QP", "to":"E", "complicatedness":0, "info":"$$(\\log n)^k$$ is eventually below $$n$$, so time $$2^{(\\log n)^k}$$ is within time $$2^n$$.", "strictness":"Known to be strict due to the deterministic time hierarchy theorem: some problem solvable in time $$2^n$$ isn't solvable in time $$2^{n/2}$$, which contains all of QP", "source":"[J. Hartmanis and R. E. Stearns, On the computational complexity of algorithms, Trans. Amer. Math. Soc. 117, 1965](https://doi.org/10.1090/S0002-9947-1965-0170805-7)"},
             {"from":"P", "to":"E", "complicatedness":1, "strictness":"Known to be strict due to the deterministic time hierarchy theorem: some problem solvable in time $$2^n$$ isn't solvable in time $$n^k$$ for any $$k$$", "source":"[J. Hartmanis and R. E. Stearns, On the computational complexity of algorithms, Trans. Amer. Math. Soc. 117, 1965](https://doi.org/10.1090/S0002-9947-1965-0170805-7)"},
             {"from":"E", "to":"EXP", "complicatedness":0, "strictness":"Known to be strict due to the deterministic time hierarchy theorem: some problem solvable in time $$2^{n^2}$$ isn't solvable in time $$2^{cn}$$ for any $$c$$", "source":"[J. Hartmanis and R. E. Stearns, On the computational complexity of algorithms, Trans. Amer. Math. Soc. 117, 1965](https://doi.org/10.1090/S0002-9947-1965-0170805-7)"},
             {"from":"P", "to":"EXP", "complicatedness":0, "strictness":"Known to be strict due to the deterministic time hierarchy theorem", "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 3](https://theory.cs.princeton.edu/complexity/)"},

@@ -8,7 +8,7 @@ export const BOOLEAN_PRESETS = [
   { name: "Proofs", classes: ["NP", "MA", "AM", "IP", "QIP", "MIP", "MIP^*", "NEXP", "RE"] },
   { name: "Space", classes: ["L", "SL", "NL", "coNL", "P", "PSPACE", "NPSPACE", "EXPSPACE"] },
   { name: "Circuits", classes: ["AC0", "NC1", "L", "NL", "NC", "P"] },
-  { name: "Time", classes: ["P", "E", "EXP", "PSPACE"] },
+  { name: "Time", classes: ["P", "QP", "E", "EXP"] },
 ];
 
 export const ALGEBRAIC_PRESETS = [
