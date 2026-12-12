@@ -123,6 +123,16 @@
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:P#psharpp"}
         },
         {
+            "name": "E", "shortDescription":"Exponential time with linear exponent", "family":"Time",
+            "informalDefinition":"Problems solvable in time exponential in the length of the input, $$2^{O(n)}$$",
+            "formalDefinition":"$$\\mathsf{DTIME}(2^{O(n)})$$: the class of decision problems solved by a Turing machine in time $$2^{cn}$$ for some constant $$c$$.",
+            "extraInfos":[
+                "Strictly between P and EXP, by the time hierarchy theorem.",
+                "Not equal to PSPACE ([R. V. Book, Comparing complexity classes, J. Comput. Syst. Sci. 9, 1974](https://doi.org/10.1016/S0022-0000%2874%2980008-5)), though whether either contains the other is open."
+            ],
+            "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:E#e"}
+        },
+        {
             "name": "EXP", "shortDescription":"Exponential time", "family":"Time",
             "informalDefinition":"Problems solvable in exponential time",
             "formalDefinition":"The class of decision problems solved by a Turing machine in time $$2^{p(n)}$$ for some polynomial $$p$$.",
@@ -300,7 +310,7 @@
         },
 
         {
-            "name": "NEXP", "shortDescription":"Nondeterministic exponential time", "family":"Time",
+            "name": "NEXP", "shortDescription":"Nondeterministic exponential time", "family":"Alternation",
             "informalDefinition":"Problems whose solutions can be checked in exponential time",
             "formalDefinition":"The class of decision problems solved by a nondeterministic Turing machine in time $$2^{p(n)}$$ for some polynomial $$p$$.",
             "extraInfos":[
@@ -618,6 +628,8 @@
         "_randomcomment": "shouldnt be exhaustive list of all inclusions. Should have some basic ones that can be easily checked",
         "inclusions":
         [
+            {"from":"P", "to":"E", "complicatedness":1, "strictness":"Known to be strict due to the deterministic time hierarchy theorem: some problem solvable in time $$2^n$$ isn't solvable in time $$n^k$$ for any $$k$$", "source":"[J. Hartmanis and R. E. Stearns, On the computational complexity of algorithms, Trans. Amer. Math. Soc. 117, 1965](https://doi.org/10.1090/S0002-9947-1965-0170805-7)"},
+            {"from":"E", "to":"EXP", "complicatedness":0, "strictness":"Known to be strict due to the deterministic time hierarchy theorem: some problem solvable in time $$2^{n^2}$$ isn't solvable in time $$2^{cn}$$ for any $$c$$", "source":"[J. Hartmanis and R. E. Stearns, On the computational complexity of algorithms, Trans. Amer. Math. Soc. 117, 1965](https://doi.org/10.1090/S0002-9947-1965-0170805-7)"},
             {"from":"P", "to":"EXP", "complicatedness":0, "strictness":"Known to be strict due to the deterministic time hierarchy theorem", "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 3](https://theory.cs.princeton.edu/complexity/)"},
             {"from":"L", "to":"PSPACE", "complicatedness":0, "strictness":"Known to be strict due to the space hierarchy theorem", "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 4](https://theory.cs.princeton.edu/complexity/)"},
             {"from":"P", "to":"PSPACE", "complicatedness":0, "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 4](https://theory.cs.princeton.edu/complexity/)"},
