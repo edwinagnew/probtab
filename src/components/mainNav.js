@@ -22,10 +22,6 @@ export class NavComp extends Component {
                             <NavDropdown.Item href="/tutorials/bayes">Bayesian Epistemology</NavDropdown.Item>
                         </NavDropdown>
                         <Nav.Link href="/spec">Speculate</Nav.Link>
-                        <Nav.Link href="/learn">Learn</Nav.Link>
-                        <Nav.Link href="/code">Code</Nav.Link>
-                        <Nav.Link href="/play">Play</Nav.Link>
-
                     </Nav>
                     </Container>
                 </Navbar>
