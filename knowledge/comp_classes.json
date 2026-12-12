@@ -619,7 +619,7 @@
             "description": "Given a Boolean formula and a number $$k$$, is there an equivalent formula of size at most $$k$$?",
             "examples": {"yes": "$$(x \\land y) \\lor (x \\land \\lnot y)$$ with size 1: it's equivalent to $$x$$.", "no": "$$x \\land y$$ with size 1: it depends on both variables."},
             "facts": [
-                {"class": "Σ2P", "kind": "complete", "source": "[D. Buchfuhrer and C. Umans, The complexity of Boolean formula minimization, J. Comput. Syst. Sci. 77(1), 2011](https://doi.org/10.1016/j.jcss.2010.06.011)"}
+                {"class": "Σ2P", "kind": "member", "source": "[D. Buchfuhrer and C. Umans, The complexity of Boolean formula minimization, J. Comput. Syst. Sci. 77(1), 2011](https://doi.org/10.1016/j.jcss.2010.06.011)", "info": "Guess a formula of size at most $$k$$, then check it agrees on every input. It's complete for Σ2P under polynomial-time Turing reductions; whether it is under many-one reductions, as the complete problems here are, is open."}
             ]
         },
 
