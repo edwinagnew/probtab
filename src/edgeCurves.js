@@ -17,6 +17,13 @@ export function curveControlPoint(from, to, { type, roundness }) {
   return { x: from.x + reach * Math.sin(angle), y: from.y + reach * Math.cos(angle) };
 }
 
+// the middle of the edge from `from` to `to`, curved by `curve` if it's given, as vis-network draws it
+export function edgeMidpoint(from, to, curve) {
+  if (!curve) return { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
+  const via = curveControlPoint(from, to, curve);
+  return { x: (from.x + 2 * via.x + to.x) / 4, y: (from.y + 2 * via.y + to.y) / 4 };
+}
+
 const along = (from, via, to, t) => ({
   x: (1 - t) ** 2 * from.x + 2 * (1 - t) * t * via.x + t ** 2 * to.x,
   y: (1 - t) ** 2 * from.y + 2 * (1 - t) * t * via.y + t ** 2 * to.y,

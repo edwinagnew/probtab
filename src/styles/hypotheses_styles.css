@@ -52,6 +52,41 @@
   color: #666666;
 }
 
+/* removing a hypothesis: a × beside each one listed, and one over the middle of a drawn arrow under the pointer
+   (components/hypothesisRemover.js); grey, turning HYPOTHETICAL_EXCLUSION_COLOUR (utils.js) on hover */
+.hypothesis-list-remove {
+  padding: 0 2px;
+  border: none;
+  background: none;
+  line-height: 1;
+  color: #999999;
+}
+
+.hypothesis-list-remove:hover {
+  color: #b23b3b;
+}
+
+.hypothesis-remover {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  font-size: 14px;
+  line-height: 16px;
+  color: #888888;
+  background-color: #FFFFFF;
+  border: 1px solid #CCCCCC;
+  border-radius: 50%;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.hypothesis-remover:hover {
+  color: #FFFFFF;
+  background-color: #b23b3b;
+  border-color: #b23b3b;
+}
+
 /* contradictions between the hypotheses and what is known: a notice, not a modal */
 .contradictions {
   padding: 6px 10px;

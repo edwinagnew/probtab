@@ -33,11 +33,11 @@ function consequences(hypotheses) {
 // whether both ends of a hypothesis are ticked, so it can be drawn
 const isShownAmong = (ticked) => ({ from, to }) => ticked.includes(from) && ticked.includes(to);
 
+// removes the hypothesis about `from` and `to`, in that order
+const withoutHypothesis = (hypotheses, { from, to }) => hypotheses.filter((hypothesis) => hypothesis.from !== from || hypothesis.to !== to);
+
 // adds a hypothesis, replacing any other about the same two classes in the same order
-const withHypothesis = (hypotheses, hypothesis) => [
-    ...hypotheses.filter(({ from, to }) => from !== hypothesis.from || to !== hypothesis.to),
-    hypothesis,
-];
+const withHypothesis = (hypotheses, hypothesis) => [...withoutHypothesis(hypotheses, hypothesis), hypothesis];
 
 // a drawn hypothesis: a dashed arrow in its colour, slashed for an exclusion
 const hypothesisEdge = ({ from, kind, to }) => (
@@ -52,6 +52,7 @@ const hypothesisEdge = ({ from, kind, to }) => (
 //   hypothesisEdges: the hypotheses that can be drawn among the ticked classes, as vis-network edges
 //   hiddenHypotheses: those that can't, as one of their classes isn't ticked
 //   drawHypothesis(from, to): assumes from (tool) to; null while the tool is MOVE
+//   removeHypothesis({from, to}): drops the hypothesis from `from` to `to` (or its edge)
 export function useConditionalWorld(tickedNodes, isApplied = true) {
     const [hypotheses, setHypotheses] = useState([]);
     const [tool, setTool] = useState(INCLUSION);
@@ -68,6 +69,7 @@ export function useConditionalWorld(tickedNodes, isApplied = true) {
         tool,
         setTool,
         drawHypothesis: tool === MOVE ? null : (from, to) => setHypotheses((previous) => withHypothesis(previous, { from, kind: tool, to })),
+        removeHypothesis: (hypothesis) => setHypotheses((previous) => withoutHypothesis(previous, hypothesis)),
         clearHypotheses: () => setHypotheses([]),
     };
 }

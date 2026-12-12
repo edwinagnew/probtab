@@ -43,7 +43,7 @@ const SpecPage = () => {
                     <div className="spec-tools">
                         <HypothesisTools tool={world.tool} onChange={world.setTool} />
                     </div>
-                    <ClassGraphComp tickedNodes={tickedNodes} onTick={changeTicked} inclusions={known} graphRef={hypothesisGraphRef} layoutKey={layoutKey} extraEdges={world.hypothesisEdges} onDrawEdge={world.drawHypothesis} />
+                    <ClassGraphComp tickedNodes={tickedNodes} onTick={changeTicked} inclusions={known} graphRef={hypothesisGraphRef} layoutKey={layoutKey} extraEdges={world.hypothesisEdges} onDrawEdge={world.drawHypothesis} onRemoveEdge={world.removeHypothesis} />
                 </div>
 
                 <div className="turnstile spec-turnstile" aria-hidden="true">⊢</div>
@@ -62,7 +62,7 @@ const SpecPage = () => {
                     <Button onClick={world.clearHypotheses}>Clear hypotheses</Button>
                     {world.hiddenHypotheses.length > 0 && (
                         <div className="spec-hidden-hypotheses">
-                            <HypothesisList label="Also assuming:" hypotheses={world.hiddenHypotheses} />
+                            <HypothesisList label="Also assuming:" hypotheses={world.hiddenHypotheses} onRemove={world.removeHypothesis} />
                         </div>
                     )}
                 </ControlButtonComp>

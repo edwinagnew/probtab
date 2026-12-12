@@ -32,7 +32,8 @@ const keepDrawingEdges = (network) => {
 };
 
 // onDrawEdge(from, to), if given, is called when an edge is drawn by dragging from one node to another
-export const GraphComp = ({ graph, options, events, graphRef, onDrawEdge }) => {
+// children go over the canvas, and are made after the network, in graphRef
+export const GraphComp = ({ graph, options, events, graphRef, onDrawEdge, children }) => {
     const id = useId(); //react-graph-vis otherwise makes a random id, which differs between the server's HTML and the client
 
     const onDrawEdgeRef = useRef(onDrawEdge);
@@ -60,6 +61,7 @@ export const GraphComp = ({ graph, options, events, graphRef, onDrawEdge }) => {
                     graphRef.current = network;
                 }}
             />
+            {children}
         </div>
     );
 };

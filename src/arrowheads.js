@@ -5,7 +5,7 @@
 // (for a curved edge, along the tangent at its end, which heads to the curve's control point).
 // Edges marked `slashed` (exclusions, ⊄) also get a stroke across their middle.
 
-import { curveControlPoint } from "./edgeCurves";
+import { curveControlPoint, edgeMidpoint } from "./edgeCurves";
 
 const LENGTH = 10;
 const SPREAD = Math.PI / 5.5; // angle between each side of the arrowhead and the line
@@ -34,17 +34,13 @@ export function drawSlashes(ctx, network, nodes, edges) {
   for (const edge of edges) {
     if (!edge.slashed || !drawn.has(edge.from) || !drawn.has(edge.to)) continue;
     const [from, to] = [network.getPosition(edge.from), network.getPosition(edge.to)];
-    const via = edge.curve ? curveControlPoint(from, to, edge.curve) : null;
-    drawSlash(ctx, from, via, to, edge.color);
+    drawSlash(ctx, edgeMidpoint(from, to, edge.curve), from, to, edge.color);
   }
 }
 
-// a slash through the middle of the line from `from` to `to`, bent towards `via` if there is one
-function drawSlash(ctx, from, via, to, colour) {
-  // halfway along a quadratic curve, it runs parallel to its chord
-  const middle = via
-    ? { x: (from.x + 2 * via.x + to.x) / 4, y: (from.y + 2 * via.y + to.y) / 4 }
-    : { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
+// a slash through `middle`, the middle of the line from `from` to `to`
+// (halfway along a curve, it runs parallel to its chord, so the slash is tilted from the chord)
+function drawSlash(ctx, middle, from, to, colour) {
   const angle = Math.atan2(to.y - from.y, to.x - from.x) + SLASH_TILT;
   const [dx, dy] = [(SLASH_LENGTH / 2) * Math.cos(angle), (SLASH_LENGTH / 2) * Math.sin(angle)];
 

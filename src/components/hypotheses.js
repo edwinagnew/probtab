@@ -42,16 +42,24 @@ export const HypothesisTools = ({ tool, onChange }) => (
 // what dragging on the hypotheses' graph does with `tool`
 export const toolHint = (tool) => (tool === MOVE ? "Drag classes to move them" : "Draw an arrow from A to B to assume A " + tool + " B");
 
-// hypotheses ({from, kind, to}) in a line, each in its colour, e.g. "Also assuming: NP ⊆ P, P ⊄ NC"
-export const HypothesisList = ({ label, hypotheses }) => (
+// hypotheses ({from, kind, to}) in a line, each in its colour, e.g. "Also assuming: NP ⊆ P, P ⊄ NC",
+// and with a × calling onRemove(hypothesis), if it's given
+export const HypothesisList = ({ label, hypotheses, onRemove }) => (
   <small className="hypothesis-list">
     {label}{" "}
-    {hypotheses.map(({ from, kind, to }, index) => (
-      <React.Fragment key={from + kind + to}>
-        {index > 0 && ", "}
-        <span style={{ color: hypothesisColour(kind) }}>{from} {kind} {to}</span>
-      </React.Fragment>
-    ))}
+    {hypotheses.map((hypothesis, index) => {
+      const { from, kind, to } = hypothesis;
+      const name = from + " " + kind + " " + to;
+      return (
+        <React.Fragment key={from + kind + to}>
+          {index > 0 && ", "}
+          <span style={{ color: hypothesisColour(kind) }}>{name}</span>
+          {onRemove && (
+            <button className="hypothesis-list-remove" title={"Remove " + name} aria-label={"Remove " + name} onClick={() => onRemove(hypothesis)}>×</button>
+          )}
+        </React.Fragment>
+      );
+    })}
   </small>
 );
 

@@ -23,11 +23,11 @@ export const WorldPanel = ({ world, tickedNodes, onTick, graphRef, layoutKey, on
 
     <div className="world-graph">
       <ClassGraphComp tickedNodes={tickedNodes} onTick={onTick} inclusions={known} graphRef={graphRef} layoutKey={layoutKey}
-        extraEdges={world.hypothesisEdges} onDrawEdge={world.drawHypothesis} />
+        extraEdges={world.hypothesisEdges} onDrawEdge={world.drawHypothesis} onRemoveEdge={world.removeHypothesis} />
 
       <div className="world-footer">
         <Button variant="outline-danger" size="sm" className="world-clear" onClick={world.clearHypotheses}>Clear hypotheses</Button>
-        {world.hiddenHypotheses.length > 0 && <HypothesisList label="Also assuming:" hypotheses={world.hiddenHypotheses} />}
+        {world.hiddenHypotheses.length > 0 && <HypothesisList label="Also assuming:" hypotheses={world.hiddenHypotheses} onRemove={world.removeHypothesis} />}
       </div>
     </div>
   </aside>

@@ -17,6 +17,7 @@ import { ClassZoomComp } from "./classZoom";
 import { Popup, usePopups } from "./popup";
 import Button from "react-bootstrap/Button";
 import { GraphComp } from "./graph";
+import { HypothesisRemover } from "./hypothesisRemover";
 
 
 // a constant, so the default doesn't count as a change on every render
@@ -82,7 +83,8 @@ function useFitOnChange(graphRef, structure) {
 //draws the ticked classes and the relations between them that follow from `inclusions` (and `exclusions`, if given), with popups explaining them
 //layoutKey: changing it lays the graph out afresh, undoing any dragging
 //onDrawEdge(from, to), if given, is called when an edge is drawn by dragging from one class to another, instead of moving the class
-export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, exclusions = NO_EXCLUSIONS, graphRef, layoutKey, extraEdges = NO_EDGES, onDrawEdge }) => {
+//onRemoveEdge(edge), if given, makes extraEdges (hypotheses) removable: it's called with the one to remove
+export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, exclusions = NO_EXCLUSIONS, graphRef, layoutKey, extraEdges = NO_EDGES, onDrawEdge, onRemoveEdge }) => {
 
   const [curves, setCurves] = useState({}); //edge id -> curve, for edges that would pass behind a node
   const { windows, open, close, closeAll, closeTab, selectTab, focus, closeTabsWhere, closeFront } = usePopups();
@@ -127,6 +129,12 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, exclusions = N
     ...graph,
     edges: graph.edges.map((edge) => (curves[edge.id] ? { ...edge, curve: curves[edge.id], smooth: { enabled: true, ...curves[edge.id] } } : edge)),
   }), [graph, curves]);
+
+  //extraEdges as drawn, curved or not
+  const drawnExtraEdges = useMemo(() => {
+    const ids = new Set(extraEdges.map((edge) => edge.id));
+    return curvedGraph.edges.filter((edge) => ids.has(edge.id));
+  }, [curvedGraph, extraEdges]);
 
   //memoised, as react-graph-vis rebinds every handler whenever `events` changes
   const events = useMemo(() => {
@@ -184,7 +192,11 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, exclusions = N
     <>
       {/* only once the font has loaded, as nodes are sized to their labels in it, and vis-network
           fits the view to the graph it starts with */}
-      {fontLoaded && <GraphComp key={layoutKey} graphRef={graphRef} graph={curvedGraph} events={events} onDrawEdge={onDrawEdge}/>}
+      {fontLoaded && (
+        <GraphComp key={layoutKey} graphRef={graphRef} graph={curvedGraph} events={events} onDrawEdge={onDrawEdge}>
+          {onRemoveEdge && <HypothesisRemover graphRef={graphRef} edges={drawnExtraEdges} onRemove={onRemoveEdge} />}
+        </GraphComp>
+      )}
 
       {[...windows].sort((a, b) => a.id - b.id).map((win) => {
         const tabs = win.tabs.map((tab) => ({ id: tab.id, title: popupContents(tab)[0] }));
