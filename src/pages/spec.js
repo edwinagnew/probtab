@@ -14,7 +14,7 @@ import { useConditionalWorld } from "../conditionalWorld";
 
 import { CheckFormComp, useTickedClasses } from "../components/checkForm";
 import { ClassGraphComp } from "../components/classGraph";
-import { GraphCaption, HypothesisTools, HypothesisList, ContradictionWarnings, toolHint } from "../components/hypotheses";
+import { GraphCaption, HypothesisTools, ContradictionWarnings, toolHint } from "../components/hypotheses";
 import { ControlButtonComp } from "../components/controlPanel";
 import { NavComp } from "../components/mainNav";
 import { PresetsComp } from "../components/presets";
@@ -31,7 +31,7 @@ const SpecPage = () => {
     const [layoutKey, setLayoutKey] = useState(0);
     const { known, classNames } = useLandscape();
     useUrlParam("classes", tickedNodes, setTickedNodes, useMemo(() => classesParam(classNames), [classNames]));
-    const world = useConditionalWorld(tickedNodes);
+    const world = useConditionalWorld(tickedNodes, setTickedNodes);
 
     return (
         <main>
@@ -61,11 +61,6 @@ const SpecPage = () => {
                 <CheckFormComp ticked={tickedNodes} changeFunc={changeTicked} />
                 <ControlButtonComp graphRef={consequenceGraphRef} onResetLayout={() => setLayoutKey((key) => key + 1)}>
                     <Button onClick={world.clearHypotheses}>Clear hypotheses</Button>
-                    {world.hiddenHypotheses.length > 0 && (
-                        <div className="spec-hidden-hypotheses">
-                            <HypothesisList label="Also assuming:" hypotheses={world.hiddenHypotheses} onRemove={world.removeHypothesis} />
-                        </div>
-                    )}
                 </ControlButtonComp>
 
             </div>

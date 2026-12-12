@@ -41,10 +41,3 @@
   transform: translateX(-50%);
   width: min(560px, 90%);
 }
-
-/* hypotheses that hold but can't be drawn, as one of their classes isn't ticked */
-.spec-hidden-hypotheses {
-  width: 0;
-  min-width: 100%; /* wraps to the buttons' width rather than widening them */
-  margin-top: 4px;
-}

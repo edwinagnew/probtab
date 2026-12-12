@@ -48,24 +48,8 @@
   border-color: #b23b3b;
 }
 
-.hypothesis-list {
-  color: #666666;
-}
-
-/* removing a hypothesis: a × beside each one listed, and one over the middle of a drawn arrow under the pointer
-   (components/hypothesisRemover.js); grey, turning HYPOTHETICAL_EXCLUSION_COLOUR (utils.js) on hover */
-.hypothesis-list-remove {
-  padding: 0 2px;
-  border: none;
-  background: none;
-  line-height: 1;
-  color: #999999;
-}
-
-.hypothesis-list-remove:hover {
-  color: #b23b3b;
-}
-
+/* removing a hypothesis: a × over the middle of a drawn arrow under the pointer (components/hypothesisRemover.js);
+   grey, turning HYPOTHETICAL_EXCLUSION_COLOUR (utils.js) on hover */
 .hypothesis-remover {
   position: absolute;
   width: 18px;

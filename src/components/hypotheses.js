@@ -1,5 +1,5 @@
 // Controls and notices for reasoning under hypotheses (conditionalWorld.js): choosing
-// whether to draw hypotheses, and of which kind, listing hypotheses, and warning of contradictions.
+// whether to draw hypotheses, and of which kind, and warning of contradictions.
 
 import React from "react";
 
@@ -8,7 +8,6 @@ import ToggleButtonGroup from "react-bootstrap/ToggleButtonGroup";
 
 import { INCLUSION, EXCLUSION, cheapestPath, isHypotheticalStep } from "../relations";
 import { MOVE } from "../conditionalWorld";
-import { hypothesisColour } from "../utils";
 import { useLandscape } from "../landscapes";
 import { RichText } from "./details";
 
@@ -43,27 +42,6 @@ export const HypothesisTools = ({ tool, onChange }) => (
 // what dragging on the hypotheses' graph does with `tool`
 export const toolHint = (tool) =>
   tool === MOVE ? "Drag classes to move them" : "Draw inclusion (green) or exclusion (red) arrows to see what follows";
-
-// hypotheses ({from, kind, to}) in a line, each in its colour, e.g. "Also assuming: NP ⊆ P, P ⊄ NC",
-// and with a × calling onRemove(hypothesis), if it's given
-export const HypothesisList = ({ label, hypotheses, onRemove }) => (
-  <small className="hypothesis-list">
-    {label}{" "}
-    {hypotheses.map((hypothesis, index) => {
-      const { from, kind, to } = hypothesis;
-      const name = from + " " + kind + " " + to;
-      return (
-        <React.Fragment key={from + kind + to}>
-          {index > 0 && ", "}
-          <span style={{ color: hypothesisColour(kind) }}>{name}</span>
-          {onRemove && (
-            <button className="hypothesis-list-remove" title={"Remove " + name} aria-label={"Remove " + name} onClick={() => onRemove(hypothesis)}>×</button>
-          )}
-        </React.Fragment>
-      );
-    })}
-  </small>
-);
 
 const lowerFirst = (text) => text.charAt(0).toLowerCase() + text.slice(1);
 

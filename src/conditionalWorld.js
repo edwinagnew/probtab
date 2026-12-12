@@ -30,8 +30,11 @@ function consequences(hypotheses, { known, knownSeparations, conditionals }) {
     return { inclusions, exclusions, contradictions: conflicts };
 }
 
-// whether both ends of a hypothesis are ticked, so it can be drawn
-const isShownAmong = (ticked) => ({ from, to }) => ticked.includes(from) && ticked.includes(to);
+// whether both ends of a hypothesis are ticked
+const isAmong = (ticked) => ({ from, to }) => ticked.includes(from) && ticked.includes(to);
+
+// `ticked` with the classes of `hypotheses` ticked too
+const withEndsTicked = (ticked, hypotheses) => [...new Set([...ticked, ...hypotheses.flatMap(({ from, to }) => [from, to])])];
 
 // removes the hypothesis about `from` and `to`, in that order
 const withoutHypothesis = (hypotheses, { from, to }) => hypotheses.filter((hypothesis) => hypothesis.from !== from || hypothesis.to !== to);
@@ -44,30 +47,37 @@ const hypothesisEdge = ({ from, kind, to }) => (
     { id: "hypothesis" + edgeId(from, to), from, to, color: hypothesisColour(kind), arrowEnds: ["to"], dashes: true, slashed: kind === EXCLUSION }
 );
 
-// The hypotheses, the tool drawing them (⊆, ⊄ or MOVE), and what follows, among the ticked classes of the landscape shown.
+// The hypotheses, the tool drawing them (⊆, ⊄ or MOVE), and what follows, among the classes `ticked`
+// (set by `setTicked`) in the landscape shown. Both ends of a hypothesis are always ticked: hypotheses
+// loaded from the URL tick their classes, and unticking a class drops the hypotheses about it.
 // While `isApplied` is false the hypotheses are kept but don't apply, and like no hypotheses at all,
 // they're left out of the URL.
 // Returns:
 //   inclusions, exclusions, contradictions: what follows
-//   hypothesisEdges: the hypotheses that can be drawn among the ticked classes, as vis-network edges
-//   hiddenHypotheses: those that can't, as one of their classes isn't ticked
+//   hypothesisEdges: the hypotheses, as vis-network edges
 //   drawHypothesis(from, to): assumes from (tool) to; null while the tool is MOVE
 //   removeHypothesis({from, to}): drops the hypothesis from `from` to `to` (or its edge)
-export function useConditionalWorld(tickedNodes, isApplied = true) {
+export function useConditionalWorld(ticked, setTicked, isApplied = true) {
     const [hypotheses, setHypotheses] = useState([]);
     const [tool, setTool] = useState(INCLUSION);
     const landscape = useLandscape();
     const param = useMemo(() => hypothesesParam(landscape.classNames), [landscape]);
-    useUrlParam("hypotheses", isApplied && hypotheses.length > 0 ? hypotheses : null, setHypotheses, param);
+    const restore = (restored) => {
+        setHypotheses(restored);
+        setTicked((previous) => withEndsTicked(previous, restored));
+    };
+    useUrlParam("hypotheses", isApplied && hypotheses.length > 0 ? hypotheses : null, restore, param);
+
+    // a class unticked takes its hypotheses with it (adjusting state while rendering, so they're never drawn)
+    const kept = hypotheses.filter(isAmong(ticked));
+    if (kept.length < hypotheses.length) setHypotheses(kept);
 
     const world = useMemo(() => (isApplied ? consequences(hypotheses, landscape) : knownWorld(landscape)), [isApplied, hypotheses, landscape]);
-    const hypothesisEdges = useMemo(() => hypotheses.filter(isShownAmong(tickedNodes)).map(hypothesisEdge), [hypotheses, tickedNodes]);
-    const isShown = isShownAmong(tickedNodes);
+    const hypothesisEdges = useMemo(() => hypotheses.map(hypothesisEdge), [hypotheses]);
 
     return {
         ...world,
         hypothesisEdges,
-        hiddenHypotheses: hypotheses.filter((hypothesis) => !isShown(hypothesis)),
         tool,
         setTool,
         drawHypothesis: tool === MOVE ? null : (from, to) => setHypotheses((previous) => withHypothesis(previous, { from, kind: tool, to })),

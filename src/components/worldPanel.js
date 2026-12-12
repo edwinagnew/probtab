@@ -4,7 +4,7 @@ import Button from "react-bootstrap/Button";
 
 import { useLandscape } from "../landscapes";
 import { ClassGraphComp } from "./classGraph";
-import { GraphCaption, HypothesisList, HypothesisTools, toolHint } from "./hypotheses";
+import { GraphCaption, HypothesisTools, toolHint } from "./hypotheses";
 
 import "../styles/world_styles.css";
 
@@ -27,7 +27,6 @@ export const WorldPanel = ({ world, tickedNodes, onTick, graphRef, layoutKey, on
 
       <div className="world-footer">
         <Button variant="outline-danger" size="sm" className="world-clear" onClick={world.clearHypotheses}>Clear hypotheses</Button>
-        {world.hiddenHypotheses.length > 0 && <HypothesisList label="Also assuming:" hypotheses={world.hiddenHypotheses} onRemove={world.removeHypothesis} />}
       </div>
     </div>
   </aside>

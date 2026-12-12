@@ -61,7 +61,7 @@ const Inspect = ({ onChooseLandscape }) => {
   const [isWorldOpen, setWorldOpen] = useState(false);
   useUrlParam("classes", tickedNodes, setTickedNodes, useMemo(() => classesParam(classNames), [classNames]));
   useUrlParam("world", isWorldOpen || null, setWorldOpen, flagParam);
-  const world = useConditionalWorld(tickedNodes, isWorldOpen);
+  const world = useConditionalWorld(tickedNodes, setTickedNodes, isWorldOpen);
   const hasOpenedWorld = useHasBeenTrue(isWorldOpen);
 
   // vis-network keeps its zoom in proportion to the canvas's width as the stage resizes, so once
