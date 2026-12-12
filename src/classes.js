@@ -110,7 +110,7 @@ function classMentions(comp_dict) {
 }
 
 // a description's pieces: TeX ($$...$$), links ([text](url)), and plain text between them
-const TOKENS = /\$\$[\s\S]*?\$\$|\[[^[\]]+\]\([^)\s]*\)|[^$[]+|[$[]/g;
+const TOKENS = /\$\$[\s\S]*?\$\$|\[[^[\]]+\]\((?:[^()\s]|\([^()\s]*\))*\)|[^$[]+|[$[]/g;
 
 // Splits a description just after the first mention of each class not in `exclude`
 // (after the whole formula, for a mention in TeX), e.g.

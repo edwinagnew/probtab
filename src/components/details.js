@@ -18,7 +18,8 @@ import '../styles/mention_styles.css';
 const stepRelation = (step) => (step.isEquality ? "=" : INCLUSION);
 
 const escapeHtml = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-const withLinks = (html) => html.replace(/\[([^[\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>');
+// a URL may hold parentheses in pairs, as many DOIs do: 10.1016/S0022-0000(70)80006-X
+const withLinks = (html) => html.replace(/\[([^[\]]+)\]\((https?:(?:[^()\s]|\([^()\s]*\))+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>');
 
 // text with $$TeX$$ and markdown-style [links](https://...). InlineTex renders the
 // text outside the TeX as HTML, so that is escaped before the links are made.
