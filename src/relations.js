@@ -1,6 +1,7 @@
 // Everything here works with inclusions ({from, to, ...}) and exclusions
 // ({from, to, ...}, meaning from ⊄ to). An equality is two inclusions, one each
 // way; a strict inclusion A ⊊ B is the inclusion A ⊆ B plus the exclusion B ⊄ A.
+// An inequality ({classes: [A, B], ...}: A ≠ B) says only that A ⊆ B and B ⊆ A don't both hold.
 // Hypotheses are inclusions or exclusions, and the conclusions of conditional
 // theorems are inclusions.
 
@@ -101,6 +102,12 @@ export function contradictions(inclusions, exclusions) {
   const holds = reachability(inclusions);
   const failed = exclusions.filter(({ from, to }) => holds(from, to));
   return failed.filter((exclusion, i) => failed.findIndex((other) => pairKey(other) === pairKey(exclusion)) === i);
+}
+
+// The `inequalities` A ≠ B for which A ⊆ B and B ⊆ A both hold
+export function failedInequalities(inclusions, inequalities) {
+  const holds = reachability(inclusions);
+  return inequalities.filter(({ classes: [a, b] }) => holds(a, b) && holds(b, a));
 }
 
 // whether a step of a chain of inclusions holds only under the hypotheses

@@ -15,7 +15,7 @@ import { BOOLEAN_PRESETS, ALGEBRAIC_PRESETS, CIRCUIT_PRESETS, PROOF_PRESETS } fr
 // at most polynomially longer, and a system's problems are the tautologies it has polynomial-size proofs of.
 const SIMULATION_TERMS = {
   ...SET_TERMS,
-  relations: { [INCLUSION]: "\\leq_p", [EXCLUSION]: "\\not\\leq_p", "⊊": "<_p", "=": "\\equiv_p" },
+  relations: { [INCLUSION]: "\\leq_p", [EXCLUSION]: "\\not\\leq_p", "⊊": "<_p", "=": "\\equiv_p", "≠": "\\not\\equiv_p" },
   member: "Short proofs in",
   problems: "Short proofs of:",
 };

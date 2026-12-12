@@ -31,10 +31,10 @@ const classDict = (classes) => classes.reduce((dict, cls) => {
 }, {});
 
 // How a landscape words its relations and its problems' facts, as for classes that are sets of problems:
-//   relations: each relation (⊆, ⊄, ⊊ or =) in TeX; member, complete: what a fact of that kind claims, before its class;
+//   relations: each relation (⊆, ⊄, ⊊, = or ≠) in TeX; member, complete: what a fact of that kind claims, before its class;
 //   problems: the heading for the problems a class's facts are about
 export const SET_TERMS = {
-  relations: { [INCLUSION]: "\\subseteq", [EXCLUSION]: "\\not\\subseteq", "⊊": "\\subsetneq", "=": "=" },
+  relations: { [INCLUSION]: "\\subseteq", [EXCLUSION]: "\\not\\subseteq", "⊊": "\\subsetneq", "=": "=", "≠": "\\neq" },
   member: "In",
   complete: "Complete for",
   problems: "Includes:",
@@ -43,7 +43,7 @@ export const SET_TERMS = {
 // The landscape `id` from its `data` ({classes, problems, relations}), `presets` ([{name, classes}], the first the default)
 // and `terms`, how it words things (SET_TERMS unless its classes aren't sets):
 //   terms, comp_dict, classNames, known, knownSeparations (the exclusions known, from strict inclusions or outright), separations (every
-//   exclusion that follows from what is known), conditionals, problems,
+//   exclusion that follows from what is known), inequalities (A ≠ B, where neither A ⊆ B nor B ⊆ A is known), conditionals, problems,
 //   presets, defaultClasses, and lookups: texName, texClass, texTerms, texRelation, problemNamed, problemFacts, splitAtMentions, matchesSearch
 export function makeLandscape({ id, name, data, presets, terms = SET_TERMS }) {
   const comp_dict = classDict(data.classes);
@@ -61,6 +61,7 @@ export function makeLandscape({ id, name, data, presets, terms = SET_TERMS }) {
     known,
     knownSeparations,
     separations: deriveExclusions(known, knownSeparations, relations.conditionals),
+    inequalities: relations.inequalities ?? [],
     conditionals: relations.conditionals,
     problems,
     presets,
@@ -77,7 +78,7 @@ export function makeLandscape({ id, name, data, presets, terms = SET_TERMS }) {
 
 // TeX for classes and the relations between them, given `texName`, a class's name as TeX, and `texRelations`, each relation's TeX:
 //   texClass("NP") -> "$$\mathsf{NP}$$"
-//   texTerms("P", "NP") -> "\mathsf{P} \subseteq \mathsf{NP}"; a third argument, the relation, is ⊆ (the default), ⊄, ⊊ or =
+//   texTerms("P", "NP") -> "\mathsf{P} \subseteq \mathsf{NP}"; a third argument, the relation, is ⊆ (the default), ⊄, ⊊, = or ≠
 //   texRelation("P", "NP") -> "$$\mathsf{P} \subseteq \mathsf{NP}$$", taking the same arguments
 function texWriters(texName, texRelations) {
   const texTerms = (from, to, relation = INCLUSION) => texName(from) + " " + texRelations[relation] + " " + texName(to);

@@ -45,11 +45,15 @@ export const toolHint = (tool) =>
 
 const lowerFirst = (text) => text.charAt(0).toLowerCase() + text.slice(1);
 
+// whether the chains of inclusions `paths` are known or need the hypotheses
+const provenance = (paths) => (paths.flat().some(isHypotheticalStep) ? " (from your hypotheses)" : " (known)");
+
 // X ⊆ Y, and whether it's known or needs the hypotheses, in TeX by `texRelation` (from the landscape)
-function inclusionClause(from, to, inclusions, texRelation) {
-  const hypothetical = cheapestPath(from, to, inclusions).some(isHypotheticalStep);
-  return texRelation(from, to) + (hypothetical ? " (from your hypotheses)" : " (known)");
-}
+const inclusionClause = (from, to, inclusions, texRelation) => texRelation(from, to) + provenance([cheapestPath(from, to, inclusions)]);
+
+// X = Y, and whether it's known or needs the hypotheses, in TeX by `texRelation`
+const equalityClause = ([a, b], inclusions, texRelation) =>
+  texRelation(a, b, "=") + provenance([cheapestPath(a, b, inclusions), cheapestPath(b, a, inclusions)]);
 
 // X ⊄ Y as assumed, or as known (outright, or from the strict inclusion Y ⊊ X), with why and its source, in TeX by `texRelation`
 function exclusionClause(exclusion, texRelation) {
@@ -59,15 +63,26 @@ function exclusionClause(exclusion, texRelation) {
   return claim + " (" + lowerFirst(exclusion.info) + "; " + exclusion.source + ")";
 }
 
-// A warning for each exclusion X ⊄ Y in `contradictions` (assumed or known), where X ⊆ Y follows from `inclusions` too
+// X ≠ Y as known, with why and its source, in TeX by `texRelation`
+const inequalityClause = ({ classes: [a, b], info, source }, texRelation) => texRelation(a, b, "≠") + " (" + lowerFirst(info) + "; " + source + ")";
+
+// what a contradiction says: X ⊆ Y but X ⊄ Y, for an exclusion, or X = Y but X ≠ Y, for an inequality ({classes})
+const contradictionText = (contradiction, inclusions, texRelation) =>
+  contradiction.classes
+    ? equalityClause(contradiction.classes, inclusions, texRelation) + " but " + inequalityClause(contradiction, texRelation)
+    : inclusionClause(contradiction.from, contradiction.to, inclusions, texRelation) + " but " + exclusionClause(contradiction, texRelation);
+
+const contradictionKey = ({ classes, from, to }) => (classes ? classes.join("≠") : from + EXCLUSION + to);
+
+// A warning for each exclusion X ⊄ Y in `contradictions` (assumed or known) where X ⊆ Y follows from `inclusions` too,
+// and each inequality X ≠ Y in them where X = Y follows
 export const ContradictionWarnings = ({ contradictions, inclusions }) => {
   const { texRelation } = useLandscape();
   return contradictions.length > 0 && (
     <div className="contradictions" role="alert">
-      {contradictions.map((exclusion) => (
-        <div key={exclusion.from + EXCLUSION + exclusion.to}>
-          <b>Contradiction:</b>{" "}
-          <RichText text={inclusionClause(exclusion.from, exclusion.to, inclusions, texRelation) + " but " + exclusionClause(exclusion, texRelation)} />
+      {contradictions.map((contradiction) => (
+        <div key={contradictionKey(contradiction)}>
+          <b>Contradiction:</b> <RichText text={contradictionText(contradiction, inclusions, texRelation)} />
         </div>
       ))}
     </div>
