@@ -42,6 +42,26 @@ function parseHypothesis(text, classNames) {
   return { from, kind, to };
 }
 
+// a probability to three decimal places, as in "0.121"
+const formatProbability = (p) => String(Number(p.toFixed(3)));
+
+// credences ({[id]: {lower, upper}}) on the propositions with ids `ids`, as e.g. "P=NP:0.12,NP=coNP:0-0.146"
+export const credencesParam = (ids) => ({
+  format: (credences) => Object.entries(credences)
+    .map(([id, { lower, upper }]) => id + ":" + (lower === upper ? formatProbability(lower) : formatProbability(lower) + "-" + formatProbability(upper)))
+    .join(SEPARATOR),
+  parse: (param) => Object.fromEntries(param.split(SEPARATOR).map((text) => parseCredence(text, ids)).filter(Boolean)),
+});
+
+// e.g. "P=NP:0.12" -> ["P=NP", {lower: 0.12, upper: 0.12}]; null unless it's a probability, or a range of them, for one of `ids`
+function parseCredence(text, ids) {
+  const [id, value = ""] = text.split(":");
+  const [lower, upper = lower] = value.split("-").map((part) => (part.trim() === "" ? NaN : Number(part)));
+  const isProbability = (p) => p >= 0 && p <= 1; // false for NaN
+  if (!ids.includes(id) || !isProbability(lower) || !isProbability(upper) || lower > upper) return null;
+  return [id, { lower, upper }];
+}
+
 // leaves the parameters `keys` out of the URL, without adding to the history
 export function dropUrlParams(keys) {
   const url = new URL(window.location.href);
