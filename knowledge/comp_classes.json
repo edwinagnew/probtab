@@ -138,7 +138,7 @@
             "formalDefinition":"$$\\mathsf{DTIME}(2^{O(n)})$$: the class of decision problems solved by a Turing machine in time $$2^{cn}$$ for some constant $$c$$.",
             "extraInfos":[
                 "Strictly between P and EXP, by the time hierarchy theorem.",
-                "Not equal to PSPACE ([R. V. Book, Comparing complexity classes, J. Comput. Syst. Sci. 9, 1974](https://doi.org/10.1016/S0022-0000%2874%2980008-5)), though whether either contains the other is open."
+                "Not equal to NP ([R. V. Book, SIAM J. Comput. 1(4), 1972](https://doi.org/10.1137/0201019)) or PSPACE ([R. V. Book, J. Comput. Syst. Sci. 9(2), 1974](https://doi.org/10.1016/S0022-0000%2874%2980008-5)), though whether either contains the other is open in both cases."
             ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:E#e"}
         },
@@ -719,6 +719,11 @@
             {"classes":["PP", "PostBQP"], "complicatedness":3, "info":"$$PostBQP \\subseteq PP$$ by simulating the quantum computation with counting, as for $$BQP \\subseteq PP$$. Conversely, postselection lets a quantum computer compare a PP machine's acceptance probability with $$1/2$$", "source":"[S. Aaronson, Quantum computing, postselection, and probabilistic polynomial-time, Proc. R. Soc. A 461(2063), 2005](https://doi.org/10.1098/rspa.2005.1546)"},
             {"classes":["NEXP", "MIP"], "complicatedness":4, "info":"$$MIP \\subseteq NEXP$$ is easy: guess the provers' strategies (Fortnow-Rompel-Sipser). The converse is the Babai-Fortnow-Lund theorem", "source":"[L. Babai, L. Fortnow and C. Lund, Non-deterministic exponential time has two-prover interactive protocols, Comput. Complexity 1(1), 1991](https://doi.org/10.1007/BF01200056); [L. Fortnow, J. Rompel and M. Sipser, On the power of multi-prover interactive protocols, Structure in Complexity Theory 1988](https://doi.org/10.1109/SCT.1988.5275)"},
             {"classes":["RE", "MIP^*"], "complicatedness":4, "info":"$$MIP^* \\subseteq RE$$ is easy: enumerate strategies of growing dimension. The converse reduces the halting problem to a nonlocal game, via compression of games", "source":"[Z. Ji, A. Natarajan, T. Vidick, J. Wright and H. Yuen, MIP* = RE, arXiv:2001.04383, 2020](https://arxiv.org/abs/2001.04383); [Commun. ACM 64(11), 2021](https://doi.org/10.1145/3485628)"}
+        ],
+        "inequalities":
+        [
+            {"classes":["E", "NP"], "info":"Padding reduces every problem in EXP to one in E, and $$\\mathsf{E} \\subsetneq \\mathsf{EXP}$$, so E isn't closed under polynomial-time reductions, but NP is", "source":"[R. V. Book, On languages accepted in polynomial time, SIAM J. Comput. 1(4), 1972](https://doi.org/10.1137/0201019)"},
+            {"classes":["E", "PSPACE"], "info":"Padding reduces every problem in EXP to one in E, and $$\\mathsf{E} \\subsetneq \\mathsf{EXP}$$, so E isn't closed under polynomial-time reductions, but PSPACE is", "source":"[R. V. Book, Comparing complexity classes, J. Comput. Syst. Sci. 9(2), 1974](https://doi.org/10.1016/S0022-0000(74)80008-5)"}
         ],
         "conditionals":
         [
