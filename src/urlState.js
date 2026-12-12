@@ -15,11 +15,14 @@ export const landscapeParam = {
   parse: (param) => param,
 };
 
-// the ticked classes, among `classNames`
-export const classesParam = (classNames) => ({
-  format: (classes) => classes.join(SEPARATOR),
-  parse: (param) => unique(param.split(SEPARATOR).map((name) => name.trim()).filter((name) => classNames.includes(name))),
+// a list, as e.g. "P,NP,BQP", of the items `isItem` accepts, each once
+export const listParam = (isItem) => ({
+  format: (items) => items.join(SEPARATOR),
+  parse: (param) => unique(param.split(SEPARATOR).map((item) => item.trim()).filter(isItem)),
 });
+
+// the ticked classes, among `classNames`
+export const classesParam = (classNames) => listParam((name) => classNames.includes(name));
 
 // a switch that's on, as "1"; it's left out of the URL when it's off (see useUrlParam)
 export const flagParam = {
@@ -45,20 +48,20 @@ function parseHypothesis(text, classNames) {
 // a probability to three decimal places, as in "0.121"
 const formatProbability = (p) => String(Number(p.toFixed(3)));
 
-// credences ({[id]: {lower, upper}}) on the propositions with ids `ids`, as e.g. "P=NP:0.12,NP=coNP:0-0.146"
-export const credencesParam = (ids) => ({
+// credences ({[id]: {lower, upper}}) on propositions with ids `isId` accepts, as e.g. "P=NP:0.12,NP=coNP:0-0.146"
+export const credencesParam = (isId) => ({
   format: (credences) => Object.entries(credences)
     .map(([id, { lower, upper }]) => id + ":" + (lower === upper ? formatProbability(lower) : formatProbability(lower) + "-" + formatProbability(upper)))
     .join(SEPARATOR),
-  parse: (param) => Object.fromEntries(param.split(SEPARATOR).map((text) => parseCredence(text, ids)).filter(Boolean)),
+  parse: (param) => Object.fromEntries(param.split(SEPARATOR).map((text) => parseCredence(text, isId)).filter(Boolean)),
 });
 
-// e.g. "P=NP:0.12" -> ["P=NP", {lower: 0.12, upper: 0.12}]; null unless it's a probability, or a range of them, for one of `ids`
-function parseCredence(text, ids) {
+// e.g. "P=NP:0.12" -> ["P=NP", {lower: 0.12, upper: 0.12}]; null unless it's a probability, or a range of them, for an id `isId` accepts
+function parseCredence(text, isId) {
   const [id, value = ""] = text.split(":");
   const [lower, upper = lower] = value.split("-").map((part) => (part.trim() === "" ? NaN : Number(part)));
   const isProbability = (p) => p >= 0 && p <= 1; // false for NaN
-  if (!ids.includes(id) || !isProbability(lower) || !isProbability(upper) || lower > upper) return null;
+  if (!isId(id) || !isProbability(lower) || !isProbability(upper) || lower > upper) return null;
   return [id, { lower, upper }];
 }
 
