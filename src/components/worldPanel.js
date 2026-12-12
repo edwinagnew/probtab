@@ -13,18 +13,22 @@ import "../styles/world_styles.css";
 // It stays mounted once opened, so that its graph keeps its layout while it's closed.
 export const WorldPanel = ({ world, tickedNodes, onTick, graphRef, layoutKey, onClose }) => (
   <aside className="world-panel" aria-label="Hypotheses">
-    <GraphCaption title="Hypotheses" subtitle={toolHint(world.tool)} />
-    <div className="world-tools">
-      <HypothesisTools tool={world.tool} onChange={world.setTool} />
-    </div>
-    <button className="world-close" title="Close the conditional world" aria-label="Close the conditional world" onClick={onClose}>×</button>
+    <header className="world-header">
+      <div className="world-tools">
+        <HypothesisTools tool={world.tool} onChange={world.setTool} />
+      </div>
+      <GraphCaption title="Hypotheses" subtitle={toolHint(world.tool)} />
+      <button className="world-close" title="Close the conditional world" aria-label="Close the conditional world" onClick={onClose}>×</button>
+    </header>
 
-    <ClassGraphComp tickedNodes={tickedNodes} onTick={onTick} inclusions={known} graphRef={graphRef} layoutKey={layoutKey}
-      extraEdges={world.hypothesisEdges} onDrawEdge={world.drawHypothesis} />
+    <div className="world-graph">
+      <ClassGraphComp tickedNodes={tickedNodes} onTick={onTick} inclusions={known} graphRef={graphRef} layoutKey={layoutKey}
+        extraEdges={world.hypothesisEdges} onDrawEdge={world.drawHypothesis} />
 
-    <div className="world-footer">
-      <Button variant="outline-secondary" size="sm" onClick={world.clearHypotheses}>Clear hypotheses</Button>
-      {world.hiddenHypotheses.length > 0 && <HypothesisList label="Also assuming:" hypotheses={world.hiddenHypotheses} />}
+      <div className="world-footer">
+        <Button variant="outline-danger" size="sm" className="world-clear" onClick={world.clearHypotheses}>Clear hypotheses</Button>
+        {world.hiddenHypotheses.length > 0 && <HypothesisList label="Also assuming:" hypotheses={world.hiddenHypotheses} />}
+      </div>
     </div>
   </aside>
 );

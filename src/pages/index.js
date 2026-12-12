@@ -63,15 +63,19 @@ const IndexPage = () => {
 
           <div className="inspect-stage" onTransitionEnd={fitOnceSettled}>
             {isWorldOpen && (
-              <>
+              <header className="world-header">
                 <GraphCaption title="Implications"/>
+              </header>
+            )}
+            <div className="world-graph">
+              {isWorldOpen && (
                 <div className="world-contradictions">
                   <ContradictionWarnings contradictions={world.contradictions} inclusions={world.inclusions}/>
                 </div>
-              </>
-            )}
-            <ClassGraphComp tickedNodes={tickedNodes} onTick={changeTicked} inclusions={world.inclusions} exclusions={world.exclusions}
-              graphRef={graphRef} layoutKey={layoutKey}/>
+              )}
+              <ClassGraphComp tickedNodes={tickedNodes} onTick={changeTicked} inclusions={world.inclusions} exclusions={world.exclusions}
+                graphRef={graphRef} layoutKey={layoutKey}/>
+            </div>
           </div>
 
           <div className="inspect-controls">
