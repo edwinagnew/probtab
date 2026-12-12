@@ -7,7 +7,7 @@ import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 import Tooltip from 'react-bootstrap/Tooltip';
 import { InlineTex } from 'react-tex';
 
-import { comp_dict, texName, matchesSearch } from '../classes';
+import { useLandscape } from '../landscapes';
 
 
 
@@ -16,6 +16,7 @@ import "../styles/form_styles.css"
 
 export const CheckFormComp = ({ ticked, changeFunc }) => {
   const [searchQuery, setSearchQuery] = useState('');
+  const { comp_dict, matchesSearch } = useLandscape();
 
   const filteredKeys = Object.keys(comp_dict).filter((cls) => matchesSearch(cls, searchQuery));
 
@@ -72,7 +73,7 @@ export const CheckFormComp = ({ ticked, changeFunc }) => {
 //a class's name, previewing its description on hover as the graph does
 const ClassLabel = ({ name, shortDescription }) => (
   <OverlayTrigger placement="right" delay={{ show: 200, hide: 0 }} overlay={<Tooltip>{shortDescription}</Tooltip>}>
-    <span><InlineTex texContent={"$$" + texName(name) + "$$"} /></span>
+    <span><InlineTex texContent={useLandscape().texClass(name)} /></span>
   </OverlayTrigger>
 );
 

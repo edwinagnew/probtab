@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'vis-network/styles/vis-network.css';
@@ -9,16 +9,17 @@ import '../styles/panel_styles.css';
 import Form from 'react-bootstrap/Form';
 
 import { useConditionalWorld } from "../conditionalWorld";
+import { DEFAULT_LANDSCAPE, LandscapeContext, landscapeWithId, useLandscape } from "../landscapes";
 
 import { CheckFormComp, useTickedClasses } from "../components/checkForm";
 import { ClassGraphComp } from "../components/classGraph";
 import { ControlButtonComp } from "../components/controlPanel";
 import { ContradictionWarnings, GraphCaption } from "../components/hypotheses";
+import { LandscapeSelect } from "../components/landscapeSelect";
 import { NavComp } from "../components/mainNav";
 import { PresetsComp } from "../components/presets";
 import { WorldPanel } from "../components/worldPanel";
-import { DEFAULT_CLASSES } from "../presets";
-import { useUrlParam, classesParam, flagParam } from "../urlState";
+import { useUrlParam, dropUrlParams, classesParam, flagParam, landscapeParam } from "../urlState";
 import { recentreGraph } from "../utils";
 
 // whether `value` has ever been true
@@ -28,17 +29,37 @@ function useHasBeenTrue(value) {
   return hasBeen;
 }
 
-// The known classes and the relations between them. With the conditional world open, hypotheses
-// are drawn on a panel beside the controls, and the main graph, to its right, shows what follows from them.
+// The landscape chosen (kept in the URL as landscape=, unless it's the default), shown afresh whenever
+// it changes: its classes and hypotheses mean nothing in another landscape, so they're dropped.
 const IndexPage = () => {
+  const [landscapeId, setLandscapeId] = useState(DEFAULT_LANDSCAPE.id);
+  useUrlParam("landscape", landscapeId === DEFAULT_LANDSCAPE.id ? null : landscapeId, setLandscapeId, landscapeParam);
+  const landscape = landscapeWithId(landscapeId) ?? DEFAULT_LANDSCAPE;
+
+  const chooseLandscape = (id) => {
+    dropUrlParams(["classes", "hypotheses"]);
+    setLandscapeId(id);
+  };
+
+  return (
+    <LandscapeContext.Provider value={landscape}>
+      <Inspect key={landscape.id} onChooseLandscape={chooseLandscape}/>
+    </LandscapeContext.Provider>
+  );
+};
+
+// The landscape's classes and the relations between them. With the conditional world open, hypotheses
+// are drawn on a panel beside the controls, and the main graph, to its right, shows what follows from them.
+const Inspect = ({ onChooseLandscape }) => {
 
   const graphRef = useRef();
   const hypothesisGraphRef = useRef();
+  const { classNames, defaultClasses } = useLandscape();
 
   const [layoutKey, setLayoutKey] = useState(0);
-  const [tickedNodes, changeTicked, setTickedNodes] = useTickedClasses(DEFAULT_CLASSES);
+  const [tickedNodes, changeTicked, setTickedNodes] = useTickedClasses(defaultClasses);
   const [isWorldOpen, setWorldOpen] = useState(false);
-  useUrlParam("classes", tickedNodes, setTickedNodes, classesParam);
+  useUrlParam("classes", tickedNodes, setTickedNodes, useMemo(() => classesParam(classNames), [classNames]));
   useUrlParam("world", isWorldOpen || null, setWorldOpen, flagParam);
   const world = useConditionalWorld(tickedNodes, isWorldOpen);
   const hasOpenedWorld = useHasBeenTrue(isWorldOpen);
@@ -82,6 +103,7 @@ const IndexPage = () => {
             <ControlButtonComp graphRef={graphRef} onResetLayout={() => setLayoutKey((key) => key + 1)}>
               <Form.Check type="switch" id="conditional-world" className="world-switch" label="Conditional world" checked={isWorldOpen} onChange={(event) => setWorldOpen(event.target.checked)} />
             </ControlButtonComp>
+            <LandscapeSelect onChoose={onChooseLandscape}/>
             <PresetsComp onChoose={setTickedNodes}/>
             <CheckFormComp ticked={tickedNodes} changeFunc={changeTicked}/>
           </div>

@@ -1,9 +1,11 @@
-import comp_json from "../knowledge/comp_classes.json";
-import { knownInclusions, knownExclusions } from "./relations";
+// A landscape's classes, problems and relations, read from its JSON (see landscapes.js),
+// with the lookups the components use.
+
+import { INCLUSION, EXCLUSION, knownInclusions, knownExclusions } from "./relations";
 import { problemFacts } from "./problems";
 
-//comp_dict is a dictionary with comp classes as keys and other info as values
-export const comp_dict = comp_json.classes.reduce((dict, cls) => {
+// comp_dict is a dictionary with comp classes as keys and other info as values
+const classDict = (classes) => classes.reduce((dict, cls) => {
   const {
     name,
     shortDescription = "",
@@ -28,17 +30,50 @@ export const comp_dict = comp_json.classes.reduce((dict, cls) => {
   return dict;
 }, {});
 
-export const classNames = Object.keys(comp_dict);
+// The landscape `id` from its `data` ({classes, problems, relations}) and `presets` ([{name, classes}], the first the default):
+//   comp_dict, classNames, known, knownSeparations (the exclusions known from strict inclusions), conditionals, problems,
+//   presets, defaultClasses, and lookups: texName, texClass, texTerms, texRelation, problemNamed, problemFacts, splitAtMentions, matchesSearch
+export function makeLandscape({ id, name, data, presets }) {
+  const comp_dict = classDict(data.classes);
+  const { problems, relations } = data;
+  // a class's name as TeX, e.g. "\\mathsf{P^{\\#P}}"
+  const texName = (cls) => "\\mathsf{" + comp_dict[cls].tex + "}";
+  const landscape = {
+    id,
+    name,
+    comp_dict,
+    classNames: Object.keys(comp_dict),
+    known: knownInclusions(relations),
+    knownSeparations: knownExclusions(relations),
+    conditionals: relations.conditionals,
+    problems,
+    presets,
+    defaultClasses: presets[0].classes,
+    ...texWriters(texName),
+    problemNamed: (problemName) => problems.find((problem) => problem.name === problemName),
+    problemFacts: (cls) => problemFacts(problems, cls),
+  };
+  const mentions = classMentions(comp_dict);
+  landscape.splitAtMentions = (text, exclude) => splitAtMentions(mentions, text, exclude);
+  landscape.matchesSearch = (cls, query) => matchesSearch(landscape, cls, query);
+  return landscape;
+}
 
-// a class's name as TeX, e.g. "\\mathsf{P^{\\#P}}"
-export const texName = (name) => "\\mathsf{" + comp_dict[name].tex + "}";
+const TEX_RELATIONS = { [INCLUSION]: "\\subseteq", [EXCLUSION]: "\\not\\subseteq", "⊊": "\\subsetneq", "=": "=" };
 
-export const known = knownInclusions(comp_json.relations);
-
-// the exclusions known from strict inclusions
-export const knownSeparations = knownExclusions(comp_json.relations);
-
-export const conditionals = comp_json.relations.conditionals;
+// TeX for classes and the relations between them, given `texName`, a class's name as TeX:
+//   texClass("NP") -> "$$\mathsf{NP}$$"
+//   texTerms("P", "NP") -> "\mathsf{P} \subseteq \mathsf{NP}"; a third argument, the relation, is ⊆ (the default), ⊄, ⊊ or =
+//   texRelation("P", "NP") -> "$$\mathsf{P} \subseteq \mathsf{NP}$$", taking the same arguments
+function texWriters(texName) {
+  const texTerms = (from, to, relation = INCLUSION) => texName(from) + " " + TEX_RELATIONS[relation] + " " + texName(to);
+  return {
+    texName,
+    texClass: (name) => "$$" + texName(name) + "$$",
+    texTerms,
+    texRelation: (from, to, relation) => "$$" + texTerms(from, to, relation) + "$$",
+  };
+}
 
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -47,11 +82,18 @@ const wordsPattern = (forms) =>
   new RegExp("(?<![A-Za-z0-9])(" + [...forms].sort((a, b) => b.length - a.length).map(escapeRegExp).join("|") + ")(?![A-Za-z0-9])", "g");
 
 // how a class can be written: its name, its TeX, and its name without TeX markup ("MIP*" for "MIP^*")
-const forms = (name) => [name, comp_dict[name].tex, name.replace(/[\^{}]/g, "")];
-const classOfForm = new Map(classNames.flatMap((name) => forms(name).map((form) => [form, name])));
-const plainPattern = wordsPattern(classOfForm.keys());
-// in TeX, one-letter names (L, P, R) are usually variables, e.g. "x \in L"
-const texPattern = wordsPattern([...classOfForm.keys()].filter((form) => form.length > 1));
+const forms = (comp_dict, name) => [name, comp_dict[name].tex, name.replace(/[\^{}]/g, "")];
+
+// How the classes in `comp_dict` are mentioned in text: {classOfForm, plainPattern, texPattern}
+function classMentions(comp_dict) {
+  const classOfForm = new Map(Object.keys(comp_dict).flatMap((name) => forms(comp_dict, name).map((form) => [form, name])));
+  return {
+    classOfForm,
+    plainPattern: wordsPattern(classOfForm.keys()),
+    // in TeX, one-letter names (L, P, R) are usually variables, e.g. "x \in L"
+    texPattern: wordsPattern([...classOfForm.keys()].filter((form) => form.length > 1)),
+  };
+}
 
 // a description's pieces: TeX ($$...$$), links ([text](url)), and plain text between them
 const TOKENS = /\$\$[\s\S]*?\$\$|\[[^[\]]+\]\([^)\s]*\)|[^$[]+|[$[]/g;
@@ -59,7 +101,7 @@ const TOKENS = /\$\$[\s\S]*?\$\$|\[[^[\]]+\]\([^)\s]*\)|[^$[]+|[$[]/g;
 // Splits a description just after the first mention of each class not in `exclude`
 // (after the whole formula, for a mention in TeX), e.g.
 // "Along with NP, forms..." -> [{text: "Along with NP", mention: "NP"}, {text: ", forms..."}]
-export function splitAtMentions(text, exclude = []) {
+function splitAtMentions({ classOfForm, plainPattern, texPattern }, text, exclude = []) {
   const seen = new Set(exclude);
   const parts = [];
   let current = "";
@@ -92,9 +134,9 @@ export function splitAtMentions(text, exclude = []) {
 }
 
 // whether a class matches a search: by name, description, family, or the problems recorded in it ("SAT" finds NP)
-export function matchesSearch(name, query) {
+function matchesSearch({ comp_dict, problemFacts }, name, query) {
   const cls = comp_dict[name];
   const problems = problemFacts(name).map(({ problem }) => problem.name + " " + problem.shortDescription);
-  const text = [...forms(name), cls.shortDescription, cls.informalDefinition, cls.family, ...problems].join(" ");
+  const text = [...forms(comp_dict, name), cls.shortDescription, cls.informalDefinition, cls.family, ...problems].join(" ");
   return text.toLowerCase().includes(query.trim().toLowerCase());
 }

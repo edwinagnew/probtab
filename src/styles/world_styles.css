@@ -95,6 +95,11 @@
   margin: 0 10px;
 }
 
+.inspect-controls .landscape-select {
+  width: auto;
+  margin: 0 10px 6px;
+}
+
 .inspect-controls .checkbox-container {
   margin-top: 0; /* just under the presets */
 }

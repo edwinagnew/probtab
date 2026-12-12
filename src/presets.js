@@ -1,9 +1,7 @@
-// Ready-made selections of classes for the class picker.
+// Ready-made selections of classes for the class picker, for each landscape; the first is its default.
 
-export const DEFAULT_CLASSES = ["P", "NP", "BPP", "PSPACE"];
-
-export const PRESETS = [
-  { name: "Default", classes: DEFAULT_CLASSES },
+export const BOOLEAN_PRESETS = [
+  { name: "Default", classes: ["P", "NP", "BPP", "PSPACE"] },
   { name: "P vs NP", classes: ["P", "NP", "coNP", "PH", "PSPACE"] },
   { name: "Randomness", classes: ["P", "ZPP", "RP", "coRP", "BPP", "PP"] },
   { name: "Quantum", classes: ["P", "BPP", "BQP", "QMA", "PP", "PostBQP", "PSPACE"] },

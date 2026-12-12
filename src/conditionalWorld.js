@@ -3,7 +3,7 @@
 
 import { useMemo, useState } from "react";
 
-import { known, knownSeparations, conditionals } from "./classes";
+import { useLandscape } from "./landscapes";
 import { INCLUSION, EXCLUSION, assumed, deriveInclusions, deriveExclusions, contradictions } from "./relations";
 import { edgeId } from "./graphEdges";
 import { hypothesisColour } from "./utils";
@@ -12,14 +12,14 @@ import { useUrlParam, hypothesesParam } from "./urlState";
 // the tool that drags classes around instead of drawing hypotheses
 export const MOVE = "move";
 
-// what is known, with no hypotheses applied
-const KNOWN_WORLD = { inclusions: known, exclusions: [], contradictions: [] };
+// what is known in a landscape, with no hypotheses applied
+const knownWorld = ({ known }) => ({ inclusions: known, exclusions: [], contradictions: [] });
 
 const ofKind = (kind) => (hypothesis) => hypothesis.kind === kind;
 
-// The inclusions and exclusions that follow from `hypotheses` and what is known, and the
+// The inclusions and exclusions that follow from `hypotheses` and what is known in the landscape, and the
 // exclusions (assumed or known) that the inclusions contradict
-function consequences(hypotheses) {
+function consequences(hypotheses, { known, knownSeparations, conditionals }) {
     const inclusions = deriveInclusions(known, hypotheses.filter(ofKind(INCLUSION)), conditionals);
     // known exclusions first, so that those that are known are explained as known
     const assumedExclusions = [...knownSeparations, ...hypotheses.filter(ofKind(EXCLUSION)).map(assumed)];
@@ -44,7 +44,7 @@ const hypothesisEdge = ({ from, kind, to }) => (
     { id: "hypothesis" + edgeId(from, to), from, to, color: hypothesisColour(kind), arrowEnds: ["to"], dashes: true, slashed: kind === EXCLUSION }
 );
 
-// The hypotheses, the tool drawing them (⊆, ⊄ or MOVE), and what follows, among the ticked classes.
+// The hypotheses, the tool drawing them (⊆, ⊄ or MOVE), and what follows, among the ticked classes of the landscape shown.
 // While `isApplied` is false the hypotheses are kept but don't apply, and like no hypotheses at all,
 // they're left out of the URL.
 // Returns:
@@ -56,9 +56,11 @@ const hypothesisEdge = ({ from, kind, to }) => (
 export function useConditionalWorld(tickedNodes, isApplied = true) {
     const [hypotheses, setHypotheses] = useState([]);
     const [tool, setTool] = useState(INCLUSION);
-    useUrlParam("hypotheses", isApplied && hypotheses.length > 0 ? hypotheses : null, setHypotheses, hypothesesParam);
+    const landscape = useLandscape();
+    const param = useMemo(() => hypothesesParam(landscape.classNames), [landscape]);
+    useUrlParam("hypotheses", isApplied && hypotheses.length > 0 ? hypotheses : null, setHypotheses, param);
 
-    const world = useMemo(() => (isApplied ? consequences(hypotheses) : KNOWN_WORLD), [isApplied, hypotheses]);
+    const world = useMemo(() => (isApplied ? consequences(hypotheses, landscape) : knownWorld(landscape)), [isApplied, hypotheses, landscape]);
     const hypothesisEdges = useMemo(() => hypotheses.filter(isShownAmong(tickedNodes)).map(hypothesisEdge), [hypotheses, tickedNodes]);
     const isShown = isShownAmong(tickedNodes);
 

@@ -3,18 +3,23 @@
 
 import { useEffect, useRef } from "react";
 
-import { classNames } from "./classes";
 import { INCLUSION, EXCLUSION } from "./relations";
 
 const SEPARATOR = ",";
 
-const known = (name) => classNames.includes(name);
 const unique = (items, key = (item) => item) => items.filter((item, i) => items.findIndex((other) => key(other) === key(item)) === i);
 
-export const classesParam = {
-  format: (classes) => classes.join(SEPARATOR),
-  parse: (param) => unique(param.split(SEPARATOR).map((name) => name.trim()).filter(known)),
+// a landscape's id; the default landscape is left out of the URL (see useUrlParam)
+export const landscapeParam = {
+  format: (id) => id,
+  parse: (param) => param,
 };
+
+// the ticked classes, among `classNames`
+export const classesParam = (classNames) => ({
+  format: (classes) => classes.join(SEPARATOR),
+  parse: (param) => unique(param.split(SEPARATOR).map((name) => name.trim()).filter((name) => classNames.includes(name))),
+});
 
 // a switch that's on, as "1"; it's left out of the URL when it's off (see useUrlParam)
 export const flagParam = {
@@ -22,19 +27,26 @@ export const flagParam = {
   parse: (param) => param === "1",
 };
 
-// hypotheses as e.g. "NP⊆P,P⊄NC", at most one for each ordered pair of classes
-export const hypothesesParam = {
+// hypotheses as e.g. "NP⊆P,P⊄NC", at most one for each ordered pair of classes among `classNames`
+export const hypothesesParam = (classNames) => ({
   format: (hypotheses) => hypotheses.map(({ from, kind, to }) => from + kind + to).join(SEPARATOR),
-  parse: (param) => unique(param.split(SEPARATOR).map(parseHypothesis).filter(Boolean), ({ from, to }) => JSON.stringify([from, to])),
-};
+  parse: (param) => unique(param.split(SEPARATOR).map((text) => parseHypothesis(text, classNames)).filter(Boolean), ({ from, to }) => JSON.stringify([from, to])),
+});
 
-// e.g. "NP⊆P" -> {from: "NP", kind: "⊆", to: "P"}; null unless it relates two different known classes
-function parseHypothesis(text) {
+// e.g. "NP⊆P" -> {from: "NP", kind: "⊆", to: "P"}; null unless it relates two different classes among `classNames`
+function parseHypothesis(text, classNames) {
   const kind = [INCLUSION, EXCLUSION].find((symbol) => text.includes(symbol));
   const names = kind ? text.split(kind).map((name) => name.trim()) : [];
-  if (names.length !== 2 || !names.every(known) || names[0] === names[1]) return null;
+  if (names.length !== 2 || !names.every((name) => classNames.includes(name)) || names[0] === names[1]) return null;
   const [from, to] = names;
   return { from, kind, to };
+}
+
+// leaves the parameters `keys` out of the URL, without adding to the history
+export function dropUrlParams(keys) {
+  const url = new URL(window.location.href);
+  keys.forEach((key) => url.searchParams.delete(key));
+  window.history.replaceState(window.history.state, "", url);
 }
 
 // Once the page has loaded, restores `value` from the URL parameter `key` if there is one;

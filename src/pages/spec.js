@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useMemo, useState, useRef } from "react";
 
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'vis-network/styles/vis-network.css';
@@ -9,7 +9,7 @@ import '../styles/spec_styles.css';
 
 import Button from 'react-bootstrap/Button';
 
-import { known } from "../classes";
+import { useLandscape } from "../landscapes";
 import { useConditionalWorld } from "../conditionalWorld";
 
 import { CheckFormComp, useTickedClasses } from "../components/checkForm";
@@ -29,7 +29,8 @@ const SpecPage = () => {
 
     const [tickedNodes, changeTicked, setTickedNodes] = useTickedClasses(["P", "NP", "BPP", "PSPACE", "EXP"]); //these are the default selected nodes for now
     const [layoutKey, setLayoutKey] = useState(0);
-    useUrlParam("classes", tickedNodes, setTickedNodes, classesParam);
+    const { known, classNames } = useLandscape();
+    useUrlParam("classes", tickedNodes, setTickedNodes, useMemo(() => classesParam(classNames), [classNames]));
     const world = useConditionalWorld(tickedNodes);
 
     return (

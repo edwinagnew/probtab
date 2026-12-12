@@ -2,21 +2,17 @@
 // for the zoomed-in view of a class: an Euler diagram of chosen smaller classes
 // inside it, each problem in exactly the classes it's known to be in.
 
-import comp_json from "../knowledge/comp_classes.json";
 import { reachability } from "./relations";
 
-// each with name, shortDescription, description, examples ({yes, no}: a simple instance of each, and maybe
+// A landscape's `problems` are each with name, shortDescription, description, examples ({yes, no}: a simple instance of each, and maybe
 // yesGraph, noGraph: drawings of them, as smallGraph.js takes, maybe directed and with labelled vertices) and facts ({class, kind: "member" | "complete", source, info})
-export const problems = comp_json.problems;
-
-export const problemNamed = (name) => problems.find((problem) => problem.name === name);
 
 // whether `problem` is known to be in class `name`, given `holds` from reachability()
 const isIn = (problem, name, holds) => problem.facts.some((fact) => holds(fact.class, name));
 
-// The classes known to be strictly inside class `name` that some problem is known to be in:
+// The classes known to be strictly inside class `name` that one of `problems` is known to be in:
 // the smaller classes a zoomed-in view of `name` can show.
-export function subclassesWithProblems(name, classNames, inclusions) {
+export function subclassesWithProblems(name, { classNames, problems }, inclusions) {
   const holds = reachability(inclusions);
   return classNames.filter(
     (other) => holds(other, name) && !holds(name, other) && problems.some((problem) => isIn(problem, other, holds))
@@ -31,7 +27,7 @@ export function subclassesWithProblems(name, classNames, inclusions) {
 //     `shapes` its shapes' indices, and `more` the problems also known to be in a smaller class that isn't shown
 //     (e.g. SAT, inside PSPACE with only P shown). Only zones with problems in them are listed.
 // A problem complete for a class goes with the class rather than its zone, if it's in no other shape.
-export function problemZones(name, inclusions, shown) {
+export function problemZones(name, problems, inclusions, shown) {
   const holds = reachability(inclusions);
   const inside = (a, b) => holds(a, b) && !holds(b, a); // a ⊆ b is known, and a = b isn't
   const groups = equalGroups(shown, holds);
@@ -72,6 +68,6 @@ function equalGroups(names, holds) {
 }
 
 // the facts recorded directly about class `name`, with their problems: [{problem, fact}]
-export function problemFacts(name) {
+export function problemFacts(problems, name) {
   return problems.flatMap((problem) => problem.facts.filter((fact) => fact.class === name).map((fact) => ({ problem, fact })));
 }

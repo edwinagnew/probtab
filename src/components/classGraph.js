@@ -5,14 +5,13 @@ import { InlineTex } from "react-tex";
 import { EDGE_COLOUR, HYPOTHETICAL_INCLUSION_COLOUR, HYPOTHETICAL_EXCLUSION_COLOUR, recentreGraph } from "../utils";
 import { drawArrowheads, drawSlashes } from "../arrowheads";
 import { edgeCurves, curveParallelEdges } from "../edgeCurves";
-import { comp_dict, classNames, texName } from "../classes";
-import { problemNamed } from "../problems";
+import { useLandscape } from "../landscapes";
 import { texNode, NODE_FONT } from "../texNode";
 import { dotGridDrawer } from "../dotGrid";
 import { graphEdges, separationEdges, graphLevels } from "../graphEdges";
 import { EXCLUSION } from "../relations";
 
-import { ClassDetails, ProblemDetails, EdgeDetails, texRelation } from "./details";
+import { ClassDetails, ProblemDetails, EdgeDetails } from "./details";
 import { ClassZoomComp } from "./classZoom";
 import { Popup, usePopups } from "./popup";
 import Button from "react-bootstrap/Button";
@@ -35,8 +34,8 @@ const hideTooltip = () => {
   for (const tooltip of document.getElementsByClassName("vis-tooltip")) tooltip.style.visibility = "hidden";
 };
 
-// a vis-network node for a class, labelled in TeX
-const classNode = (name, level) => ({ id: name, ...texNode(comp_dict[name].tex), title: comp_dict[name].shortDescription, level });
+// a vis-network node for a class in `comp_dict`, labelled in TeX
+const classNode = (name, level, comp_dict) => ({ id: name, ...texNode(comp_dict[name].tex), title: comp_dict[name].shortDescription, level });
 
 // a vis-network edge for an edge from graphEdges
 const drawnEdge = ({ id, from, to, isEquality, isHypothetical }) => ({
@@ -89,10 +88,11 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, exclusions = N
   const [curves, setCurves] = useState({}); //edge id -> curve, for edges that would pass behind a node
   const { windows, open, close, closeAll, closeTab, selectTab, focus, closeTabsWhere, closeFront } = usePopups();
   const fontLoaded = useFontLoaded(NODE_FONT);
+  const { comp_dict, classNames, texClass, texRelation, problemNamed } = useLandscape();
 
-  const tickedClasses = useMemo(() => classNames.filter((name) => tickedNodes.includes(name)), [tickedNodes]);
-  const edges = useMemo(() => graphEdges(classNames, tickedClasses, inclusions), [tickedClasses, inclusions]);
-  const separations = useMemo(() => separationEdges(classNames, tickedClasses, inclusions, exclusions), [tickedClasses, inclusions, exclusions]);
+  const tickedClasses = useMemo(() => classNames.filter((name) => tickedNodes.includes(name)), [classNames, tickedNodes]);
+  const edges = useMemo(() => graphEdges(classNames, tickedClasses, inclusions), [classNames, tickedClasses, inclusions]);
+  const separations = useMemo(() => separationEdges(classNames, tickedClasses, inclusions, exclusions), [classNames, tickedClasses, inclusions, exclusions]);
   //edge id -> the classes it joins and why it holds
   const edgeDict = useMemo(() => Object.fromEntries([...edges, ...separations].map((edge) => [edge.id, edge])), [edges, separations]);
 
@@ -109,9 +109,9 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, exclusions = N
 
   //the ticked classes and the relevant edges between them, as vis-network draws them
   const graph = useMemo(() => ({
-    nodes: tickedClasses.map((name) => classNode(name, levels.get(name))),
+    nodes: tickedClasses.map((name) => classNode(name, levels.get(name), comp_dict)),
     edges: curveParallelEdges([...edges.map(drawnEdge), ...separations.map(drawnSeparation), ...extraEdges]),
-  }), [tickedClasses, levels, edges, separations, extraEdges]);
+  }), [tickedClasses, levels, edges, separations, extraEdges, comp_dict]);
 
   //a class mentioned in a description: adds it to the graph, or opens it if it's there
   const showMentioned = (name, point) => {
@@ -169,9 +169,9 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, exclusions = N
   const popupContents = ({ kind, key }) => {
     switch (kind) {
       case "class":
-        return [<InlineTex texContent={"$$" + texName(key) + "$$"} />, <ClassDetails name={key} ticked={tickedNodes} onMention={showMentioned} open={open} />];
+        return [<InlineTex texContent={texClass(key)} />, <ClassDetails name={key} ticked={tickedNodes} onMention={showMentioned} open={open} />];
       case "zoom":
-        return [<>Inside <InlineTex texContent={"$$" + texName(key) + "$$"} /></>, <ClassZoomComp name={key} inclusions={inclusions} ticked={tickedNodes} open={open} />];
+        return [<>Inside <InlineTex texContent={texClass(key)} /></>, <ClassZoomComp name={key} inclusions={inclusions} ticked={tickedNodes} open={open} />];
       case "problem":
         return [problemNamed(key).name, <ProblemDetails problem={problemNamed(key)} />];
       case "edge": {

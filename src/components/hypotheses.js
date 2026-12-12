@@ -9,7 +9,8 @@ import ToggleButtonGroup from "react-bootstrap/ToggleButtonGroup";
 import { INCLUSION, EXCLUSION, cheapestPath, isHypotheticalStep } from "../relations";
 import { MOVE } from "../conditionalWorld";
 import { hypothesisColour } from "../utils";
-import { RichText, texRelation } from "./details";
+import { useLandscape } from "../landscapes";
+import { RichText } from "./details";
 
 import "../styles/hypotheses_styles.css";
 
@@ -66,28 +67,30 @@ export const HypothesisList = ({ label, hypotheses, onRemove }) => (
 
 const lowerFirst = (text) => text.charAt(0).toLowerCase() + text.slice(1);
 
-// X ⊆ Y, and whether it's known or needs the hypotheses
-function inclusionClause(from, to, inclusions) {
+// X ⊆ Y, and whether it's known or needs the hypotheses, in TeX by `texRelation` (from the landscape)
+function inclusionClause(from, to, inclusions, texRelation) {
   const hypothetical = cheapestPath(from, to, inclusions).some(isHypotheticalStep);
   return texRelation(from, to) + (hypothetical ? " (from your hypotheses)" : " (known)");
 }
 
-// X ⊄ Y as assumed, or as the strict inclusion Y ⊊ X it's known from, with why and its source
-function exclusionClause(exclusion) {
+// X ⊄ Y as assumed, or as the strict inclusion Y ⊊ X it's known from, with why and its source, in TeX by `texRelation`
+function exclusionClause(exclusion, texRelation) {
   const strict = exclusion.strictInclusion;
   if (!strict) return texRelation(exclusion.from, exclusion.to, EXCLUSION) + " (your hypothesis)";
   return texRelation(strict.from, strict.to, "⊊") + " (" + lowerFirst(exclusion.info) + "; " + exclusion.source + ")";
 }
 
 // A warning for each exclusion X ⊄ Y in `contradictions` (assumed or known), where X ⊆ Y follows from `inclusions` too
-export const ContradictionWarnings = ({ contradictions, inclusions }) =>
-  contradictions.length > 0 && (
+export const ContradictionWarnings = ({ contradictions, inclusions }) => {
+  const { texRelation } = useLandscape();
+  return contradictions.length > 0 && (
     <div className="contradictions" role="alert">
       {contradictions.map((exclusion) => (
         <div key={exclusion.from + EXCLUSION + exclusion.to}>
           <b>Contradiction:</b>{" "}
-          <RichText text={inclusionClause(exclusion.from, exclusion.to, inclusions) + " but " + exclusionClause(exclusion)} />
+          <RichText text={inclusionClause(exclusion.from, exclusion.to, inclusions, texRelation) + " but " + exclusionClause(exclusion, texRelation)} />
         </div>
       ))}
     </div>
   );
+};

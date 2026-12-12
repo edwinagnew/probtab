@@ -7,23 +7,12 @@ import { InlineTex } from 'react-tex';
 import Accordion from 'react-bootstrap/Accordion';
 import Button from 'react-bootstrap/Button';
 
-import { comp_dict, texName, splitAtMentions } from '../classes';
 import { HYPOTHETICAL_INCLUSION_COLOUR, HYPOTHETICAL_EXCLUSION_COLOUR } from "../utils";
 import { INCLUSION, EXCLUSION } from "../relations";
-import { problemFacts } from '../problems';
+import { useLandscape } from "../landscapes";
 import { SmallGraph } from './smallGraph';
 
 import '../styles/mention_styles.css';
-
-const texClass = (name) => "$$" + texName(name) + "$$";
-
-const TEX_RELATIONS = { [INCLUSION]: "\\subseteq", [EXCLUSION]: "\\not\\subseteq", "⊊": "\\subsetneq", "=": "=" };
-
-// e.g. texTerms("P", "NP") -> "\mathsf{P} \subseteq \mathsf{NP}"; `relation` is ⊆ (the default), ⊄, ⊊ or =
-const texTerms = (from, to, relation = INCLUSION) => texName(from) + " " + TEX_RELATIONS[relation] + " " + texName(to);
-
-// e.g. texRelation("P", "NP") -> "$$\mathsf{P} \subseteq \mathsf{NP}$$"
-export const texRelation = (from, to, relation) => "$$" + texTerms(from, to, relation) + "$$";
 
 // ⊆, or = for a step that is half of an equality
 const stepRelation = (step) => (step.isEquality ? "=" : INCLUSION);
@@ -43,7 +32,7 @@ export const clickPoint = (event) => ({ x: event.clientX, y: event.clientY, sepa
 // a description of class `name`, with a button just after each other class it mentions:
 // one adding it to the graph, or (if it's drawn already) opening it
 const Described = ({ text, name, ticked, onMention }) =>
-  splitAtMentions(text, [name]).map(({ text, mention }, index) => (
+  useLandscape().splitAtMentions(text, [name]).map(({ text, mention }, index) => (
     <React.Fragment key={index}>
       <RichText text={text} />
       {mention && <MentionButton name={mention} drawn={ticked.includes(mention)} onMention={onMention} />}
@@ -69,7 +58,7 @@ const MentionButton = ({ name, drawn, onMention }) => (
 
 // a class's definitions, problems and notes. open(kind, key, point) opens another popup
 export const ClassDetails = ({ name, ticked, onMention, open }) => {
-  const cls = comp_dict[name];
+  const cls = useLandscape().comp_dict[name];
   const describe = (text) => <Described text={text} name={name} ticked={ticked} onMention={onMention} />;
 
   return (
@@ -96,7 +85,7 @@ export const ClassDetails = ({ name, ticked, onMention, open }) => {
 
 // the problems recorded as complete for, or in, a class
 const ClassProblems = ({ name, open }) => {
-  const facts = problemFacts(name);
+  const facts = useLandscape().problemFacts(name);
   return facts.length > 0 && (
     <>
       <div>Includes:</div>
@@ -139,7 +128,7 @@ export const ProblemDetails = ({ problem }) => (
     <h6 className="problem-heading">Complexity</h6>
     {problem.facts.map((fact) => (
       <div key={fact.class} className="problem-fact">
-        <b><InlineTex texContent={(fact.kind === "complete" ? "Complete for " : "In ") + texClass(fact.class) + "."} /></b>{" "}
+        <b><FactClaim fact={fact} /></b>{" "}
         {fact.info && <RichText text={fact.info} />}
         <div className="small text-muted">Source: <RichText text={fact.source} /></div>
       </div>
@@ -147,8 +136,14 @@ export const ProblemDetails = ({ problem }) => (
   </>
 );
 
+// e.g. "Complete for NP."
+const FactClaim = ({ fact }) => (
+  <InlineTex texContent={(fact.kind === "complete" ? "Complete for " : "In ") + useLandscape().texClass(fact.class) + "."} />
+);
+
 // why a step of a path holds
 const StepExplanation = ({ step }) => {
+  const { texRelation } = useLandscape();
   if (step.derivedBy) {
     const premises = step.derivedBy.if.map(([from, to]) => texRelation(from, to)).join(" and ");
     return <RichText text={"Since " + premises + ": " + step.info} />;
@@ -186,7 +181,7 @@ const StepItem = ({ eventKey, tex, label: [text, colour], children }) => (
 const Source = ({ source }) => source && <div className="small text-muted">Source: <RichText text={source} /></div>;
 
 const InclusionItem = ({ eventKey, step }) => (
-  <StepItem eventKey={eventKey} tex={texRelation(step.from, step.to, stepRelation(step))} label={inclusionLabel(step)}>
+  <StepItem eventKey={eventKey} tex={useLandscape().texRelation(step.from, step.to, stepRelation(step))} label={inclusionLabel(step)}>
     <StepExplanation step={step} />
     <Source source={step.source} />
   </StepItem>
@@ -203,6 +198,7 @@ const Steps = ({ path }) => (
 const ExclusionItem = ({ eventKey, explanation }) => {
   const { from, to, exclusion, source } = explanation;
   const strict = exclusion.strictInclusion;
+  const { texRelation } = useLandscape();
   return (
     <StepItem eventKey={eventKey} tex={texRelation(from, to, EXCLUSION)} label={exclusionLabel(explanation)}>
       {source ? <ExclusionDetails explanation={explanation} />
@@ -215,6 +211,7 @@ const ExclusionItem = ({ eventKey, explanation }) => {
 // a conditional theorem, as used to refute its premise: "A ⊆ B ⇒ X ⊆ Y"
 const ConditionalItem = ({ eventKey, conditional, conclusion }) => {
   const [[from, to]] = conditional.if;
+  const { texTerms } = useLandscape();
   return (
     <StepItem eventKey={eventKey} tex={"$$" + texTerms(from, to) + " \\Rightarrow " + texTerms(conclusion.from, conclusion.to) + "$$"} label={["Known"]}>
       <RichText text={conditional.info} />
@@ -223,8 +220,8 @@ const ConditionalItem = ({ eventKey, conditional, conclusion }) => {
   );
 };
 
-// the argument for a derived exclusion X' ⊄ Y', in a line: what it follows from
-function exclusionArgument({ source, paths, conditional }) {
+// the argument for a derived exclusion X' ⊄ Y', in a line: what it follows from, in the landscape's TeX
+function exclusionArgument({ source, paths, conditional }, { texTerms, texRelation }) {
   const excluded = "$$" + texTerms(source.from, source.to, EXCLUSION) + "$$";
   if (conditional) {
     const premise = "$$" + texTerms(conditional.if[0][0], conditional.if[0][1]) + "$$";
@@ -238,6 +235,7 @@ function exclusionArgument({ source, paths, conditional }) {
 // and the inclusions (or the conditional theorem) that take it there
 export const ExclusionDetails = ({ explanation }) => {
   const { source, paths, conditional } = explanation;
+  const landscape = useLandscape();
   if (!source) {
     return (
       <>
@@ -249,7 +247,7 @@ export const ExclusionDetails = ({ explanation }) => {
   const steps = (paths ?? []).flat();
   return (
     <>
-      <RichText text={exclusionArgument(explanation)} />
+      <RichText text={exclusionArgument(explanation, landscape)} />
       <Accordion alwaysOpen={true}>
         <ExclusionItem eventKey="source" explanation={source} />
         {steps.map((step, index) => <InclusionItem eventKey={index.toString()} key={index} step={step} />)}
@@ -260,8 +258,9 @@ export const ExclusionDetails = ({ explanation }) => {
 };
 
 // why an edge holds; an equality proved as two inclusions shows each under its own heading
-export const EdgeDetails = ({ edge }) =>
-  edge.isExclusion ? (
+export const EdgeDetails = ({ edge }) => {
+  const { texRelation } = useLandscape();
+  return edge.isExclusion ? (
     <ExclusionDetails explanation={edge.explanation} />
   ) : edge.parts.length === 1 ? (
     <>
@@ -276,3 +275,4 @@ export const EdgeDetails = ({ edge }) =>
       </div>
     ))
   );
+};

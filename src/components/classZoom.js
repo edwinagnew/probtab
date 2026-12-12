@@ -3,13 +3,14 @@ import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import Form from "react-bootstrap/Form";
 import { InlineTex } from "react-tex";
 
-import { classNames, texName } from "../classes";
 import { layoutZoom } from "../eulerLayout";
-import { problemZones, problems, subclassesWithProblems } from "../problems";
+import { useLandscape } from "../landscapes";
+import { problemZones, subclassesWithProblems } from "../problems";
 import { clickPoint } from "./details";
 import { ZoomableDiagram } from "./zoomableDiagram";
 
-const texClass = (name) => "$$" + texName(name) + "$$";
+// a class's name, in TeX
+const ClassTex = ({ name }) => <InlineTex texContent={useLandscape().texClass(name)} />;
 
 const ProblemChip = ({ problem, open }) => (
   <button className="problem-chip" title={problem.shortDescription} onClick={(event) => open("problem", problem.name, clickPoint(event))}>
@@ -30,7 +31,7 @@ const ClassNames = ({ names, open }) => (
       <React.Fragment key={name}>
         {i > 0 && <InlineTex texContent="$$=$$" />}
         <button className="zoom-class-name" aria-label={name} onClick={(event) => open("class", name, clickPoint(event))}>
-          <InlineTex texContent={texClass(name)} />
+          <ClassTex name={name} />
         </button>
       </React.Fragment>
     ))}
@@ -42,8 +43,8 @@ const sublists = (items) => items.reduce((lists, item) => [...lists, ...lists.ma
 
 // What the layout needs measured, each [key, element], whichever subclasses are shown: every problem, every name
 // a class's shape could have (PP, PostBQP or PP = PostBQP), and every "+N more". `diagram` is the
-// zoomed-in class's with all its subclasses shown.
-const measured = (diagram) => [
+// zoomed-in class's with all its subclasses shown, and `problems` all the landscape's.
+const measured = (diagram, problems) => [
   ...problems.map((problem) => ["problem " + problem.name, <ProblemChip problem={problem} open={() => {}} />]),
   ...[diagram.outer, ...diagram.shapes].flatMap((shape) => sublists(shape.names)).map((names) => ["names " + names.join("="), <ClassNames names={names} open={() => {}} />]),
   ...problems.map((_, i) => ["more " + (i + 1), <MoreButton count={i + 1} />]),
@@ -167,7 +168,7 @@ const SubclassToggles = ({ name, subclasses, shown, setShown }) =>
         return (
           <button key={name} className={"zoom-toggle" + (isShown ? " shown" : "")} aria-pressed={isShown} aria-label={name}
             onClick={() => setShown(isShown ? shown.filter((other) => other !== name) : [...shown, name])}>
-            <InlineTex texContent={texClass(name)} />
+            <ClassTex name={name} />
           </button>
         );
       })}
@@ -176,22 +177,24 @@ const SubclassToggles = ({ name, subclasses, shown, setShown }) =>
 
 // the problems known to be in a class, as an Euler diagram, starting with the smaller classes that are on the graph
 export const ClassZoomComp = ({ name, inclusions, ticked, open }) => {
-  const subclasses = subclassesWithProblems(name, classNames, inclusions);
+  const landscape = useLandscape();
+  const { problems } = landscape;
+  const subclasses = subclassesWithProblems(name, landscape, inclusions);
   const [shown, setShown] = useState(() => subclasses.filter((other) => ticked.includes(other)));
   const [revealed, setRevealed] = useState([]); // problems whose "+N more" has been clicked
-  const drawn = useMemo(() => subclassesWithProblems(name, classNames, inclusions).filter((other) => shown.includes(other)), [name, inclusions, shown]);
-  const everything = problemZones(name, inclusions, subclasses);
-  const [sizes, measuring] = useSizes(measured(everything));
+  const drawn = useMemo(() => subclassesWithProblems(name, landscape, inclusions).filter((other) => shown.includes(other)), [name, landscape, inclusions, shown]);
+  const everything = problemZones(name, problems, inclusions, subclasses);
+  const [sizes, measuring] = useSizes(measured(everything, problems));
   const layout = useMemo(() => {
     const isRevealed = (zone) => zone.more.every((problem) => revealed.includes(problem));
-    return sizes && layoutZoom((classes) => problemZones(name, inclusions, classes), drawn, sizes, isRevealed);
-  }, [name, inclusions, drawn, sizes, revealed]);
+    return sizes && layoutZoom((classes) => problemZones(name, problems, inclusions, classes), drawn, sizes, isRevealed);
+  }, [name, problems, inclusions, drawn, sizes, revealed]);
 
   return (
     <>
       <SubclassToggles name={name} subclasses={subclasses} shown={shown} setShown={setShown} />
       {problemCount(everything) === 0 ? (
-        <div className="zoom-empty">No problems recorded for <InlineTex texContent={texClass(name)} /> yet.</div>
+        <div className="zoom-empty">No problems recorded for <ClassTex name={name} /> yet.</div>
       ) : (
         layout && (
           <ZoomableDiagram>
@@ -206,7 +209,7 @@ export const ClassZoomComp = ({ name, inclusions, ticked, open }) => {
                 {layout.undrawn.map((other, i) => (
                   <React.Fragment key={other}>
                     {i > 0 && ", "}
-                    <InlineTex texContent={texClass(other)} />
+                    <ClassTex name={other} />
                   </React.Fragment>
                 ))}
               </div>

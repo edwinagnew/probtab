@@ -2,14 +2,14 @@ import React from "react";
 
 import Button from "react-bootstrap/Button";
 
-import { PRESETS } from "../presets";
+import { useLandscape } from "../landscapes";
 
 import "../styles/form_styles.css";
 
-//buttons replacing the ticked classes with a preset selection
+//buttons replacing the ticked classes with one of the landscape's preset selections
 export const PresetsComp = ({ onChoose }) => (
   <div className="presets-container">
-    {PRESETS.map(({ name, classes }) => (
+    {useLandscape().presets.map(({ name, classes }) => (
       <Button key={name} variant="outline-dark" size="sm" onClick={() => onChoose(classes)}>{name}</Button>
     ))}
   </div>
