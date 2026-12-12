@@ -282,6 +282,10 @@ div.vis-tooltip {
     margin-top: 16px;
 }
 
+.edge-strict {
+    margin-bottom: 16px;
+}
+
 /* the conditional world's switch, under the control buttons */
 .world-switch {
   margin-top: 8px;

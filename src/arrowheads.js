@@ -3,7 +3,8 @@
 // Lines run between node centres (nodes cover the ends), so each arrowhead goes
 // where its line meets the edge of the node's ellipse, pointing along the line
 // (for a curved edge, along the tangent at its end, which heads to the curve's control point).
-// Edges marked `slashed` (exclusions, ⊄) also get a stroke across their middle.
+// Edges marked `slashed` (exclusions, ⊄) also get a stroke across their middle, and those marked
+// `isStrict` (inclusions known to be strict, ⊊) a second, fainter arrowhead just behind the first.
 
 import { curveControlPoint, edgeMidpoint } from "./edgeCurves";
 
@@ -12,6 +13,8 @@ const SPREAD = Math.PI / 5.5; // angle between each side of the arrowhead and th
 const LINE_WIDTH = 1.4;
 const SLASH_LENGTH = 14;
 const SLASH_TILT = Math.PI / 3; // angle between the slash and the line, as in ⊄
+const STRICT_GAP = 6; // px between a strict inclusion's two arrowheads
+const STRICT_ALPHA = 0.7; // the opacity of its second arrowhead
 
 // Draws the arrowheads of `edges` (each with from, to, color, arrowEnds: "to" and/or "from", and maybe a curve)
 // between `nodes` (each with id and the radii of its ellipse). Edges with an end that isn't among `nodes` are skipped.
@@ -23,7 +26,7 @@ export function drawArrowheads(ctx, network, nodes, edges) {
       const [tail, head] = end === "to" ? [edge.from, edge.to] : [edge.to, edge.from];
       const [from, to] = [network.getPosition(edge.from), network.getPosition(edge.to)];
       const approach = edge.curve ? curveControlPoint(from, to, edge.curve) : network.getPosition(tail);
-      drawArrowhead(ctx, approach, network.getPosition(head), radii.get(head), edge.color);
+      drawArrowhead(ctx, approach, network.getPosition(head), radii.get(head), edge.color, edge.isStrict);
     }
   }
 }
@@ -50,12 +53,23 @@ function drawSlash(ctx, middle, from, to, colour) {
   stroke(ctx, colour);
 }
 
-function drawArrowhead(ctx, tail, centre, radii, colour) {
+// an arrowhead where the line from `tail` meets the ellipse around `centre`, doubled if `isStrict`
+function drawArrowhead(ctx, tail, centre, radii, colour, isStrict) {
   const [dx, dy] = [tail.x - centre.x, tail.y - centre.y];
   const t = 1 / Math.hypot(dx / radii.x, dy / radii.y); // fraction of the way to the tail where the line leaves the ellipse
   const tip = { x: centre.x + t * dx, y: centre.y + t * dy };
   const back = Math.atan2(dy, dx); // direction from the tip back along the line
 
+  drawChevron(ctx, tip, back, colour);
+  if (!isStrict) return;
+  ctx.save();
+  ctx.globalAlpha = STRICT_ALPHA;
+  drawChevron(ctx, { x: tip.x + STRICT_GAP * Math.cos(back), y: tip.y + STRICT_GAP * Math.sin(back) }, back, colour);
+  ctx.restore();
+}
+
+// the two strokes of an arrowhead pointing at `tip`, from the direction `back`
+function drawChevron(ctx, tip, back, colour) {
   ctx.beginPath();
   for (const side of [-1, 1]) {
     ctx.moveTo(tip.x + LENGTH * Math.cos(back + side * SPREAD), tip.y + LENGTH * Math.sin(back + side * SPREAD));

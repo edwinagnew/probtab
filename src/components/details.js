@@ -262,13 +262,26 @@ export const ExclusionDetails = ({ explanation }) => {
   );
 };
 
-// why an edge holds; an equality proved as two inclusions shows each under its own heading
+// Why an inclusion A ⊆ B is strict (`explanation`, of B ⊄ A): a strict inclusion, with its reason and source,
+// or what B ⊄ A follows from
+const StrictNote = ({ explanation }) => {
+  const { from, to, exclusion, source } = explanation;
+  return (
+    <div className="edge-strict">
+      <b>Strict:</b> <InlineTex texContent={useLandscape().texRelation(from, to, EXCLUSION)} />.{" "}
+      {source ? <ExclusionDetails explanation={explanation} /> : <><RichText text={exclusion.info} /><Source source={exclusion.source} /></>}
+    </div>
+  );
+};
+
+// why an edge holds, and if it's known to be strict, why; an equality proved as two inclusions shows each under its own heading
 export const EdgeDetails = ({ edge }) => {
   const { texRelation } = useLandscape();
   return edge.isExclusion ? (
     <ExclusionDetails explanation={edge.explanation} />
   ) : edge.parts.length === 1 ? (
     <>
+      {edge.strict && <StrictNote explanation={edge.strict} />}
       Follows from:
       <Steps path={edge.path} />
     </>

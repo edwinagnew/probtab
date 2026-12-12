@@ -4,8 +4,9 @@ import { reachability, groupMutualInclusions, cheapestPath, explainExclusion, is
 // holds. Ticked classes that are equal are chained with "=" edges. Between
 // groups of equal classes, an edge is drawn for each inclusion with no ticked
 // class strictly between, from one group's first ticked member to the other's.
-// Each edge carries the cheapest path of inclusions explaining it.
-export function graphEdges(classNames, tickedClasses, inclusions) {
+// Each edge carries the cheapest path of inclusions explaining it, and an inclusion edge A ⊆ B that's
+// known to be strict, as B ⊄ A is among `exclusions` and needs no hypothesis, carries `strict`: why B ⊄ A.
+export function graphEdges(classNames, tickedClasses, inclusions, exclusions) {
   const groups = tickedGroups(classNames, tickedClasses, inclusions);
 
   const equalityEdges = groups.flatMap((members) =>
@@ -13,11 +14,24 @@ export function graphEdges(classNames, tickedClasses, inclusions) {
   );
 
   const representatives = groups.map((members) => members[0]);
-  const inclusionEdges = coveringPairs(representatives, reachability(inclusions)).map(([start, end]) =>
-    describeEdge(start, end, [{ from: start, to: end, path: cheapestPath(start, end, inclusions) }], false)
-  );
+  const strictness = knownStrictness(inclusions, exclusions);
+  const inclusionEdges = coveringPairs(representatives, reachability(inclusions)).map(([start, end]) => ({
+    ...describeEdge(start, end, [{ from: start, to: end, path: cheapestPath(start, end, inclusions) }], false),
+    strict: strictness(start, end),
+  }));
 
   return [...equalityEdges, ...inclusionEdges];
+}
+
+// Returns strictness(a, b): the explanation of b ⊄ a if it's among `exclusions` and needs no hypothesis,
+// making a ⊆ b strict; otherwise null.
+function knownStrictness(inclusions, exclusions) {
+  const exclusionOf = new Map(exclusions.map((exclusion) => [edgeId(exclusion.from, exclusion.to), exclusion]));
+  return (a, b) => {
+    const exclusion = exclusionOf.get(edgeId(b, a));
+    const explanation = exclusion && explainExclusion(exclusion, inclusions);
+    return explanation && !explanation.isHypothetical ? explanation : null;
+  };
 }
 
 // The ticked classes in groups of equal classes, each in `tickedClasses` order.

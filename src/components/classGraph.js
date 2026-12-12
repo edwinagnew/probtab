@@ -21,7 +21,6 @@ import { HypothesisRemover } from "./hypothesisRemover";
 
 // a constant, so the default doesn't count as a change on every render
 const NO_EDGES = [];
-const NO_EXCLUSIONS = [];
 
 // arrowheads at both ends for "="
 const arrowEnds = (isEquality) => (isEquality ? ["to", "from"] : ["to"]);
@@ -38,10 +37,11 @@ const hideTooltip = () => {
 const classNode = (name, level, comp_dict) => ({ id: name, ...texNode(comp_dict[name].tex), title: comp_dict[name].shortDescription, level });
 
 // a vis-network edge for an edge from graphEdges
-const drawnEdge = ({ id, from, to, isEquality, isHypothetical }) => ({
+const drawnEdge = ({ id, from, to, isEquality, isHypothetical, strict }) => ({
   id,
   from,
   to,
+  isStrict: Boolean(strict),
   arrowEnds: arrowEnds(isEquality),
   color: isHypothetical ? HYPOTHETICAL_INCLUSION_COLOUR : EDGE_COLOUR,
 });
@@ -79,19 +79,21 @@ function useFitOnChange(graphRef, structure) {
   }, [graphRef, structure]);
 }
 
-//draws the ticked classes and the relations between them that follow from `inclusions` (and `exclusions`, if given), with popups explaining them
+//draws the ticked classes and the relations between them that follow from `inclusions` and `exclusions` (by default,
+//those known in the landscape), with popups explaining them
 //layoutKey: changing it lays the graph out afresh, undoing any dragging
 //onDrawEdge(from, to), if given, is called when an edge is drawn by dragging from one class to another, instead of moving the class
 //onRemoveEdge(edge), if given, makes extraEdges (hypotheses) removable: it's called with the one to remove
-export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, exclusions = NO_EXCLUSIONS, graphRef, layoutKey, extraEdges = NO_EDGES, onDrawEdge, onRemoveEdge }) => {
+export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, exclusions: givenExclusions, graphRef, layoutKey, extraEdges = NO_EDGES, onDrawEdge, onRemoveEdge }) => {
 
   const [curves, setCurves] = useState({}); //edge id -> curve, for edges that would pass behind a node
   const { windows, open, close, closeAll, closeTab, selectTab, focus, closeTabsWhere, closeFront } = usePopups();
   const fontLoaded = useFontLoaded(NODE_FONT);
-  const { comp_dict, classNames, texClass, texRelation, problemNamed } = useLandscape();
+  const { comp_dict, classNames, separations: knownExclusions, texClass, texRelation, problemNamed } = useLandscape();
+  const exclusions = givenExclusions ?? knownExclusions;
 
   const tickedClasses = useMemo(() => classNames.filter((name) => tickedNodes.includes(name)), [classNames, tickedNodes]);
-  const edges = useMemo(() => graphEdges(classNames, tickedClasses, inclusions), [classNames, tickedClasses, inclusions]);
+  const edges = useMemo(() => graphEdges(classNames, tickedClasses, inclusions, exclusions), [classNames, tickedClasses, inclusions, exclusions]);
   const separations = useMemo(() => separationEdges(classNames, tickedClasses, inclusions, exclusions), [classNames, tickedClasses, inclusions, exclusions]);
   //edge id -> the classes it joins and why it holds
   const edgeDict = useMemo(() => Object.fromEntries([...edges, ...separations].map((edge) => [edge.id, edge])), [edges, separations]);
@@ -177,7 +179,7 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, exclusions = N
       case "edge": {
         const edge = edgeDict[key];
         if (!edge) return [null, null]; //its edge has just gone, and the effect above closes its tab
-        const relation = edge.isExclusion ? EXCLUSION : edge.isEquality ? "=" : undefined;
+        const relation = edge.isExclusion ? EXCLUSION : edge.isEquality ? "=" : edge.strict ? "⊊" : undefined;
         return [<InlineTex texContent={texRelation(edge.from, edge.to, relation)} />, <EdgeDetails edge={edge} />];
       }
       default:

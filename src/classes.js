@@ -1,7 +1,7 @@
 // A landscape's classes, problems and relations, read from its JSON (see landscapes.js),
 // with the lookups the components use.
 
-import { INCLUSION, EXCLUSION, knownInclusions, knownExclusions } from "./relations";
+import { INCLUSION, EXCLUSION, knownInclusions, knownExclusions, deriveExclusions } from "./relations";
 import { problemFacts } from "./problems";
 
 // comp_dict is a dictionary with comp classes as keys and other info as values
@@ -31,11 +31,14 @@ const classDict = (classes) => classes.reduce((dict, cls) => {
 }, {});
 
 // The landscape `id` from its `data` ({classes, problems, relations}) and `presets` ([{name, classes}], the first the default):
-//   comp_dict, classNames, known, knownSeparations (the exclusions known from strict inclusions), conditionals, problems,
+//   comp_dict, classNames, known, knownSeparations (the exclusions known from strict inclusions), separations (every
+//   exclusion that follows from what is known), conditionals, problems,
 //   presets, defaultClasses, and lookups: texName, texClass, texTerms, texRelation, problemNamed, problemFacts, splitAtMentions, matchesSearch
 export function makeLandscape({ id, name, data, presets }) {
   const comp_dict = classDict(data.classes);
   const { problems, relations } = data;
+  const known = knownInclusions(relations);
+  const knownSeparations = knownExclusions(relations);
   // a class's name as TeX, e.g. "\\mathsf{P^{\\#P}}"
   const texName = (cls) => "\\mathsf{" + comp_dict[cls].tex + "}";
   const landscape = {
@@ -43,8 +46,9 @@ export function makeLandscape({ id, name, data, presets }) {
     name,
     comp_dict,
     classNames: Object.keys(comp_dict),
-    known: knownInclusions(relations),
-    knownSeparations: knownExclusions(relations),
+    known,
+    knownSeparations,
+    separations: deriveExclusions(known, knownSeparations, relations.conditionals),
     conditionals: relations.conditionals,
     problems,
     presets,

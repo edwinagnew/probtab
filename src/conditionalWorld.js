@@ -13,7 +13,7 @@ import { useUrlParam, hypothesesParam } from "./urlState";
 export const MOVE = "move";
 
 // what is known in a landscape, with no hypotheses applied
-const knownWorld = ({ known }) => ({ inclusions: known, exclusions: [], contradictions: [] });
+const knownWorld = ({ known, separations }) => ({ inclusions: known, exclusions: separations, contradictions: [] });
 
 const ofKind = (kind) => (hypothesis) => hypothesis.kind === kind;
 
