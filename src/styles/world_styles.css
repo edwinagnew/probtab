@@ -217,7 +217,8 @@
   transition-delay: 250ms; /* once the panel is in */
 }
 
-/* contradictions, at the top of the implications' graph */
+/* contradictions, at the top of the implications' graph, open to at most about a third of its height;
+   the graph takes clicks around them */
 .world-contradictions {
   position: absolute;
   z-index: 2;
@@ -225,4 +226,13 @@
   left: 50%;
   transform: translateX(-50%);
   width: min(560px, 90%);
+  max-height: 35%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.world-contradictions > * {
+  pointer-events: auto;
 }

@@ -1,7 +1,7 @@
 // Controls and notices for reasoning under hypotheses (conditionalWorld.js): choosing
 // whether to draw hypotheses, and of which kind, and warning of contradictions.
 
-import React from "react";
+import React, { useState } from "react";
 
 import ToggleButton from "react-bootstrap/ToggleButton";
 import ToggleButtonGroup from "react-bootstrap/ToggleButtonGroup";
@@ -74,17 +74,26 @@ const contradictionText = (contradiction, inclusions, texRelation) =>
 
 const contradictionKey = ({ classes, from, to }) => (classes ? classes.join("≠") : from + EXCLUSION + to);
 
-// A warning for each exclusion X ⊄ Y in `contradictions` (assumed or known) where X ⊆ Y follows from `inclusions` too,
-// and each inequality X ≠ Y in them where X = Y follows
+// A banner counting the contradictions, which opens to a warning for each exclusion X ⊄ Y in `contradictions`
+// (assumed or known) where X ⊆ Y follows from `inclusions` too, and each inequality X ≠ Y in them where X = Y follows
 export const ContradictionWarnings = ({ contradictions, inclusions }) => {
   const { texRelation } = useLandscape();
-  return contradictions.length > 0 && (
+  const [isOpen, setOpen] = useState(false);
+  const count = contradictions.length;
+  return count > 0 && (
     <div className="contradictions" role="alert">
-      {contradictions.map((contradiction) => (
-        <div key={contradictionKey(contradiction)}>
-          <b>Contradiction:</b> <RichText text={contradictionText(contradiction, inclusions, texRelation)} />
+      <button className="contradictions-toggle" aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}>
+        ⚠ Contradicts {count} known result{count > 1 && "s"} <span className="contradictions-caret">{isOpen ? "▴" : "▾"}</span>
+      </button>
+      {isOpen && (
+        <div className="contradictions-list">
+          {contradictions.map((contradiction) => (
+            <div key={contradictionKey(contradiction)}>
+              <RichText text={contradictionText(contradiction, inclusions, texRelation)} />
+            </div>
+          ))}
         </div>
-      ))}
+      )}
     </div>
   );
 };
