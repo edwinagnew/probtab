@@ -22,18 +22,18 @@
       "estimates": [
         {
           "proposition": "P=NP",
-          "poll": { "question": "P ≠ NP?", "agree": 109, "respondents": 124, "reading": "1 − share" },
+          "poll": { "question": "$$\\mathsf{P} \\neq \\mathsf{NP}$$?", "agree": 109, "respondents": 124, "reading": "1 − share" },
           "source": { "text": "Gasarch, SIGACT News 50(1), 38–59 (2019)", "url": "https://doi.org/10.1145/3319627.3319636" }
         },
         {
           "proposition": "P=BPP",
-          "poll": { "question": "P = BPP?", "agree": 61, "respondents": 94, "reading": "share" },
+          "poll": { "question": "$$\\mathsf{P} = \\mathsf{BPP}$$?", "agree": 61, "respondents": 94, "reading": "share" },
           "source": { "text": "Gasarch, SIGACT News 50(1), 38–59 (2019)", "url": "https://doi.org/10.1145/3319627.3319636" }
         },
         {
           "proposition": "NP=coNP",
-          "poll": { "question": "Does PH collapse? (No)", "agree": 88, "respondents": 103, "reading": "at most 1 − share" },
-          "reasoning": "NP = coNP would collapse PH, so Pr(NP = coNP) is at most the share who didn't say PH is infinite.",
+          "poll": { "question": "Does $$\\mathsf{PH}$$ collapse? No", "agree": 88, "respondents": 103, "reading": "at most 1 − share" },
+          "reasoning": "$$\\mathsf{NP} = \\mathsf{coNP}$$ would collapse $$\\mathsf{PH}$$ to its first level, so its probability is at most the share who didn't say $$\\mathsf{PH}$$ is infinite.",
           "source": { "text": "Gasarch, SIGACT News 50(1), 38–59 (2019)", "url": "https://doi.org/10.1145/3319627.3319636" }
         }
       ]
@@ -41,7 +41,7 @@
     {
       "id": "crowd",
       "name": "Crowd",
-      "description": "Prediction markets on whether P vs NP is proved by a date, snapshot of 11 Dec 2026. They only bound Pr(P = NP): at least the price of “P = NP proved by then”, at most one minus the price of “P ≠ NP proved by then”.",
+      "description": "Prediction markets on whether P vs NP is proved by a date, snapshot of 11 Dec 2026. They only bound $$\\Pr(\\mathsf{P} = \\mathsf{NP})$$: it's at least the price of “proved by then”, and at most one minus the price of “disproved by then”.",
       "estimates": [
         {
           "proposition": "P=NP",

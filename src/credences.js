@@ -113,6 +113,14 @@ export const presetConstraints = (view, propositions) =>
     return { proposition: propositions.findIndex(({ id }) => id === estimate.proposition), lower, upper, estimate };
   });
 
+// The bounds {lower, upper} that `constraints` put on the proposition `index` together (as when
+// several markets bound it), or undefined if none do.
+export function boundsOn(constraints, index) {
+  const bounds = constraints.filter(({ proposition }) => proposition === index);
+  if (bounds.length === 0) return undefined;
+  return { lower: Math.max(...bounds.map(({ lower }) => lower)), upper: Math.min(...bounds.map(({ upper }) => upper)) };
+}
+
 const indicator = (atoms, index) => atoms.map(({ truths }) => (truths[index] ? 1 : 0));
 
 // the linear constraints over atom probabilities: they sum to 1, and each constraint holds
@@ -211,6 +219,23 @@ function halfSpaces(atoms, constraints) {
       ...(upper < 1 ? [{ inside: outside, atLeast: 1 - upper }] : []),
     ];
   });
+}
+
+// What `constraints` say about `propositionCount` propositions:
+//   ranges: each one's coherent range (see coherentRanges), or null if they're incoherent;
+//   conflict: if they're incoherent, a minimal set of them that conflicts, else null;
+//   implications: [a, b] for each proposition a in the conflict that implies another, b;
+//   estimates: if `withMaxEntropy` and they're coherent, each one's max-entropy probability.
+export function assess(atoms, constraints, propositionCount, withMaxEntropy) {
+  const ranges = coherentRanges(atoms, constraints, propositionCount);
+  if (ranges === null) {
+    const conflict = minimalConflict(atoms, constraints);
+    const involved = [...new Set(conflict.map(({ proposition }) => proposition))];
+    const implications = involved.flatMap((a) => involved.filter((b) => b !== a && implies(atoms, a, b)).map((b) => [a, b]));
+    return { ranges, conflict, implications, estimates: null };
+  }
+  const estimates = withMaxEntropy ? propositionProbabilities(atoms, maxEntropy(atoms, constraints), propositionCount) : null;
+  return { ranges, conflict: null, implications: [], estimates };
 }
 
 // the probability of each proposition under `atomProbabilities`
