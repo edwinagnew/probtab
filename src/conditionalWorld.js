@@ -50,6 +50,7 @@ const hypothesisEdge = ({ from, kind, to }) => (
 // The hypotheses, the tool drawing them (⊆, ⊄ or MOVE), and what follows, among the classes `ticked`
 // (set by `setTicked`) in the landscape shown. Both ends of a hypothesis are always ticked: hypotheses
 // loaded from the URL tick their classes, and unticking a class drops the hypotheses about it.
+// Call it after restoring the ticked classes from the URL, so that its restoring comes second.
 // While `isApplied` is false the hypotheses are kept but don't apply, and like no hypotheses at all,
 // they're left out of the URL.
 // Returns:
