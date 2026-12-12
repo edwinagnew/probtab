@@ -6,7 +6,7 @@ import 'katex/dist/katex.min.css';
 
 import '../styles/panel_styles.css';
 
-import Button from 'react-bootstrap/Button';
+import Form from 'react-bootstrap/Form';
 
 import { useConditionalWorld } from "../conditionalWorld";
 
@@ -80,7 +80,7 @@ const IndexPage = () => {
 
           <div className="inspect-controls">
             <ControlButtonComp graphRef={graphRef} onResetLayout={() => setLayoutKey((key) => key + 1)}>
-              <Button active={isWorldOpen} aria-pressed={isWorldOpen} onClick={() => setWorldOpen((isOpen) => !isOpen)}>Conditional world</Button>
+              <Form.Check type="switch" id="conditional-world" className="world-switch" label="Conditional world" checked={isWorldOpen} onChange={(event) => setWorldOpen(event.target.checked)} />
             </ControlButtonComp>
             <PresetsComp onChoose={setTickedNodes}/>
             <CheckFormComp ticked={tickedNodes} changeFunc={changeTicked}/>

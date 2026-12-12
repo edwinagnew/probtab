@@ -281,3 +281,29 @@ div.vis-tooltip {
 .edge-part + .edge-part {
     margin-top: 16px;
 }
+
+/* the conditional world's switch, under the control buttons */
+.world-switch {
+  margin-top: 8px;
+  background: white;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+/* the keyboard shortcuts, in their tooltip */
+.shortcuts {
+  text-align: left;
+}
+
+#shortcuts-tooltip .tooltip-inner {
+  max-width: none;
+}
+
+.shortcuts th,
+.shortcuts td {
+  white-space: nowrap;
+}
+
+.shortcuts th {
+  padding-right: 10px;
+}

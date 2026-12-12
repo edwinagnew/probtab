@@ -1,46 +1,46 @@
-import React, { Component } from 'react';
-import Button from 'react-bootstrap/Button';
-import ButtonGroup from 'react-bootstrap/ButtonGroup';
-import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
-import Tooltip from 'react-bootstrap/Tooltip';
+import React from "react";
+import Button from "react-bootstrap/Button";
+import ButtonGroup from "react-bootstrap/ButtonGroup";
+import OverlayTrigger from "react-bootstrap/OverlayTrigger";
+import Tooltip from "react-bootstrap/Tooltip";
 
+import { recentreGraph } from "../utils";
 
+const SHORTCUTS = [
+  ["Arrow keys", "pan"],
+  ["+ / −", "zoom"],
+  ["Click", "open a class or edge"],
+  ["Shift-click", "open it in a new window"],
+  ["Double-click", "look inside a class"],
+  ["Esc", "close the front popup"],
+  ["Delete", "remove the selected hypothesis"],
+];
 
+const ShortcutsTooltip = (props) => (
+  <Tooltip id="shortcuts-tooltip" {...props}>
+    <table className="shortcuts">
+      <tbody>
+        {SHORTCUTS.map(([keys, action]) => (
+          <tr key={keys}>
+            <th>{keys}</th>
+            <td>{action}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </Tooltip>
+);
 
-import { recentreGraph } from '../utils';
-
-
-
-export class ControlButtonComp extends Component {
-    render() {
-
-        const renderTooltip = (props) => (
-            <Tooltip id="button-tooltip" {...props}>
-              Arrow keys - move
-              +/- zoom 
-            </Tooltip>
-          );
-
-        return(
-            <div className='button-panel'>
-             <ButtonGroup vertical>
-                <Button onClick={() => recentreGraph(this.props.graphRef.current)}>Recentre</Button>
-                <Button onClick={this.props.onResetLayout}>Reset layout</Button>
-                <Button>Settings</Button>
-                
-                
-                <OverlayTrigger
-                    placement="bottom"
-                    delay={{ show: 150, hide: 500 }}
-                    overlay={renderTooltip}
-                >
-                    <Button>Keyboard</Button>
-                </OverlayTrigger>
-
-                {this.props.children}
-                
-            </ButtonGroup>
-          </div> 
-        )
-    }
-}
+// the graph's controls; `children` go under the buttons
+export const ControlButtonComp = ({ graphRef, onResetLayout, children }) => (
+  <div className="button-panel">
+    <ButtonGroup vertical>
+      <Button onClick={() => recentreGraph(graphRef.current)}>Recentre</Button>
+      <Button onClick={onResetLayout}>Reset layout</Button>
+      <OverlayTrigger placement="right" delay={{ show: 150, hide: 300 }} overlay={ShortcutsTooltip}>
+        <Button>Shortcuts</Button>
+      </OverlayTrigger>
+    </ButtonGroup>
+    {children}
+  </div>
+);
