@@ -51,11 +51,12 @@ function inclusionClause(from, to, inclusions, texRelation) {
   return texRelation(from, to) + (hypothetical ? " (from your hypotheses)" : " (known)");
 }
 
-// X ⊄ Y as assumed, or as the strict inclusion Y ⊊ X it's known from, with why and its source, in TeX by `texRelation`
+// X ⊄ Y as assumed, or as known (outright, or from the strict inclusion Y ⊊ X), with why and its source, in TeX by `texRelation`
 function exclusionClause(exclusion, texRelation) {
   const strict = exclusion.strictInclusion;
-  if (!strict) return texRelation(exclusion.from, exclusion.to, EXCLUSION) + " (your hypothesis)";
-  return texRelation(strict.from, strict.to, "⊊") + " (" + lowerFirst(exclusion.info) + "; " + exclusion.source + ")";
+  const claim = strict ? texRelation(strict.from, strict.to, "⊊") : texRelation(exclusion.from, exclusion.to, EXCLUSION);
+  if (exclusion.isHypothesis) return claim + " (your hypothesis)";
+  return claim + " (" + lowerFirst(exclusion.info) + "; " + exclusion.source + ")";
 }
 
 // A warning for each exclusion X ⊄ Y in `contradictions` (assumed or known), where X ⊆ Y follows from `inclusions` too

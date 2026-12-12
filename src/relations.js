@@ -42,14 +42,16 @@ export function deriveInclusions(known, hypotheses, conditionals) {
   }
 }
 
-// Known exclusions: B ⊄ A for each strict inclusion A ⊊ B (one with a `strictness`).
-export function knownExclusions({ inclusions }) {
-  return inclusions
+// Known exclusions: B ⊄ A for each strict inclusion A ⊊ B (one with a `strictness`), then
+// the `exclusions` known outright, between classes neither of which is known to include the other.
+export function knownExclusions({ inclusions, exclusions = [] }) {
+  const fromStrictInclusions = inclusions
     .filter((inclusion) => inclusion.strictness)
     .map((inclusion) => ({
       from: inclusion.to, to: inclusion.from, strictInclusion: inclusion,
       info: inclusion.strictness, complicatedness: inclusion.strictComplicatedness, source: inclusion.source,
     }));
+  return [...fromStrictInclusions, ...exclusions];
 }
 
 const pairKey = ({ from, to }) => JSON.stringify([from, to]);
