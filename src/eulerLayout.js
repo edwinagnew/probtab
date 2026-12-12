@@ -28,10 +28,13 @@ const LEVEL = 20; // how much more keeping classes apart level counts than keepi
 
 // The zoomed-in view laid out with the `shown` classes, but for any that can't be drawn truthfully alongside the
 // others, which are left out: {diagram, undrawn, ...eulerLayout()}, with `diagram` from diagramOf(classes drawn).
+// If venn.js can't lay out so many shapes at all, the last shown class is left out and it tries again.
 export function layoutZoom(diagramOf, shown, sizes, isExpanded) {
   const layoutWith = (drawn) => {
     const diagram = diagramOf(drawn);
-    const { misdrawn, ...layout } = eulerLayout(diagram, sizes, isExpanded);
+    const attempt = tryEulerLayout(diagram, sizes, isExpanded);
+    if (!attempt) return layoutWith(drawn.slice(0, -1));
+    const { misdrawn, ...layout } = attempt;
     if (misdrawn.length === 0) return { diagram, undrawn: shown.filter((name) => !drawn.includes(name)), ...layout };
     const names = misdrawn.flatMap((k) => diagram.shapes[k].names);
     return layoutWith(drawn.filter((name) => !names.includes(name)));
@@ -170,6 +173,17 @@ function zoneRoom(items, shapes) {
 
 // the area of the zones in `room` inside all the ellipses in `mask`
 const areaInside = (room, mask) => [...room].reduce((sum, [zone, size]) => ((zone & mask) === mask ? sum + size : sum), 0);
+
+// eulerLayout(), or null where venn.js fails, as its numerical solver can with many shapes (it throws strings)
+function tryEulerLayout(diagram, sizes, isExpanded) {
+  if (diagram.shapes.length === 0) return eulerLayout(diagram, sizes, isExpanded);
+  try {
+    return eulerLayout(diagram, sizes, isExpanded);
+  } catch (error) {
+    console.warn("Couldn't lay out the zoomed-in view with every class shown:", error);
+    return null;
+  }
+}
 
 // circles for the shapes then the zoomed-in class, {x, y, radius}, laid out by venn.js from the area each should
 // have and each pair should share: the room of the zones inside them
