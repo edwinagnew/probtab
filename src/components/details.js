@@ -111,17 +111,22 @@ const Example = ({ label, text, graph }) => (
   </div>
 );
 
-// a problem: what it asks, a yes and a no instance, and which classes it's known to be in
+// A problem: what it asks, examples, and which classes it's known to be in. A decision problem's examples
+// are a yes and a no instance; a family of polynomials has `instances` ([{label, text}]) instead, its first few polynomials.
 export const ProblemDetails = ({ problem }) => (
   <>
     <div className="text-muted small mb-2">{problem.shortDescription}</div>
     <RichText text={problem.description} />
-    {problem.examples && (
+    {(problem.examples || problem.instances) && (
       <>
         <h6 className="problem-heading">Examples</h6>
         <div className="problem-examples">
-          <Example label="Yes" text={problem.examples.yes} graph={problem.examples.yesGraph} />
-          <Example label="No" text={problem.examples.no} graph={problem.examples.noGraph} />
+          {problem.examples ? (
+            <>
+              <Example label="Yes" text={problem.examples.yes} graph={problem.examples.yesGraph} />
+              <Example label="No" text={problem.examples.no} graph={problem.examples.noGraph} />
+            </>
+          ) : problem.instances.map(({ label, text }) => <Example key={label} label={label} text={text} />)}
         </div>
       </>
     )}
