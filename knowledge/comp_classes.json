@@ -367,7 +367,7 @@
             "formalDefinition":"The class of decision problems for which a Turing machine halts and accepts exactly the \"yes\" instances; on \"no\" instances it may run forever. Equivalently, a Turing machine can list all the \"yes\" instances.",
             "extraInfos":[
                 "The halting problem is in RE but undecidable (Turing 1936), so $$R \\subsetneq RE$$; it is also RE-complete.",
-                "Equals MIP* [[Ji-Natarajan-Vidick-Wright-Yuen 2020](https://arxiv.org/abs/2001.04383)]."
+                "Equals MIP* [[Ji-Natarajan-Vidick-Wright-Yuen 2020](https://arxiv.org/abs/2001.04383); [Commun. ACM 2021](https://doi.org/10.1145/3485628)]."
             ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:R#re"}
         },
@@ -378,7 +378,7 @@
             "formalDefinition":"Like MIP, but the provers may share arbitrarily many entangled qubits. The verifier and all messages stay classical.",
             "extraInfos":[
                 "Contains NEXP [[Ito-Vidick 2012](https://doi.org/10.1109/FOCS.2012.11)].",
-                "Equals RE [[Ji-Natarajan-Vidick-Wright-Yuen 2020](https://arxiv.org/abs/2001.04383)], which also refuted Connes' embedding conjecture."
+                "Equals RE [[Ji-Natarajan-Vidick-Wright-Yuen 2020](https://arxiv.org/abs/2001.04383); [Commun. ACM 2021](https://doi.org/10.1145/3485628)], which also refuted Connes' embedding conjecture."
             ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:M#mipstar"}
         }
@@ -715,7 +715,7 @@
             {"classes":["PSPACE", "QIP"], "complicatedness":4, "info":"$$PSPACE \\subseteq QIP$$ since $$IP \\subseteq QIP$$; the converse simulates the protocol with a parallel algorithm for semidefinite programs", "source":"[R. Jain, Z. Ji, S. Upadhyay and J. Watrous, QIP = PSPACE, J. ACM 58(6), 2011](https://doi.org/10.1145/2049697.2049704)"},
             {"classes":["PP", "PostBQP"], "complicatedness":3, "info":"$$PostBQP \\subseteq PP$$ by simulating the quantum computation with counting, as for $$BQP \\subseteq PP$$. Conversely, postselection lets a quantum computer compare a PP machine's acceptance probability with $$1/2$$", "source":"[S. Aaronson, Quantum computing, postselection, and probabilistic polynomial-time, Proc. R. Soc. A 461(2063), 2005](https://doi.org/10.1098/rspa.2005.1546)"},
             {"classes":["NEXP", "MIP"], "complicatedness":4, "info":"$$MIP \\subseteq NEXP$$ is easy: guess the provers' strategies (Fortnow-Rompel-Sipser). The converse is the Babai-Fortnow-Lund theorem", "source":"[L. Babai, L. Fortnow and C. Lund, Non-deterministic exponential time has two-prover interactive protocols, Comput. Complexity 1(1), 1991](https://doi.org/10.1007/BF01200056); [L. Fortnow, J. Rompel and M. Sipser, On the power of multi-prover interactive protocols, Structure in Complexity Theory 1988](https://doi.org/10.1109/SCT.1988.5275)"},
-            {"classes":["RE", "MIP^*"], "complicatedness":4, "info":"$$MIP^* \\subseteq RE$$ is easy: enumerate strategies of growing dimension. The converse reduces the halting problem to a nonlocal game, via compression of games", "source":"[Z. Ji, A. Natarajan, T. Vidick, J. Wright and H. Yuen, MIP* = RE, arXiv:2001.04383, 2020; Commun. ACM 64(11), 2021](https://arxiv.org/abs/2001.04383)"}
+            {"classes":["RE", "MIP^*"], "complicatedness":4, "info":"$$MIP^* \\subseteq RE$$ is easy: enumerate strategies of growing dimension. The converse reduces the halting problem to a nonlocal game, via compression of games", "source":"[Z. Ji, A. Natarajan, T. Vidick, J. Wright and H. Yuen, MIP* = RE, arXiv:2001.04383, 2020](https://arxiv.org/abs/2001.04383); [Commun. ACM 64(11), 2021](https://doi.org/10.1145/3485628)"}
         ],
         "conditionals":
         [
