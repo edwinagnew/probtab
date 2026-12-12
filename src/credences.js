@@ -1,0 +1,218 @@
+// Credences over the complexity landscape, as docs/speculate.md describes.
+//
+// A world assigns ⊆ or ⊄ to every ordered pair of a fixed set of classes, consistently with
+// everything known (relations.js decides that). A credence is a probability distribution over
+// worlds, and a proposition (e.g. P = NP) has the total probability of the worlds where it holds.
+// Only which propositions a world makes true matters, so worlds with the same truth values are
+// merged into an atom, and the linear programs that find the coherent range of each proposition
+// have one variable per atom.
+
+import { knownInclusions, knownExclusions, deriveInclusions, contradictions, failedInequalities, reachability } from "./relations";
+import { solveLP } from "./simplex";
+
+const pairKey = (from, to) => from + "⊆" + to;
+
+// what's known in a landscape's `relations`, in the form relations.js works with
+const theoryOf = (relations) => ({
+  known: knownInclusions(relations),
+  separations: knownExclusions(relations),
+  inequalities: relations.inequalities ?? [],
+  conditionals: relations.conditionals,
+});
+
+// The inclusions among `pairs` that follow from `theory` and the inclusions `assumed`, as a set of
+// pair keys, or null if they contradict what's known.
+function closure(theory, pairs, assumed) {
+  const hypotheses = assumed.map(({ from, to }) => ({ from, to }));
+  const inclusions = deriveInclusions(theory.known, hypotheses, theory.conditionals);
+  if (contradictions(inclusions, theory.separations).length > 0) return null;
+  if (failedInequalities(inclusions, theory.inequalities).length > 0) return null;
+  const holds = reachability(inclusions);
+  return new Set(pairs.filter(({ from, to }) => holds(from, to)).map(({ from, to }) => pairKey(from, to)));
+}
+
+const orderedPairs = (classNames) => classNames.flatMap((from) => classNames.filter((to) => to !== from).map((to) => ({ from, to })));
+
+// Every world over `classNames`, as the set of keys of its pairs with ⊆ (the others have ⊄).
+// The theory is Horn (docs/speculate.md, §2), so the worlds are exactly the consistent sets of
+// inclusions closed under it, restricted to the classes. They're found by deciding the pairs in
+// turn: a pair the inclusions so far imply is ⊆; otherwise it's ⊄, or ⊆ if adding it (and
+// closing) is consistent and implies no pair already decided ⊄. Every branch ends in a world.
+function enumerateWorlds(relations, classNames) {
+  const theory = theoryOf(relations);
+  const pairs = orderedPairs(classNames);
+  const worlds = [];
+  const decide = (index, assumed, included, excluded) => {
+    if (index === pairs.length) {
+      worlds.push(included);
+      return;
+    }
+    const pair = pairs[index];
+    const key = pairKey(pair.from, pair.to);
+    if (included.has(key)) {
+      decide(index + 1, assumed, included, excluded);
+      return;
+    }
+    const widened = closure(theory, pairs, [...assumed, pair]);
+    if (widened !== null && excluded.every((other) => !widened.has(other))) decide(index + 1, [...assumed, pair], widened, excluded);
+    decide(index + 1, assumed, included, [...excluded, key]);
+  };
+  decide(0, [], closure(theory, pairs, []), []);
+  return worlds;
+}
+
+const worldsCache = new Map();
+
+// enumerateWorlds, worked out once for each landscape (by its relations) and set of classes
+export function worldsOver(relations, classNames) {
+  const key = JSON.stringify(classNames);
+  if (!worldsCache.has(relations)) worldsCache.set(relations, new Map());
+  const cached = worldsCache.get(relations);
+  if (!cached.has(key)) cached.set(key, enumerateWorlds(relations, classNames));
+  return cached.get(key);
+}
+
+// the inclusions a proposition ({classes: [A, B], relation: "=" | "⊆"}) consists of
+const inclusionsOf = ({ classes: [a, b], relation }) => (relation === "=" ? [[a, b], [b, a]] : [[a, b]]);
+
+const holdsIn = (world, proposition) => inclusionsOf(proposition).every(([from, to]) => world.has(pairKey(from, to)));
+
+// The atoms of `worlds` for `propositions`: [{truths, worlds}], each a pattern of truth values
+// (one per proposition) that some world has, with how many worlds have it.
+export function atomsOf(worlds, propositions) {
+  const atoms = new Map();
+  for (const world of worlds) {
+    const truths = propositions.map((proposition) => holdsIn(world, proposition));
+    const key = truths.map(Number).join("");
+    atoms.set(key, { truths, worlds: (atoms.get(key)?.worlds ?? 0) + 1 });
+  }
+  return [...atoms.values()];
+}
+
+// A constraint is {proposition, lower, upper}: lower ≤ Pr(proposition) ≤ upper, by its index
+// among the propositions. A credence of exactly c is the constraint with lower = upper = c.
+
+// what a poll's share of agreeing respondents says about Pr(proposition), by the poll's reading
+const POLL_READINGS = {
+  "share": (share) => [share, share],
+  "1 − share": (share) => [1 - share, 1 - share],
+  "at most 1 − share": (share) => [0, 1 - share],
+};
+
+// The bounds an estimate (a poll or a market, see knowledge/credences.json) puts on Pr(proposition).
+// A market on "proved by T" bounds it: at least the price of proved true, at most one minus the price of proved false.
+export function estimateBounds({ poll, market }) {
+  if (poll) return POLL_READINGS[poll.reading](poll.agree / poll.respondents);
+  return [market.provedTrue, 1 - market.provedFalse];
+}
+
+// a preset view's estimates as constraints, each with its estimate, on `propositions` (by id)
+export const presetConstraints = (view, propositions) =>
+  view.estimates.map((estimate) => {
+    const [lower, upper] = estimateBounds(estimate);
+    return { proposition: propositions.findIndex(({ id }) => id === estimate.proposition), lower, upper, estimate };
+  });
+
+const indicator = (atoms, index) => atoms.map(({ truths }) => (truths[index] ? 1 : 0));
+
+// the linear constraints over atom probabilities: they sum to 1, and each constraint holds
+function linearConstraints(atoms, constraints) {
+  const total = { coefficients: atoms.map(() => 1), relation: "=", rhs: 1 };
+  const bounds = constraints.flatMap(({ proposition, lower, upper }) => {
+    const coefficients = indicator(atoms, proposition);
+    if (lower === upper) return [{ coefficients, relation: "=", rhs: lower }];
+    return [
+      ...(lower > 0 ? [{ coefficients, relation: ">=", rhs: lower }] : []),
+      ...(upper < 1 ? [{ coefficients, relation: "<=", rhs: upper }] : []),
+    ];
+  });
+  return [total, ...bounds];
+}
+
+// the least and most probability `objective` (one coefficient per atom) can have, or null if the constraints are incoherent
+function objectiveRange(atoms, constraints, objective) {
+  const linear = linearConstraints(atoms, constraints);
+  const max = solveLP(objective, linear);
+  if (max.status !== "optimal") return null;
+  const min = solveLP(objective.map((a) => -a), linear);
+  return [clamp(-min.value), clamp(max.value)];
+}
+
+// rounding error can take a probability a hair outside [0, 1]
+const clamp = (p) => Math.min(1, Math.max(0, p));
+
+export const isCoherent = (atoms, constraints) => solveLP(atoms.map(() => 0), linearConstraints(atoms, constraints)).status === "optimal";
+
+// The coherent range [min, max] of each of `propositionCount` propositions, or null if the
+// constraints are incoherent. A constrained proposition's range is the one the other constraints
+// allow it, so it shows how far its own credence could move.
+export function coherentRanges(atoms, constraints, propositionCount) {
+  if (!isCoherent(atoms, constraints)) return null;
+  return [...new Array(propositionCount).keys()].map((index) => {
+    const others = constraints.filter(({ proposition }) => proposition !== index);
+    return objectiveRange(atoms, others, indicator(atoms, index));
+  });
+}
+
+// A minimal incoherent subset of incoherent `constraints`: dropping any one of them makes the rest
+// coherent. Found by dropping each constraint in turn and keeping it out if the rest stay incoherent.
+export function minimalConflict(atoms, constraints) {
+  return constraints.reduce((kept, constraint) => {
+    const without = kept.filter((other) => other !== constraint);
+    return isCoherent(atoms, without) ? kept : without;
+  }, constraints);
+}
+
+// whether, in every atom, proposition `a` holding means proposition `b` holds
+export const implies = (atoms, a, b) => atoms.every(({ truths }) => !truths[a] || truths[b]);
+
+// The maximum-entropy distribution over worlds that satisfies coherent `constraints`, as the
+// probability of each atom. Within an atom it's uniform over the atom's worlds, so it's the
+// distribution over atoms closest (in relative entropy) to their sizes. Found by cyclic
+// I-projection (Bregman's method): each constraint in turn rescales the atoms where its
+// proposition holds until it's met, keeping a multiplier for each bound so that a bound that's
+// no longer binding can be relaxed again.
+export function maxEntropy(atoms, constraints, { sweeps = 2000, tolerance = 1e-12 } = {}) {
+  const linear = linearConstraints(atoms, constraints);
+  // atoms that no coherent distribution gives weight are out; every other atom gets some
+  const support = atoms.map((_, a) => solveLP(atoms.map((_, b) => (a === b ? 1 : 0)), linear).value > 1e-9);
+  const size = atoms.reduce((sum, atom, a) => sum + (support[a] ? atom.worlds : 0), 0);
+  const p = atoms.map((atom, a) => (support[a] ? atom.worlds / size : 0));
+  const bounds = halfSpaces(atoms, constraints).filter(({ inside }) => {
+    const covered = atoms.filter((_, a) => support[a] && inside[a]).length;
+    return covered > 0 && covered < support.filter(Boolean).length; // otherwise it holds whatever the weights
+  });
+  const multipliers = bounds.map(() => 0);
+  for (let sweep = 0; sweep < sweeps; sweep++) {
+    let largestStep = 0;
+    bounds.forEach(({ inside, atLeast, isEquality }, k) => {
+      const mass = p.reduce((sum, q, a) => sum + (inside[a] ? q : 0), 0);
+      let step = Math.log((atLeast * (1 - mass)) / (mass * (1 - atLeast)));
+      if (!isEquality) step = Math.max(step, -multipliers[k]);
+      multipliers[k] += step;
+      const scaled = p.map((q, a) => (inside[a] ? q * Math.exp(step) : q));
+      const total = scaled.reduce((sum, q) => sum + q, 0);
+      scaled.forEach((q, a) => (p[a] = q / total));
+      largestStep = Math.max(largestStep, Math.abs(step));
+    });
+    if (largestStep < tolerance) break;
+  }
+  return p;
+}
+
+// each constraint as Pr(inside) ≥ atLeast (= with isEquality), with `inside` an indicator over atoms
+function halfSpaces(atoms, constraints) {
+  return constraints.flatMap(({ proposition, lower, upper }) => {
+    const inside = atoms.map(({ truths }) => truths[proposition]);
+    const outside = inside.map((holds) => !holds);
+    if (lower === upper) return [{ inside, atLeast: lower, isEquality: true }];
+    return [
+      ...(lower > 0 ? [{ inside, atLeast: lower }] : []),
+      ...(upper < 1 ? [{ inside: outside, atLeast: 1 - upper }] : []),
+    ];
+  });
+}
+
+// the probability of each proposition under `atomProbabilities`
+export const propositionProbabilities = (atoms, atomProbabilities, propositionCount) =>
+  [...new Array(propositionCount).keys()].map((index) => atoms.reduce((sum, { truths }, a) => sum + (truths[index] ? atomProbabilities[a] : 0), 0));

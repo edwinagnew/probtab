@@ -1,0 +1,64 @@
+{
+  "_comment": "The Speculate page (docs/speculate.md): the classes whose worlds credences range over, the propositions shown, and the preset views with their sources. Polls are given as counts and markets as prices, as published (sources checked in docs/speculate.md); presetConstraints in credences.js turns them into bounds. A poll's reading says what its share of agreeing respondents bounds: Pr(proposition) = share, = 1 − share, or ≤ 1 − share.",
+  "worldClasses": ["P", "NP", "coNP", "PH", "BPP", "BQP", "PSPACE", "EXP"],
+  "propositions": [
+    { "id": "P=NP", "classes": ["P", "NP"], "relation": "=" },
+    { "id": "NP=coNP", "classes": ["NP", "coNP"], "relation": "=" },
+    { "id": "P=BPP", "classes": ["P", "BPP"], "relation": "=" },
+    { "id": "NP⊆BPP", "classes": ["NP", "BPP"], "relation": "⊆" },
+    { "id": "BPP=BQP", "classes": ["BPP", "BQP"], "relation": "=" },
+    { "id": "NP⊆BQP", "classes": ["NP", "BQP"], "relation": "⊆" },
+    { "id": "BQP⊆NP", "classes": ["BQP", "NP"], "relation": "⊆" },
+    { "id": "BQP⊆PH", "classes": ["BQP", "PH"], "relation": "⊆" },
+    { "id": "PH=PSPACE", "classes": ["PH", "PSPACE"], "relation": "=" },
+    { "id": "P=PSPACE", "classes": ["P", "PSPACE"], "relation": "=" },
+    { "id": "PSPACE=EXP", "classes": ["PSPACE", "EXP"], "relation": "=" }
+  ],
+  "views": [
+    {
+      "id": "theorists",
+      "name": "Theorists",
+      "description": "Gasarch's 2019 poll of (mostly) complexity theorists. A poll share is not a probability: each is read as the share of respondents giving that answer.",
+      "estimates": [
+        {
+          "proposition": "P=NP",
+          "poll": { "question": "P ≠ NP?", "agree": 109, "respondents": 124, "reading": "1 − share" },
+          "source": { "text": "Gasarch, SIGACT News 50(1), 38–59 (2019)", "url": "https://doi.org/10.1145/3319627.3319636" }
+        },
+        {
+          "proposition": "P=BPP",
+          "poll": { "question": "P = BPP?", "agree": 61, "respondents": 94, "reading": "share" },
+          "source": { "text": "Gasarch, SIGACT News 50(1), 38–59 (2019)", "url": "https://doi.org/10.1145/3319627.3319636" }
+        },
+        {
+          "proposition": "NP=coNP",
+          "poll": { "question": "Does PH collapse? (No)", "agree": 88, "respondents": 103, "reading": "at most 1 − share" },
+          "reasoning": "NP = coNP would collapse PH, so Pr(NP = coNP) is at most the share who didn't say PH is infinite.",
+          "source": { "text": "Gasarch, SIGACT News 50(1), 38–59 (2019)", "url": "https://doi.org/10.1145/3319627.3319636" }
+        }
+      ]
+    },
+    {
+      "id": "crowd",
+      "name": "Crowd",
+      "description": "Prediction markets on whether P vs NP is proved by a date, snapshot of 11 Dec 2026. They only bound Pr(P = NP): at least the price of “P = NP proved by then”, at most one minus the price of “P ≠ NP proved by then”.",
+      "estimates": [
+        {
+          "proposition": "P=NP",
+          "market": { "provedTrue": 0.13, "provedFalse": 0.25, "by": "2028" },
+          "source": { "text": "Kalshi KXPNPDIR-28", "url": "https://kalshi.com/markets/kxpnpdir/p-vs-np-resolution-direction/kxpnpdir-28" }
+        },
+        {
+          "proposition": "P=NP",
+          "market": { "provedTrue": 0.071, "provedFalse": 0.285, "by": "end of 2027" },
+          "source": { "text": "Polymarket", "url": "https://polymarket.com/event/p-vs-np-proven-equal-or-unequal-by-end-of-2027" }
+        },
+        {
+          "proposition": "P=NP",
+          "market": { "provedTrue": 0.048, "provedFalse": 0.286, "by": "April 2027" },
+          "source": { "text": "Manifold pair (play money)", "url": "https://manifold.markets/LarsDoucet/p-np" }
+        }
+      ]
+    }
+  ]
+}
