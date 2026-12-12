@@ -179,8 +179,7 @@ function tryEulerLayout(diagram, sizes, isExpanded) {
   if (diagram.shapes.length === 0) return eulerLayout(diagram, sizes, isExpanded);
   try {
     return eulerLayout(diagram, sizes, isExpanded);
-  } catch (error) {
-    console.warn("Couldn't lay out the zoomed-in view with every class shown:", error);
+  } catch {
     return null;
   }
 }
