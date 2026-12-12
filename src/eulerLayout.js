@@ -5,6 +5,8 @@
 // shapes each point is inside, and checked once placed. Zones whose items don't fit are given more room, and the
 // circles laid out again. A zone that still has no room isn't drawn, nor is a shape with no room for its name: its
 // problems are left for listing elsewhere, as nothing may be drawn where it would claim something false.
+// Hardness grows upwards: smaller classes sit low in those they're inside, and each class's name and complete
+// problems at its top.
 
 import { greedyLayout, venn } from "@upsetjs/venn.js";
 
@@ -21,6 +23,8 @@ const CHIP_GAP = 6; // px between complete problems
 const MARGIN = 2; // px around the outer ellipse
 const ELBOW_ROOM = 0.6; // the least area a shape's own zone gets, as a multiple of the area of what else is in it
 const NUDGES = 20; // how many times shapes can be moved into those they're known to be inside
+const SINK = 0.75; // how much of the room below it inside others a shape is moved down by
+const LEVEL = 20; // how much more keeping classes apart level counts than keeping smaller ones low
 
 // The zoomed-in view laid out with the `shown` classes, but for any that can't be drawn truthfully alongside the
 // others, which are left out: {diagram, undrawn, ...eulerLayout()}, with `diagram` from diagramOf(classes drawn).
@@ -63,7 +67,9 @@ export function eulerLayout(diagram, sizes, isExpanded) {
 // where a shape doesn't fit inside those it's known to be in, so is the zone of where they meet; and the circles
 // are laid out again, until all fit or ROUNDS are up.
 function fitted(items, shapes, room, round = 0) {
-  const circles = nest(vennCircles(room, shapes.length + 1), shapes.map((shape) => shape.within));
+  const within = shapes.map((shape) => shape.within);
+  const band = items.filter((item) => item.atTop && item.shape === shapes.length).reduce((sum, item) => sum + item.height + GAP, INSET);
+  const circles = headroom(sink(upright(nest(vennCircles(room, shapes.length + 1), within), within), within), band);
   const layout = placeItems(items, ellipsesFrom(circles));
   const unnested = shapes.flatMap((_, k) => (isNested(shapes, circles, k) ? [] : [ownZone(shapes, k) & ~(1 << k)]));
   if ((layout.missing.length === 0 && unnested.length === 0) || round === ROUNDS) return { circles, layout };
@@ -204,6 +210,74 @@ function nest(circles, within) {
   return result;
 }
 
+// whether neither of the k-th and l-th shapes is known to be inside the other
+const isApart = (within, k, l) => k !== l && !within[k].includes(l) && !within[l].includes(k);
+
+// The circles turned about the zoomed-in class's centre, to the nearest degree, so that shapes lie as far below the
+// centres of those they're inside (the zoomed-in class's included), and their tops as level with those of shapes
+// they're apart from as can be: the harder of two classes is drawn higher only where it's known to be harder.
+function upright(circles, within) {
+  const [outer, shapes] = [circles.at(-1), circles.slice(0, -1)];
+  const offset = (a, b) => [a.x - b.x, a.y - b.y];
+  const below = shapes.flatMap((shape, k) => [...within[k].map((j) => circles[j]), outer].map((other) => offset(shape, other)));
+  const apart = shapes.flatMap((shape, k) => shapes.flatMap((other, l) => (l > k && isApart(within, k, l) ? [[shape, other]] : [])));
+  const score = (angle) => {
+    const turnedY = ([x, y]) => x * Math.sin(angle) + y * Math.cos(angle);
+    const unevenness = apart.reduce((sum, [a, b]) => sum + Math.abs(turnedY(offset(a, b)) - (a.radius - b.radius)), 0);
+    return below.reduce((sum, v) => sum + turnedY(v), 0) - LEVEL * unevenness;
+  };
+  const angle = sortBy([...Array(360).keys()].map((degrees) => (degrees * Math.PI) / 180), (angle) => -score(angle))[0];
+  const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+  return circles.map((circle) => {
+    const [x, y] = offset(circle, outer);
+    return { ...circle, x: outer.x + x * cos - y * sin, y: outer.y + x * sin + y * cos };
+  });
+}
+
+// The circles with each cluster of shapes overlapping without either known to be inside the other moved down, with
+// the shapes inside them, by SINK of the room below it: staying INSET inside the shapes they're inside, and clear of
+// those they're apart from. Outermost first.
+function sink(circles, within) {
+  const result = circles.map((circle) => ({ ...circle }));
+  const [outer, shapes] = [result.at(-1), result.slice(0, -1)];
+  const ids = [...shapes.keys()];
+  const clusters = connected(ids, (k, l) => isApart(within, k, l) && overlaps(shapes[k], shapes[l]));
+  for (const cluster of sortBy(clusters, (cluster) => Math.min(...cluster.map((k) => within[k].length)))) {
+    const moving = ids.filter((l) => cluster.some((k) => l === k || within[l].includes(k)));
+    const still = ids.filter((l) => !moving.includes(l));
+    const roomFrom = (m, l) => (within[m].includes(l) ? roomBelow(shapes[m], shapes[l]) : overlaps(shapes[m], shapes[l]) ? 0 : roomAbove(shapes[m], shapes[l]));
+    const room = Math.min(...moving.flatMap((m) => [roomBelow(shapes[m], outer), ...still.map((l) => roomFrom(m, l))]));
+    for (const m of moving) shapes[m].y += SINK * room;
+  }
+  return result;
+}
+
+// The circles with the zoomed-in class's (the last) grown upwards, its bottom kept, where there aren't `band` px
+// (once stretched) between its top and the shapes inside it, for its name and complete problems.
+function headroom(circles, band) {
+  const outer = circles.at(-1);
+  const top = Math.min(...circles.slice(0, -1).map((circle) => circle.y - circle.radius));
+  const lack = band * Math.sqrt(STRETCH) - (top - (outer.y - outer.radius));
+  return lack <= 0 ? circles : [...circles.slice(0, -1), { ...outer, y: outer.y - lack / 2, radius: outer.radius + lack / 2 }];
+}
+
+// how far circle `inner` can move down and stay INSET inside circle `outer`
+function roomBelow(inner, outer) {
+  const reach = outer.radius - inner.radius - INSET;
+  const dx = inner.x - outer.x;
+  return reach <= Math.abs(dx) ? 0 : Math.max(0, outer.y - inner.y + Math.sqrt(reach ** 2 - dx ** 2));
+}
+
+// how far circle `circle` can move down and stay INSET clear of circle `other`, outside it
+function roomAbove(circle, other) {
+  const reach = circle.radius + other.radius + INSET;
+  const dx = circle.x - other.x;
+  if (reach <= Math.abs(dx) || circle.y > other.y) return Infinity;
+  return Math.max(0, other.y - circle.y - Math.sqrt(reach ** 2 - dx ** 2));
+}
+
+const overlaps = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) < a.radius + b.radius;
+
 // whether circle `inner` is inside circle `outer`
 const isNestedIn = (inner, outer) => Math.hypot(inner.x - outer.x, inner.y - outer.y) + inner.radius <= outer.radius + 0.01;
 
@@ -221,6 +295,8 @@ function ellipsesFrom(circles) {
 
 // --- placing the items
 
+const bottomOf = (item) => item.y + item.height / 2;
+
 const isInside = (x, y, { cx, cy, rx, ry }) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1;
 
 // the ellipses a point is inside, as a bitmask
@@ -233,22 +309,29 @@ function placeItems(items, ellipses) {
   const grid = zoneGrid(ellipses, 2 * outer.rx + 2 * MARGIN, 2 * outer.ry + 2 * MARGIN);
   const placed = [];
   const missing = [];
-  // the item, or the first of its blocks to fit, at the first candidate cell where it fits
-  const place = (item, candidates) => {
-    for (const variant of item.blocks?.map((block) => ({ ...item, ...block })) ?? [item]) {
-      const cell = candidates.find((cell) => fits(grid, variant, cell) && liesInZone(variant, grid.centre(cell), ellipses));
-      if (cell !== undefined) {
-        take(grid, variant, cell);
-        placed.push({ ...variant, ...grid.centre(cell) });
-        return;
-      }
+  // the item at the first candidate cell where it fits with its top no higher than `top`; of its blocks, the one
+  // whose bottom is then highest
+  const place = (item, candidates, top = 0) => {
+    const fitting = (item.blocks?.map((block) => ({ ...item, ...block })) ?? [item]).flatMap((variant) => {
+      const isClear = (cell) => grid.centre(cell).y - variant.height / 2 >= top && fits(grid, variant, cell);
+      const cell = candidates.find((cell) => isClear(cell) && liesInZone(variant, grid.centre(cell), ellipses));
+      return cell === undefined ? [] : [{ ...variant, ...grid.centre(cell), cell }];
+    });
+    if (fitting.length === 0) {
+      missing.push(item);
+      return;
     }
-    missing.push(item);
+    const { cell, ...best } = fitting.reduce((highest, next) => (bottomOf(next) < bottomOf(highest) ? next : highest));
+    take(grid, best, cell);
+    placed.push(best);
   };
+  // where the k-th shape's name ends, once placed: its complete problems go under it
+  const nameBottom = (k) => bottomOf(placed.find((item) => item.kind === "name" && item.shape === k) ?? { y: 0, height: 0 });
   for (const item of items.filter((item) => item.atTop)) {
     const { cx } = ellipses[item.shape];
     const rows = groupBy(grid.cells(item.zone), (cell) => Math.floor(cell / grid.cols));
-    place(item, rows.flatMap((row) => sortBy(row, (cell) => Math.abs(grid.centre(cell).x - cx))));
+    const candidates = rows.flatMap((row) => sortBy(row, (cell) => Math.abs(grid.centre(cell).x - cx)));
+    place(item, candidates, item.kind === "complete" ? nameBottom(item.shape) : 0);
   }
   const clearance = clearances(grid);
   for (const group of groupBy(items.filter((item) => !item.atTop), (item) => item.group)) {
@@ -355,6 +438,16 @@ function liesInZone(item, { x, y }, ellipses) {
 }
 
 const sortBy = (items, key) => items.map((item) => [key(item), item]).sort((a, b) => a[0] - b[0]).map(([, item]) => item);
+
+// the items in groups linked, directly or through others in the group, by `isLinked`
+function connected(items, isLinked) {
+  let groups = [];
+  for (const item of items) {
+    const linked = groups.filter((group) => group.some((other) => isLinked(item, other)));
+    groups = [...groups.filter((group) => !linked.includes(group)), [item, ...linked.flat()]];
+  }
+  return groups;
+}
 
 // the items in groups with the same key, in order of each group's first item
 function groupBy(items, key) {
