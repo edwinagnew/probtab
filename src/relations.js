@@ -142,6 +142,12 @@ export function failedInequalities(inclusions, inequalities) {
 // whether a step of a chain of inclusions holds only under the hypotheses
 export const isHypotheticalStep = (step) => Boolean(step.isHypothesis || step.derivedBy);
 
+// Why from ⊆ to holds, given `inclusions`: {from, to, path (the cheapest chain of inclusions there), isHypothetical}
+export function explainInclusion(from, to, inclusions) {
+  const path = cheapestPath(from, to, inclusions);
+  return { from, to, path, isHypothetical: path.some(isHypotheticalStep) };
+}
+
 // Why `exclusion` holds, given `inclusions`: {from, to, exclusion, isHypothetical} and,
 // unless it's assumed or known outright, the explanation of the exclusion it
 // follows from (`source`) and either the chains of inclusions it was widened by
@@ -150,8 +156,9 @@ export function explainExclusion(exclusion, inclusions) {
   const { from, to } = exclusion;
   if (exclusion.widens) {
     const source = explainExclusion(exclusion.widens, inclusions);
-    const paths = [cheapestPath(source.from, from, inclusions), cheapestPath(to, source.to, inclusions)];
-    const isHypothetical = source.isHypothetical || paths.flat().some(isHypotheticalStep);
+    const widenings = [explainInclusion(source.from, from, inclusions), explainInclusion(to, source.to, inclusions)];
+    const paths = widenings.map(({ path }) => path);
+    const isHypothetical = source.isHypothetical || widenings.some((widening) => widening.isHypothetical);
     return { from, to, exclusion, source, paths, isHypothetical };
   }
   if (exclusion.refutes) {

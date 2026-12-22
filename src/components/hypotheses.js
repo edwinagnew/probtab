@@ -3,7 +3,7 @@
 
 import React from "react";
 
-import { INCLUSION, EXCLUSION, cheapestPath, isHypotheticalStep } from "../relations";
+import { INCLUSION, EXCLUSION, edgeId, explainInclusion, explainExclusion } from "../relations";
 import { MOVE } from "../conditionalWorld";
 import { useLandscape } from "../landscapes";
 import { SegmentedControl, WarningBanner } from "./common";
@@ -29,21 +29,21 @@ export const toolHint = (tool) =>
 
 const lowerFirst = (text) => text.charAt(0).toLowerCase() + text.slice(1);
 
-// whether the chains of inclusions `paths` are known or need the hypotheses
-const provenance = (paths) => (paths.flat().some(isHypotheticalStep) ? " (from your hypotheses)" : " (known)");
+// whether the inclusions `explained` (by explainInclusion) are known or need the hypotheses
+const provenance = (explained) => (explained.some(({ isHypothetical }) => isHypothetical) ? " (from your hypotheses)" : " (known)");
 
 // X ⊆ Y, and whether it's known or needs the hypotheses, in TeX by `texRelation` (from the landscape)
-const inclusionClause = (from, to, inclusions, texRelation) => texRelation(from, to) + provenance([cheapestPath(from, to, inclusions)]);
+const inclusionClause = (from, to, inclusions, texRelation) => texRelation(from, to) + provenance([explainInclusion(from, to, inclusions)]);
 
 // X = Y, and whether it's known or needs the hypotheses, in TeX by `texRelation`
 const equalityClause = ([a, b], inclusions, texRelation) =>
-  texRelation(a, b, "=") + provenance([cheapestPath(a, b, inclusions), cheapestPath(b, a, inclusions)]);
+  texRelation(a, b, "=") + provenance([explainInclusion(a, b, inclusions), explainInclusion(b, a, inclusions)]);
 
 // X ⊄ Y as assumed, or as known (outright, or from the strict inclusion Y ⊊ X), with why and its source, in TeX by `texRelation`
-function exclusionClause(exclusion, texRelation) {
+function exclusionClause(exclusion, inclusions, texRelation) {
   const strict = exclusion.strictInclusion;
   const claim = strict ? texRelation(strict.from, strict.to, "⊊") : texRelation(exclusion.from, exclusion.to, EXCLUSION);
-  if (exclusion.isHypothesis) return claim + " (your hypothesis)";
+  if (explainExclusion(exclusion, inclusions).isHypothetical) return claim + " (your hypothesis)";
   return claim + " (" + lowerFirst(exclusion.info) + "; " + exclusion.source + ")";
 }
 
@@ -54,9 +54,9 @@ const inequalityClause = ({ classes: [a, b], info, source }, texRelation) => tex
 const contradictionText = (contradiction, inclusions, texRelation) =>
   contradiction.classes
     ? equalityClause(contradiction.classes, inclusions, texRelation) + " but " + inequalityClause(contradiction, texRelation)
-    : inclusionClause(contradiction.from, contradiction.to, inclusions, texRelation) + " but " + exclusionClause(contradiction, texRelation);
+    : inclusionClause(contradiction.from, contradiction.to, inclusions, texRelation) + " but " + exclusionClause(contradiction, inclusions, texRelation);
 
-const contradictionKey = ({ classes, from, to }) => (classes ? classes.join("≠") : from + EXCLUSION + to);
+const contradictionKey = ({ classes, from, to }) => (classes ? classes.join("≠") : edgeId(from, to));
 
 // A banner counting the contradictions, which opens to a warning for each exclusion X ⊄ Y in `contradictions`
 // (assumed or known) where X ⊆ Y follows from `inclusions` too, and each inequality X ≠ Y in them where X = Y follows
