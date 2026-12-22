@@ -27,7 +27,7 @@
       "tex": "VP_{ws}",
       "shortDescription": "Polynomial-size weakly skew circuits",
       "family": "Formulas and branching programs",
-      "informalDefinition": "Polynomials with small circuits in which every product has a factor that is computed just for it.",
+      "informalDefinition": "Polynomials with small circuits in which each multiplication has one factor computed privately, used nowhere else. Surprisingly, these are exactly the determinants of polynomial-size matrices whose entries are variables and constants.",
       "formalDefinition": "The class of families $$(f_n)$$ of polynomials over a fixed field computed by weakly skew arithmetic circuits of size polynomial in $$n$$: circuits in which, at every multiplication gate, one of the two factors is computed by a subcircuit that is connected to the rest of the circuit only through that gate.",
       "extraInfos": [
         "Toda showed that weakly skew circuits, algebraic branching programs and determinants of polynomial size compute the same families; Malod and Portier gave a direct characterisation."
@@ -37,7 +37,7 @@
       "name": "VP",
       "shortDescription": "Valiant's P: polynomial-size arithmetic circuits",
       "family": "Circuits",
-      "informalDefinition": "The class of efficiently-solvable problems in Valiant's algebraic complexity theory.",
+      "informalDefinition": "Polynomials of polynomial degree that a small circuit of additions and multiplications can compute — like the determinant. It is the algebraic counterpart of P.",
       "formalDefinition": "The input consists of constants and indeterminates $$X_1, \\ldots, X_n$$ over a base field $$k$$ (for instance the complex numbers, or $$\\mathbb{Z}_2$$). The desired output is a family of polynomials $$(f_n)$$ in the $$X_i$$, of degree polynomial in $$n$$. The complexity is the minimum number of additions, subtractions and multiplications needed by a straight-line program (an arithmetic circuit) to compute $$f_n$$. VP is the class of families whose complexity is polynomial in $$n$$.",
       "extraInfos": [
         "Nonuniform: each $$f_n$$ may have its own circuit, with no algorithm needed to produce it.",
@@ -50,7 +50,7 @@
       "name": "VQP",
       "shortDescription": "Valiant's QP: quasipolynomial-size arithmetic circuits",
       "family": "Circuits",
-      "informalDefinition": "Has the same relation to VP as QP does to P.",
+      "informalDefinition": "Polynomials computed by arithmetic circuits of quasipolynomial size, $$2^{(\\log n)^{O(1)}}$$ — a little beyond VP, as QP is a little beyond P.",
       "formalDefinition": "The class of families $$(f_n)$$ of polynomials over a fixed field, of degree polynomial in $$n$$, computed by arithmetic circuits of size $$2^{(\\log n)^{O(1)}}$$.",
       "extraInfos": [
         "The determinant is complete for VQP under qp-projections ([P. Bürgisser, Completeness and Reduction in Algebraic Complexity Theory, Springer, 2000](https://doi.org/10.1007/978-3-662-04179-6)). It is an open problem whether it is complete for VP.",
@@ -62,7 +62,7 @@
       "name": "VNP",
       "shortDescription": "Valiant's NP: exponential sums of VP polynomials",
       "family": "Sums",
-      "informalDefinition": "A superclass of VP in Valiant's algebraic complexity theory, but not quite the analogue of NP.",
+      "informalDefinition": "Polynomials that are exponentially large sums of VP polynomials — like the permanent, a sum over all $$n!$$ permutations. Whether VP = VNP is the algebraic version of P vs NP, though VNP is really closer to counting (#P) than to NP.",
       "formalDefinition": "A family $$(f_n)$$ is in VNP if there is a family $$(g_n)$$ in VP and a polynomially bounded $$m$$ such that $$f_n(X) = \\sum_{e \\in \\{0,1\\}^{m(n)}} g_n(X, e)$$: summing $$g_n$$ over all $$2^{m(n)}$$ assignments of 0 and 1 to its extra variables gives $$f_n$$.",
       "extraInfos": [
         "The permanent is complete for VNP under p-projections over any field of characteristic other than 2, and the Hamiltonian cycle polynomial over every field.",

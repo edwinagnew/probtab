@@ -3,7 +3,7 @@
     [
         {
             "name": "P", "shortDescription":"Polynomial time", "family":"Time",
-            "informalDefinition":"Easy Peasy", 
+            "informalDefinition":"Problems a computer can solve quickly, in time polynomial in the input size — like sorting a list or finding a shortest route on a map.", 
             "formalDefinition":"The class of decision problems solved by a polynomial time Turing machine.", 
             "extraInfos": [
                 "The most fundamental complexity class. The home of tractable algorithms.", 
@@ -27,7 +27,7 @@
 
         {
             "name": "NP", "shortDescription":"Non-deterministic polynomial time",  "family":"Alternation",
-            "informalDefinition":"Efficiently verifiable problems", 
+            "informalDefinition":"Problems where a yes-answer has a short proof you could check quickly — like a filled-in Sudoku.", 
             "formalDefinition":"The class of decision problems solved by a polynomial time non-deterministic Turing machine", 
             "extraInfos":[
                 "The second most fundamental complexity class.",
@@ -36,7 +36,7 @@
         },
         {
             "name":"coNP", "shortDescription":"complement of NP",  "family":"Alternation",
-            "informalDefinition":"Efficiently falsifiable problems",
+            "informalDefinition":"Problems where a no-answer has a short proof you could check quickly — like a single falsifying assignment, which shows that a formula is not a tautology.",
             "formalDefinition":"The class of languages $$L$$ such that $$x \\in L$$ iff $$\\forall y \\; M(x, y)$$ accepts, for some polynomial-time Turing machine $$M$$ and some polynomial $$p$$ bounding $$|y| \\leq p(|x|)$$.",
             "extraInfos":[
                 "Along with NP, forms the foundation of the polynomial hierarchy."
@@ -45,7 +45,7 @@
 
         {
             "name": "BPP", "shortDescription":"Bounded-error probabilistic polynomial time",  "family":"Random",
-            "informalDefinition":"Efficient probabilistically solvable problems",
+            "informalDefinition":"Problems a computer flipping coins solves quickly, wrong at most a third of the time (and repeating makes that tiny).",
             "formalDefinition":"The class of languages $$L$$ such that there exists some probabilistic polynomial-time Turing machine $$M$$ such that:\n1. $$x \\in L \\implies Pr[M(x) = 1] \\geq 2/3$$\n2. $$x \\notin L \\implies Pr[M(x) = 1] \\leq 1/3$$",
             "extraInfos":[
                 "The choice of $$1/3$$ error probability is completely arbitrary. Smaller error probabilities can be achieved by repeated runs and taking a majority vote.",
@@ -85,7 +85,7 @@
 
         {
             "name": "BQP", "shortDescription":"Bounded-error quantum polynomial time",  "family":"Quantum",
-            "informalDefinition":"Efficiently quantumly solvable problems",
+            "informalDefinition":"Problems a quantum computer solves quickly with high probability — like factoring large numbers, using Shor's algorithm.",
             "formalDefinition":"The class of languages $$L$$ such that there exists a uniform family of polynomial-size quantum circuits $$\\{Q_n\\}$$, acting on the $$n$$ input qubits plus $$poly(n)$$ ancillas, such that for every $$x$$ of size $$n$$:\n1. $$x \\in L \\implies Pr[Q_n(x) = 1] \\geq 2/3$$\n2. $$x \\notin L \\implies Pr[Q_n(x) = 1] \\leq 1/3$$",
             "extraInfos":[
                 "The quantum generalisation of BPP",
@@ -95,7 +95,7 @@
         
         {
             "name": "PH", "shortDescription":"Polynomial hierarchy", "family":"Alternation",
-            "informalDefinition":"NP, NP with an NP oracle, and so on",
+            "informalDefinition":"Problems stated with a fixed number of alternating \"there is\" and \"for every\" quantifiers over short strings: NP is a single \"there is\", and each extra alternation climbs a level.",
             "formalDefinition":"Let $$\\Sigma_0P = P$$ and $$\\Sigma_iP = NP^{\\Sigma_{i-1}P}$$, with $$\\Pi_iP$$ the complements of the languages in $$\\Sigma_iP$$. PH is the union of $$\\Sigma_iP$$ over all $$i$$.",
             "extraInfos":[
                 "If $$\\Sigma_iP = \\Pi_iP$$ for some $$i$$ then PH collapses to that level; in particular $$P = NP$$ implies $$P = PH$$.",
@@ -105,7 +105,7 @@
         },
         {
             "name": "IP", "shortDescription":"Interactive Proof", "family":"Interaction",
-            "informalDefinition":"Problems with efficiently checkable interactive proofs",
+            "informalDefinition":"Problems where an all-powerful prover can convince a sceptical, coin-flipping verifier of a yes-answer through a polynomially long conversation, while no prover can fool it on a no-answer except with small probability. Surprisingly, this is exactly PSPACE.",
             "formalDefinition":"A probabilistic polynomial-time verifier exchanges polynomially many messages with an all-powerful prover, so that:\n1. If the answer is \"yes\", the prover can make the verifier accept with probability at least $$2/3$$\n2. If the answer is \"no\", however the prover behaves, the verifier rejects with probability at least $$2/3$$",
             "extraInfos":[
                 "Defined by Goldwasser, Micali and Rackoff [[Goldwasser-Micali-Rackoff 1989](https://doi.org/10.1137/0218012)] to give a framework for zero-knowledge proofs.",
@@ -145,7 +145,7 @@
         },
         {
             "name": "EXP", "shortDescription":"Exponential time", "family":"Time",
-            "informalDefinition":"Problems solvable in exponential time",
+            "informalDefinition":"Problems you can solve in time $$2^{n^k}$$ for some constant $$k$$, enough to try exponentially many possibilities one by one — like deciding who wins generalised chess on an $$n \\times n$$ board.",
             "formalDefinition":"The class of decision problems solved by a Turing machine in time $$2^{p(n)}$$ for some polynomial $$p$$.",
             "extraInfos":[
                 "Strictly contains P by the time hierarchy theorem.",
@@ -165,7 +165,7 @@
 
         {
             "name": "AC0", "tex": "AC^0", "shortDescription":"Constant-depth unbounded fan-in circuits", "family":"Circuits",
-            "informalDefinition":"Problems solved by very shallow circuits",
+            "informalDefinition":"Problems solved by constant-depth circuits of AND, OR and NOT gates, each with any number of inputs — so weak that they cannot even tell whether the number of 1s in the input is odd.",
             "formalDefinition":"Decision problems solved by a DLOGTIME-uniform family of constant-depth, polynomial-size circuits of AND, OR and NOT gates with unbounded fan-in.",
             "extraInfos":[
                 "Computing the parity or majority of $$n$$ bits is not in AC0 [[Furst-Saxe-Sipser 1984](https://doi.org/10.1007/BF01744431); [Ajtai 1983](https://doi.org/10.1016/0168-0072(83)90038-6)], so $$AC^0 \\subsetneq NC^1$$."
@@ -197,7 +197,7 @@
 
         {
             "name": "NL", "shortDescription":"Nondeterministic log space", "family":"Space",
-            "informalDefinition":"NL is to L as NP is to P",
+            "informalDefinition":"Like L — a constant number of pointers into the input — but allowed to guess its moves; the typical problem is whether a directed graph has a path from one vertex to another.",
             "formalDefinition":"The class of decision problems solved by a nondeterministic Turing machine using $$O(\\log n)$$ space (not counting the read-only input).",
             "extraInfos":[
                 "Directed graph reachability is NL-complete.",
@@ -250,7 +250,7 @@
 
         {
             "name": "AM", "shortDescription":"Arthur-Merlin", "family":"Interaction",
-            "informalDefinition":"A constant-round public-coin interactive proof",
+            "informalDefinition":"Arthur flips coins and shows them to Merlin, who replies with a proof that Arthur checks quickly — enough, for example, to convince him that two graphs are not isomorphic. Any constant number of such rounds gives the same class.",
             "formalDefinition":"Arthur, a probabilistic polynomial-time verifier, sends Merlin a random challenge. Merlin replies, and Arthur decides whether to accept, so that:\n1. If the answer is \"yes\", Merlin can make Arthur accept with probability at least $$2/3$$\n2. If the answer is \"no\", whatever Merlin does, Arthur accepts with probability at most $$1/3$$",
             "extraInfos":[
                 "Any constant number of rounds gives the same class [[Babai-Moran 1988](https://doi.org/10.1016/0022-0000(88)90028-1)].",
@@ -301,7 +301,7 @@
 
         {
             "name": "NPSPACE", "shortDescription":"Nondeterministic polynomial space", "family":"Space",
-            "informalDefinition":"NPSPACE is to PSPACE as NP is to P",
+            "informalDefinition":"Polynomial memory plus the power to guess — which buys nothing, since Savitch's theorem shows NPSPACE = PSPACE.",
             "formalDefinition":"The class of decision problems solved by a nondeterministic Turing machine using polynomial space.",
             "extraInfos":[
                 "Equals PSPACE by Savitch's theorem [[Savitch 1970](https://doi.org/10.1016/S0022-0000(70)80006-X)]."

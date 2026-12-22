@@ -12,7 +12,7 @@
       "name": "Res",
       "shortDescription": "Resolution",
       "family": "Resolution",
-      "informalDefinition": "Refutes an unsatisfiable CNF by repeatedly combining two clauses that clash on a variable, until it reaches the empty clause.",
+      "informalDefinition": "Refutes an unsatisfiable CNF with a single rule — from $$C \\lor x$$ and $$D \\lor \\lnot x$$, infer $$C \\lor D$$ — until it reaches the empty clause. It is the reasoning behind modern SAT solvers, but it cannot count: showing that n+1 pigeons won't fit in n holes takes it exponentially long proofs.",
       "formalDefinition": "A Resolution refutation of a CNF $$F$$ is a sequence of clauses, each in $$F$$ or derived from two earlier ones by the rule $$\\frac{C \\lor x \\quad D \\lor \\lnot x}{C \\lor D}$$, ending in the empty clause. A tautology is proved by refuting its negation, as a CNF.",
       "extraInfos": [
         "Its proofs are as long as their clauses are wide, roughly: a refutation of size $$S$$ of a CNF of $$n$$ variables, with short clauses, can be made of clauses of width $$O(\\sqrt{n \\log S})$$, the source of most lower bounds for it ([E. Ben-Sasson and A. Wigderson, Short proofs are narrow — resolution made simple, J. ACM 48(2), 2001](https://doi.org/10.1145/375827.375835))."
@@ -22,14 +22,14 @@
       "name": "CP",
       "shortDescription": "Cutting Planes",
       "family": "Semi-algebraic",
-      "informalDefinition": "Reasons with linear inequalities over the integers: adds them, multiplies them by positive numbers, and rounds down, until it reaches 0 ≥ 1.",
+      "informalDefinition": "Reasons with linear inequalities over the integers: adds them, multiplies them by positive numbers, and rounds down, until it reaches 0 ≥ 1. Rounding exploits the fact that the variables are integers, which lets it count: it proves the pigeonhole principle in polynomial size, which Resolution cannot.",
       "formalDefinition": "Each clause becomes a linear inequality over the integers, e.g. $$x \\lor \\lnot y$$ becomes $$x + (1 - y) \\geq 1$$, with $$0 \\leq x \\leq 1$$ for each variable. The rules add inequalities, multiply them by positive integers, and divide $$\\sum a_i x_i \\geq b$$ by a $$c$$ dividing every $$a_i$$, giving $$\\sum (a_i/c) x_i \\geq \\lceil b/c \\rceil$$. A refutation derives $$0 \\geq 1$$."
     },
     {
       "name": "PC",
       "shortDescription": "Polynomial Calculus over 𝔽₂",
       "family": "Algebraic",
-      "informalDefinition": "Reasons with polynomial equations: each clause is a polynomial that must vanish, and the proof derives 1 = 0 by adding them and multiplying them by variables.",
+      "informalDefinition": "Reasons with polynomial equations over 𝔽₂: each clause is a polynomial that must vanish, and the proof derives 1 = 0 by adding them and multiplying them by variables. Working mod 2 makes parity reasoning easy, so the Tseitin formulas, hard for Resolution, are easy for it.",
       "formalDefinition": "Each clause becomes a polynomial over a field, here the two-element field $$\\mathbb{F}_2$$, that is 0 exactly when the clause holds, e.g. $$x \\lor \\lnot y$$ becomes $$(1 - x)y$$, with $$x^2 - x$$ for each variable. The rules take linear combinations of polynomials and multiply a polynomial by a variable; a refutation derives 1. Its size counts monomials.",
       "extraInfos": [
         "Resolution doesn't p-simulate it, as TSEITIN shows.",
@@ -42,7 +42,7 @@
       "tex": "Frege_{d}",
       "shortDescription": "Bounded-depth Frege (AC0-Frege)",
       "family": "Frege",
-      "informalDefinition": "A Frege system whose lines are formulas of depth at most d, for a fixed d: the proofs that reason with constant-depth circuits, AC0.",
+      "informalDefinition": "Textbook logic in which every line is a formula of depth at most d, for a fixed d — that is, reasoning with constant-depth (AC0) circuits. Like those circuits, which can't compute parity, it is weak at counting: it needs exponentially long proofs of the pigeonhole principle.",
       "formalDefinition": "For a constant $$d$$, a Frege system restricted to formulas of AND and OR of unbounded fan-in, and NOT, of depth at most $$d$$. Lower bounds for it hold for every fixed $$d$$."
     },
     {
