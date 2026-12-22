@@ -229,11 +229,11 @@ const ConditionalItem = ({ eventKey, conditional, conclusion }) => {
 };
 
 // the argument for a derived exclusion X' ⊄ Y', in a line: what it follows from, in the landscape's TeX
-function exclusionArgument({ source, paths, conditional }, { texTerms, texRelation }) {
-  const excluded = "$$" + texTerms(source.from, source.to, EXCLUSION) + "$$";
+function exclusionArgument({ source, paths, conditional }, texRelation) {
+  const excluded = texRelation(source.from, source.to, EXCLUSION);
   if (conditional) {
-    const premise = "$$" + texTerms(conditional.if[0][0], conditional.if[0][1]) + "$$";
-    return "Follows from " + excluded + ", as " + premise + " would imply " + texRelation(source.from, source.to) + ":";
+    const [[from, to]] = conditional.if;
+    return "Follows from " + excluded + ", as " + texRelation(from, to) + " would imply " + texRelation(source.from, source.to) + ":";
   }
   const widenings = paths.filter((path) => path.length > 0).map((path) => texRelation(path[0].from, path[path.length - 1].to));
   return "Follows from " + [excluded, ...widenings].join(" and ") + ":";
@@ -242,7 +242,7 @@ function exclusionArgument({ source, paths, conditional }, { texTerms, texRelati
 // why an exclusion holds: assumed or known outright, or the exclusion it follows from
 // and the inclusions (or the conditional theorem) that take it there
 export const ExclusionDetails = ({ explanation }) => {
-  const landscape = useLandscape();
+  const { texRelation } = useLandscape();
   if (!explanation.source) {
     return (
       <>
@@ -253,7 +253,7 @@ export const ExclusionDetails = ({ explanation }) => {
   }
   return (
     <>
-      <RichText text={exclusionArgument(explanation, landscape)} />
+      <RichText text={exclusionArgument(explanation, texRelation)} />
       <ExclusionSteps explanation={explanation} />
     </>
   );
