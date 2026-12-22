@@ -1,5 +1,5 @@
 {
-  "_comment": "The Speculate page (docs/speculate.md): the classes whose worlds credences range over by default (their worlds are precomputed in credence_worlds.json, by scripts/credence-worlds.mjs), the curated propositions (each shown while both its classes are), the most classes a world may have, and the preset views with their sources. Polls are given as counts and markets as prices, as published (sources checked in docs/speculate.md); presetConstraints in credences.js turns them into bounds. A poll's reading says what its share of agreeing respondents bounds: Pr(proposition) = share or = 1 − share. Only questions the poll asked in so many words are used.",
+  "_comment": "The Speculate page (docs/speculate.md): the classes whose worlds credences range over by default (their worlds are precomputed in credence_worlds.json, by scripts/credence-worlds.mjs), the curated propositions (each shown while both its classes are), the most classes a world may have, and the preset views with their sources. Polls are given as counts and markets as prices, as published (sources checked in docs/speculate.md); presetConstraints in credences.js turns them into bounds. A poll's reading says what its share of agreeing respondents bounds: Pr(proposition) = share or = 1 − share. Only questions the poll asked in so many words are used. Each view has a one-line summary, and each source a short form, for the page.",
   "defaultClasses": ["P", "NP", "coNP", "PH", "BPP", "BQP", "PSPACE"],
   "maxClasses": 9,
   "propositions": [
@@ -21,41 +21,43 @@
   ],
   "views": [
     {
-      "id": "theorists",
-      "name": "Theorists",
+      "id": "experts",
+      "name": "Experts",
+      "summary": "Gasarch's 2019 poll of theorists",
       "description": "Gasarch's 2019 poll of (mostly) complexity theorists, on the two questions it asked that are statements about these classes: $$\\mathsf{P}$$ vs $$\\mathsf{NP}$$ and $$\\mathsf{P}$$ vs $$\\mathsf{BPP}$$. (It also asked whether $$\\mathsf{PH}$$ collapses, which no statement between two classes says.) A poll share is not a probability: each is read as the share of respondents giving that answer.",
       "estimates": [
         {
           "proposition": "P=NP",
           "poll": { "question": "$$\\mathsf{P} \\neq \\mathsf{NP}$$?", "agree": 109, "respondents": 124, "reading": "1 − share" },
-          "source": { "text": "Gasarch, SIGACT News 50(1), 38–59 (2019)", "url": "https://doi.org/10.1145/3319627.3319636" }
+          "source": { "short": "Gasarch 2019", "text": "Gasarch, SIGACT News 50(1), 38–59 (2019)", "url": "https://doi.org/10.1145/3319627.3319636" }
         },
         {
           "proposition": "P=BPP",
           "poll": { "question": "$$\\mathsf{P} = \\mathsf{BPP}$$?", "agree": 61, "respondents": 94, "reading": "share" },
-          "source": { "text": "Gasarch, SIGACT News 50(1), 38–59 (2019)", "url": "https://doi.org/10.1145/3319627.3319636" }
+          "source": { "short": "Gasarch 2019", "text": "Gasarch, SIGACT News 50(1), 38–59 (2019)", "url": "https://doi.org/10.1145/3319627.3319636" }
         }
       ]
     },
     {
       "id": "crowd",
       "name": "Crowd",
+      "summary": "Prediction markets, 11 Dec 2026",
       "description": "Prediction markets on whether P vs NP is proved by a date, snapshot of 11 Dec 2026. They only bound $$\\Pr(\\mathsf{P} = \\mathsf{NP})$$: it's at least the price of “proved by then”, and at most one minus the price of “disproved by then”.",
       "estimates": [
         {
           "proposition": "P=NP",
           "market": { "provedTrue": 0.13, "provedFalse": 0.25, "by": "2028" },
-          "source": { "text": "Kalshi KXPNPDIR-28", "url": "https://kalshi.com/markets/kxpnpdir/p-vs-np-resolution-direction/kxpnpdir-28" }
+          "source": { "short": "Kalshi, 11 Dec 2026", "text": "Kalshi KXPNPDIR-28", "url": "https://kalshi.com/markets/kxpnpdir/p-vs-np-resolution-direction/kxpnpdir-28" }
         },
         {
           "proposition": "P=NP",
           "market": { "provedTrue": 0.071, "provedFalse": 0.285, "by": "end of 2027" },
-          "source": { "text": "Polymarket", "url": "https://polymarket.com/event/p-vs-np-proven-equal-or-unequal-by-end-of-2027" }
+          "source": { "short": "Polymarket, 11 Dec 2026", "text": "Polymarket", "url": "https://polymarket.com/event/p-vs-np-proven-equal-or-unequal-by-end-of-2027" }
         },
         {
           "proposition": "P=NP",
           "market": { "provedTrue": 0.048, "provedFalse": 0.286, "by": "April 2027" },
-          "source": { "text": "Manifold pair (play money)", "url": "https://manifold.markets/LarsDoucet/p-np" }
+          "source": { "short": "Manifold, 11 Dec 2026", "text": "Manifold pair (play money)", "url": "https://manifold.markets/LarsDoucet/p-np" }
         }
       ]
     }

@@ -1,124 +1,136 @@
-/* The Speculate page: text in a readable column, the table of credences a little wider, on the dot grid */
+/* The Speculate page's credences panel (components/credencePanel.js, credenceViews.js), laid out as the
+   conditional world's panel is (world_styles.css): the view toggle as its title, a list of statements
+   taking the rest of its height, and the edges' legend at its foot. */
 
-.speculate {
-  min-height: 100vh;
-  padding: 80px 16px 48px; /* below the fixed navbar */
-  background-color: #FFFFFF;
-  background-image: radial-gradient(circle, #d4d4d4 1px, transparent 1.2px);
-  background-size: 24px 24px;
+/* the views, as the conditional world's palette (hypotheses_styles.css), the chosen one filled */
+.view-toggle {
+  pointer-events: auto; /* the caption it's the title of lets clicks through */
 }
 
-.speculate-column {
-  max-width: 760px;
-  margin: 0 auto;
-}
-
-.speculate h1 {
-  font-size: 1.8rem;
-}
-
-.speculate h2 {
-  margin-top: 32px;
-  font-size: 1.3rem;
-}
-
-.speculate h3 {
-  font-size: 1.05rem;
-  font-weight: bold;
-}
-
-.speculate .katex {
-  font-size: 1.05em;
-}
-
-.speculate-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  margin: 8px 0;
-}
-
-.speculate-controls .form-check {
-  margin: 0;
-}
-
-.speculate-caveat,
-.speculate-loading {
-  font-size: 0.9em;
+.view-toggle .btn {
+  padding: 1px 12px;
   color: #666666;
-}
-
-.speculate-table {
-  max-width: 960px;
-  margin: 16px auto 0;
   background-color: #FFFFFF;
-  border: 1px solid #e3e3e3;
-  border-radius: 6px;
+  border-color: #CCCCCC;
 }
 
-.credence-table {
-  margin: 0;
-  table-layout: fixed;
-  min-width: 720px;
+.view-toggle .btn:hover {
+  color: #333333;
+  background-color: #F2F2F2;
+  border-color: #CCCCCC;
 }
 
-.credence-table th:first-child {
-  width: 170px;
+.view-toggle .btn-check:checked + .btn {
+  color: #FFFFFF;
+  background-color: #555555;
+  border-color: #555555;
 }
 
-.credence-table thead th {
-  font-weight: normal;
-  color: #555555;
-}
-
-.credence-table td,
-.credence-table th {
-  padding: 8px 12px;
-  vertical-align: middle;
-}
-
-.credence-table tfoot td,
-.credence-table tfoot th {
-  vertical-align: top;
-  border-bottom: none;
-}
-
-.credence-cell-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.credence-range,
-.credence-value,
-.credence-estimate {
-  flex: none;
-  min-width: 4.2em;
-  font-size: 0.85em;
-  font-variant-numeric: tabular-nums;
-}
-
-.credence-range {
+.credence-info {
+  margin-left: 6px;
   color: #888888;
+  pointer-events: auto; /* the caption lets clicks through */
 }
 
-.credence-value {
-  font-weight: bold;
+.credence-info svg {
+  width: 13px;
+  height: 13px;
+  vertical-align: -2px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+
+.credence-info:hover {
   color: #333333;
 }
 
-.credence-estimate {
-  color: #9a6b22;
+.credence-body {
+  flex: auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 14px;
+  container-type: inline-size;
 }
 
-/* the bar: the coherent range shaded, a credence as a dot (or a bracket for bounds), max entropy as a tick */
+.credence-loading {
+  margin: 24px 0;
+  text-align: center;
+  color: #666666;
+}
+
+/* rows in columns shared by them all: the statement (or view), its bar, its value, and what can be done with it */
+.credence-list {
+  display: grid;
+  grid-template-columns: max-content minmax(48px, 1fr) auto auto;
+  column-gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.credence-row,
+.credence-sources {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: 34px;
+  border-bottom: 1px solid #F0F0F0;
+}
+
+/* too narrow for a bar beside the rest: each bar under its statement */
+@container (max-width: 420px) {
+  .credence-list {
+    grid-template-columns: 1fr auto auto;
+  }
+
+  .credence-row {
+    padding: 4px 0 8px;
+  }
+
+  .credence-row > :nth-child(2) {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
+
+.credence-name {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.credence-row.is-shown .credence-name {
+  font-weight: 600;
+}
+
+.credence-sources {
+  display: block;
+  min-height: 0;
+  padding: 0 0 6px;
+  font-size: 0.8em;
+  color: #666666;
+}
+
+.credence-row:has(+ .credence-sources) {
+  border-bottom: none;
+}
+
+/* a probability's bar: its coherent range shaded, darker where a view gives it, and the max-entropy estimate's tick;
+   inset as far as a slider's (below) */
+.credence-row > .range-bar {
+  margin: 0 7px;
+}
+
 .range-bar {
   position: relative;
   flex: 1;
-  height: 10px;
-  background-color: #efefef;
-  border-radius: 5px;
+  height: 8px;
+  background-color: #EFEFEF;
+  border-radius: 4px;
 }
 
 .range-bar-range {
@@ -126,8 +138,12 @@
   top: 0;
   bottom: 0;
   min-width: 3px;
-  background-color: #b8c4d0;
-  border-radius: 5px;
+  background-color: #C9D1D9;
+  border-radius: 4px;
+}
+
+.range-bar-range.is-given {
+  background-color: #3D4B59;
 }
 
 .range-bar-point {
@@ -136,48 +152,75 @@
   width: 10px;
   height: 10px;
   transform: translate(-50%, -50%);
-  background-color: #3d4b59;
+  background-color: #3D4B59;
   border: 1px solid #FFFFFF;
   border-radius: 50%;
 }
 
-.range-bar-bounds {
+.range-bar-estimate {
   position: absolute;
   top: -3px;
   bottom: -3px;
-  border: 2px solid #3d4b59;
-  border-radius: 3px;
-}
-
-.range-bar-estimate {
-  position: absolute;
-  top: -4px;
-  bottom: -4px;
   width: 2px;
   transform: translateX(-50%);
-  background-color: #b07a2a;
+  background-color: #B07A2A;
 }
 
-.credence-set.btn {
-  padding: 0;
-  font-size: 0.8em;
-  color: #6c757d;
+.credence-values {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 6px;
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.credence-controls {
+.credence-value {
+  color: #888888;
+}
+
+.credence-value.is-given {
+  font-weight: bold;
+  color: #333333;
+}
+
+.credence-estimate {
+  color: #B07A2A;
+}
+
+.credence-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: flex-end;
+  gap: 4px;
 }
 
-/* your credence: native range inputs over its bar, inset by half a handle so a handle's centre sits at its value */
+.credence-action.btn {
+  padding: 0;
+  font-size: 0.8em;
+  color: #6C757D;
+  text-decoration: none;
+}
+
+.credence-action.btn:hover {
+  color: #333333;
+  text-decoration: underline;
+}
+
+.credence-clear {
+  width: 0.5em;
+  height: 0.5em;
+  background-size: 0.5em;
+}
+
+/* your credence: native range inputs over its bar, their track hidden, so the bar shows through */
 .credence-slider {
   position: relative;
-  flex: 1;
   display: flex;
   align-items: center;
   height: 22px;
-  padding: 0 8px;
+  padding: 0 7px;
 }
 
 .credence-slider input {
@@ -207,23 +250,23 @@
 .credence-slider input::-webkit-slider-thumb {
   -webkit-appearance: none;
   pointer-events: auto;
-  width: 16px;
-  height: 16px;
-  background-color: #3d4b59;
+  width: 14px;
+  height: 14px;
+  background-color: #3D4B59;
   border: 2px solid #FFFFFF;
   border-radius: 50%;
-  box-shadow: 0 0 0 1px #3d4b59;
+  box-shadow: 0 0 0 1px #3D4B59;
   cursor: grab;
 }
 
 .credence-slider input::-moz-range-thumb {
   pointer-events: auto;
-  width: 12px;
-  height: 12px;
-  background-color: #3d4b59;
+  width: 10px;
+  height: 10px;
+  background-color: #3D4B59;
   border: 2px solid #FFFFFF;
   border-radius: 50%;
-  box-shadow: 0 0 0 1px #3d4b59;
+  box-shadow: 0 0 0 1px #3D4B59;
   cursor: grab;
 }
 
@@ -232,28 +275,25 @@
 }
 
 .credence-slider input:focus-visible::-webkit-slider-thumb {
-  box-shadow: 0 0 0 1px #3d4b59, 0 0 0 4px rgba(13, 110, 253, 0.4);
+  box-shadow: 0 0 0 1px #3D4B59, 0 0 0 4px rgba(13, 110, 253, 0.4);
 }
 
 .credence-slider input:focus-visible::-moz-range-thumb {
-  box-shadow: 0 0 0 1px #3d4b59, 0 0 0 4px rgba(13, 110, 253, 0.4);
+  box-shadow: 0 0 0 1px #3D4B59, 0 0 0 4px rgba(13, 110, 253, 0.4);
 }
 
 .credence-boxes {
-  flex: none;
-  font-size: 0.85em;
   font-weight: bold;
   color: #333333;
-  white-space: nowrap;
 }
 
 .credence-input {
-  width: 3.4em;
+  width: 3em;
   padding: 0 2px;
   font-weight: bold;
   font-variant-numeric: tabular-nums;
   text-align: right;
-  border: 1px solid #d0d0d0;
+  border: 1px solid #D0D0D0;
   border-radius: 3px;
   -moz-appearance: textfield;
 }
@@ -264,124 +304,116 @@
   margin: 0;
 }
 
-.credence-controls .credence-estimate {
-  flex: 1;
-  min-width: 0;
+/* a typed value your other credences don't allow, in the exclusions' red (HYPOTHETICAL_EXCLUSION_COLOUR, utils.js) */
+.credence-values.is-outside .credence-input {
+  color: #B23B3B;
+  border-color: #B23B3B;
 }
 
-.credence-mode.btn {
-  padding: 0;
-  font-size: 0.8em;
-  color: #6c757d;
-}
-
-.credence-warning {
-  margin-top: 2px;
-  font-size: 0.8em;
-  color: #9a3412;
-}
-
-.credence-clear {
-  flex: none;
-  margin-left: auto;
-  font-size: 0.6em;
-}
-
-.credence-proposition {
-  white-space: nowrap;
-}
-
-.credence-proposition .credence-clear {
-  margin-left: 6px;
-  vertical-align: middle;
-}
-
-/* the worlds' classes, as chips */
-.class-chips {
+/* adding a statement, and starting from a preset */
+.credence-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-top: 8px;
+}
+
+.credence-start {
+  display: flex;
+  align-items: baseline;
   gap: 6px;
+  font-size: 0.8em;
+  color: #6C757D;
 }
 
-.class-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 1px 4px 1px 8px;
-  background-color: #FFFFFF;
-  border: 1px solid #c9d1d9;
-  border-radius: 12px;
-}
-
-.class-chip-remove {
-  padding: 0 4px;
-  line-height: 1;
-  color: #888888;
-  background: none;
-  border: none;
-  border-radius: 50%;
-}
-
-.class-chip-remove:hover,
-.class-chip-remove:focus-visible {
-  color: #333333;
-  background-color: #eeeeee;
-}
-
-.class-chip-add.btn {
-  padding: 0 4px;
-  font-size: 0.85em;
-  color: #6c757d;
-}
-
-.class-chip-menu {
-  max-height: 300px;
-  overflow-y: auto;
+.credence-start .credence-action.btn {
+  font-size: 1em;
 }
 
 .statement-form {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  margin-top: 10px;
-  font-size: 0.9em;
 }
 
 .statement-form .form-select {
   width: auto;
 }
 
-.credence-coherent {
-  font-size: 0.85em;
-  color: #2f7d4a; /* HYPOTHETICAL_INCLUSION_COLOUR (utils.js) */
+/* what an edge's width means, and the max-entropy switch */
+.credence-footer {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 8px 14px;
+  font-size: 0.8em;
+  color: #666666;
+  border-top: 1px solid rgba(0, 0, 0, 0.07);
 }
 
-/* like the contradictions notice on Inspect */
-.credence-conflict {
-  padding: 6px 10px;
-  font-size: 0.85em;
-  color: #6b1f1f;
-  background-color: #fbeeee;
-  border: 1px solid #e2b4b4;
-  border-left: 4px solid #b23b3b; /* HYPOTHETICAL_EXCLUSION_COLOUR (utils.js) */
-  border-radius: 4px;
+.edge-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.credence-conflict ul {
-  margin: 4px 0;
-  padding-left: 18px;
+.edge-legend svg {
+  width: 60px;
+  height: 6px;
+  fill: #000000;
 }
 
-.preset-description {
-  margin-bottom: 8px;
+.credence-switch {
+  min-height: 0;
+  margin: 0;
 }
 
-.preset-sources ul {
-  padding-left: 18px;
+/* the graph takes the keyboard while the pointer is over it (pages/spec.js), with no outline for it */
+.speculate .vis-network:focus {
+  outline: none;
 }
 
-.preset-sources li {
-  margin-bottom: 4px;
+/* in an edge's popup, after why the edge holds */
+.edge-credences {
+  margin-top: 14px;
+}
+
+/* where the navbar folds away (mainNav.js), the panel rises from the foot of the page over the controls,
+   with the graph above it */
+@media (max-width: 767.98px) {
+  .speculate .credence-panel {
+    z-index: 3;
+    top: 50%;
+    left: 0;
+    right: 0;
+    padding-top: 0;
+    border-top: 1px solid rgba(0, 0, 0, 0.13);
+    transform: translateY(100%);
+  }
+
+  .speculate.world-open .credence-panel {
+    transform: none;
+  }
+
+  @starting-style {
+    .speculate.world-open .credence-panel {
+      transform: translateY(100%);
+    }
+  }
+
+  .speculate.world-open .inspect-stage {
+    left: 0;
+    bottom: 50%;
+    border-left: none;
+  }
+
+  .speculate.world-open::after,
+  .speculate.world-open .inspect-controls {
+    display: none;
+  }
 }

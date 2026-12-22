@@ -122,7 +122,7 @@ The 2019 poll also asked about other questions. How each could be stated in our 
 | belief | evidence | how solid as "the consensus" | in our data? |
 |---|---|---|---|
 | P ≠ NP | 88% (2019), 99% of experts | strong | NP ⊄ P |
-| PH infinite | "Does PH collapse?" No: 88/103 (85%) | fairly strong | no: no statement between two classes says "no collapse at any level", so the page doesn't use it (it once bounded NP = coNP with it; the Theorists column now has only questions the poll asked in so many words) |
+| PH infinite | "Does PH collapse?" No: 88/103 (85%) | fairly strong | no: no statement between two classes says "no collapse at any level", so the page doesn't use it (it once bounded NP = coNP with it; the Experts view now has only questions the poll asked in so many words) |
 | P = BPP | 2019: 61/94 (65%) yes; experts 98%; 2012: all 13 who commented said yes. Theory: Impagliazzo–Wigderson, STOC 1997 (P = BPP if E needs exponential circuits) | strong among experts, weaker overall | BPP ⊆ P |
 | NP ⊄ BQP | not polled directly. 2019 asked "does SAT ∈ BQP imply PH collapses?" (40/40 split), a different question. A few 2012 comments | widely held folklore, but **[unverified]** as a measured consensus | NP ⊄ BQP |
 | P ≠ NP ∩ coNP | 2019: 71/98 (72%) no | moderate | no class NP ∩ coNP yet |
