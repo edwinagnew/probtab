@@ -64,20 +64,14 @@ export const equalityColour = (probability) => ramp(EQUALITY_RAMP, probability);
 
 export const percent = (p) => (p > 0 && p < 0.005 ? "<1%" : Math.round(p * 100) + "%");
 
-const NO_STYLES = {};
-
-// How `view` has `edges` drawn, as vis-network options by edge id: each inclusion that may be strict
-// coloured by how likely its classes are equal (by max entropy), with that as its tooltip. Those known to be
-// strict or equal are left black, as are all while `view` is incoherent.
-export function edgeStyles(edges, propositions, view) {
-  const { estimates } = view.assessment;
-  if (!estimates) return NO_STYLES;
-  return Object.fromEntries(edges.flatMap((edge) => {
-    const collapse = collapseOf(edge);
-    const estimate = collapse ? estimates[indexOf(propositions, collapse)] : undefined;
-    return estimate === undefined ? [] : [[edge.id, { color: equalityColour(estimate), title: `${edge.from} = ${edge.to}: ${percent(estimate)}` }]];
-  }));
-}
+// How `view` has an edge from graphEdges drawn, as vis-network options for ClassGraphComp's edgeStyle: an inclusion
+// that may be strict coloured by how likely its classes are equal (by max entropy), with that as its tooltip. Those
+// known to be strict or equal get none, so they're left black, as are all while `view` is incoherent.
+export const edgeStyle = (propositions, view) => (edge) => {
+  const collapse = collapseOf(edge);
+  const estimate = collapse ? view.assessment.estimates?.[indexOf(propositions, collapse)] : undefined;
+  return estimate === undefined ? undefined : { color: equalityColour(estimate), title: `${edge.from} = ${edge.to}: ${percent(estimate)}` };
+};
 
 // the indexes of the propositions `view` gives bounds on: the statements it lists
 export const givenIndexes = (view, propositions) => propositions.flatMap((_, index) => (boundsOn(view.constraints, index) ? [index] : []));

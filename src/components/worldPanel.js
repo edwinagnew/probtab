@@ -3,6 +3,7 @@ import React from "react";
 import Button from "react-bootstrap/Button";
 
 import { useLandscape } from "../landscapes";
+import { useGraphEdges } from "../useGraphEdges";
 import { ClassGraphComp } from "./classGraph";
 import { GraphCaption, HypothesisTools, toolHint } from "./hypotheses";
 
@@ -22,7 +23,7 @@ export const WorldPanel = ({ world, tickedNodes, onTick, graphRef, layoutKey, is
     </header>
 
     <div className="world-graph">
-      <ClassGraphComp tickedNodes={tickedNodes} onTick={onTick} inclusions={useLandscape().known} graphRef={graphRef} layoutKey={layoutKey}
+      <ClassGraphComp tickedNodes={tickedNodes} onTick={onTick} {...useGraphEdges(tickedNodes, useLandscape().known)} graphRef={graphRef} layoutKey={layoutKey}
         extraEdges={world.hypothesisEdges} onDrawEdge={world.drawHypothesis} onRemoveEdge={world.removeHypothesis} />
 
       <div className="world-footer">

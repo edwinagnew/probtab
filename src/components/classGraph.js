@@ -8,7 +8,7 @@ import { edgeCurves, curveParallelEdges } from "../edgeCurves";
 import { useLandscape } from "../landscapes";
 import { texNode, NODE_FONT } from "../texNode";
 import { dotGridDrawer } from "../dotGrid";
-import { graphEdges, separationEdges, graphLevels } from "../graphEdges";
+import { graphLevels } from "../graphEdges";
 import { EXCLUSION } from "../relations";
 
 import { ClassDetails, ProblemDetails, EdgeDetails } from "./details";
@@ -21,7 +21,6 @@ import { HypothesisRemover } from "./hypothesisRemover";
 
 // constants, so the defaults don't count as a change on every render
 const NO_EDGES = [];
-const NO_STYLES = {};
 
 // arrowheads at both ends for "="
 const arrowEnds = (isEquality) => (isEquality ? ["to", "from"] : ["to"]);
@@ -82,25 +81,21 @@ function useFitOnChange(graphRef, structure) {
   }, [graphRef, structure]);
 }
 
-//draws the ticked classes and the relations between them that follow from `inclusions` and `exclusions` (by default,
-//those known in the landscape), with popups explaining them
+//draws the ticked classes and the relations between them, as useGraphEdges gives them (`inclusions`, `tickedClasses`,
+//`edges` and `separations`), with popups explaining them
 //layoutKey: changing it lays the graph out afresh, undoing any dragging
 //onDrawEdge(from, to), if given, is called when an edge is drawn by dragging from one class to another, instead of moving the class
 //onRemoveEdge(edge), if given, makes extraEdges (hypotheses) removable: it's called with the one to remove
-//edgeStyles: vis-network options (such as color) for some of the edges, by id
+//edgeStyle(edge), if given, is vis-network options (such as color) for an edge from graphEdges, or undefined
 //edgeSection(edge), if given, is shown in an edge's popup, after why it holds
-export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, exclusions: givenExclusions, graphRef, layoutKey, extraEdges = NO_EDGES, onDrawEdge, onRemoveEdge,
-  edgeStyles = NO_STYLES, edgeSection }) => {
+export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, tickedClasses, edges, separations, graphRef, layoutKey, extraEdges = NO_EDGES,
+  onDrawEdge, onRemoveEdge, edgeStyle, edgeSection }) => {
 
   const [curves, setCurves] = useState({}); //edge id -> curve, for edges that would pass behind a node
   const { windows, open, close, closeAll, closeTab, selectTab, focus, closeTabsWhere, closeFront } = usePopups();
   const fontLoaded = useFontLoaded(NODE_FONT);
-  const { comp_dict, classNames, separations: knownExclusions, texClass, texRelation, problemNamed } = useLandscape();
-  const exclusions = givenExclusions ?? knownExclusions;
+  const { comp_dict, texClass, texRelation, problemNamed } = useLandscape();
 
-  const tickedClasses = useMemo(() => classNames.filter((name) => tickedNodes.includes(name)), [classNames, tickedNodes]);
-  const edges = useMemo(() => graphEdges(classNames, tickedClasses, inclusions, exclusions), [classNames, tickedClasses, inclusions, exclusions]);
-  const separations = useMemo(() => separationEdges(classNames, tickedClasses, inclusions, exclusions), [classNames, tickedClasses, inclusions, exclusions]);
   //edge id -> the classes it joins and why it holds
   const edgeDict = useMemo(() => Object.fromEntries([...edges, ...separations].map((edge) => [edge.id, edge])), [edges, separations]);
 
@@ -123,8 +118,8 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, exclusions: gi
     [fontLoaded, tickedClasses, levels, comp_dict]);
   const graph = useMemo(() => fontLoaded ? {
     nodes,
-    edges: curveParallelEdges([...edges.map((edge) => ({ ...drawnEdge(edge), ...edgeStyles[edge.id] })), ...separations.map(drawnSeparation), ...extraEdges]),
-  } : NO_GRAPH, [fontLoaded, nodes, edges, separations, extraEdges, edgeStyles]);
+    edges: curveParallelEdges([...edges.map((edge) => ({ ...drawnEdge(edge), ...edgeStyle?.(edge) })), ...separations.map(drawnSeparation), ...extraEdges]),
+  } : NO_GRAPH, [fontLoaded, nodes, edges, separations, extraEdges, edgeStyle]);
 
   //a class mentioned in a description: adds it to the graph, or opens it if it's there
   const showMentioned = (name, point) => {

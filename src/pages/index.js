@@ -9,6 +9,7 @@ import '../styles/panel_styles.css';
 import { useConditionalWorld } from "../conditionalWorld";
 import { DEFAULT_LANDSCAPE, LandscapeContext, landscapeWithId, useLandscape } from "../landscapes";
 import { MINE } from "../speculate";
+import { useGraphEdges } from "../useGraphEdges";
 import { CREDENCES, KNOWN, WORLD, useMode } from "../useMode";
 import { hasCredences, maxClasses, useSpeculation } from "../useSpeculation";
 
@@ -69,7 +70,8 @@ const Inspect = ({ onChooseLandscape }) => {
   const [mode, setMode] = useMode(isAvailable);
   useUrlParam("classes", tickedNodes, setTickedNodes, useMemo(() => classesParam(classNames), [classNames]));
   const world = useConditionalWorld(tickedNodes, setTickedNodes, mode === WORLD);
-  const speculation = useSpeculation(tickedNodes, mode === CREDENCES);
+  const graph = useGraphEdges(tickedNodes, world.inclusions, world.exclusions);
+  const speculation = useSpeculation(tickedNodes, graph.edges, mode === CREDENCES);
   const hasOpenedWorld = useHasBeenTrue(mode === WORLD);
   const hasOpenedCredences = useHasBeenTrue(mode === CREDENCES);
   const texOf = ({ classes: [a, b], relation }) => texTerms(a, b, relation);
@@ -106,9 +108,9 @@ const Inspect = ({ onChooseLandscape }) => {
                   )}
                 </div>
               )}
-              <ClassGraphComp tickedNodes={tickedNodes} onTick={changeTicked} inclusions={world.inclusions} exclusions={world.exclusions}
+              <ClassGraphComp tickedNodes={tickedNodes} onTick={changeTicked} {...graph}
                 graphRef={graphRef} layoutKey={layoutKey}
-                edgeStyles={speculation.edgeStyles} edgeSection={showsCredences ? edgeCredences(speculation, texOf) : undefined}/>
+                edgeStyle={speculation.edgeStyle} edgeSection={showsCredences ? edgeCredences(speculation, texOf) : undefined}/>
             </div>
           </div>
 
