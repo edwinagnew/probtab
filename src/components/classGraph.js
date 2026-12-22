@@ -87,11 +87,10 @@ function useFitOnChange(graphRef, structure) {
 //layoutKey: changing it lays the graph out afresh, undoing any dragging
 //onDrawEdge(from, to), if given, is called when an edge is drawn by dragging from one class to another, instead of moving the class
 //onRemoveEdge(edge), if given, makes extraEdges (hypotheses) removable: it's called with the one to remove
-//edgeStyles: vis-network options (such as width) for some of the edges, by id
+//edgeStyles: vis-network options (such as color) for some of the edges, by id
 //edgeSection(edge), if given, is shown in an edge's popup, after why it holds
-//options: vis-network options, each replacing the default's
 export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, exclusions: givenExclusions, graphRef, layoutKey, extraEdges = NO_EDGES, onDrawEdge, onRemoveEdge,
-  edgeStyles = NO_STYLES, edgeSection, options }) => {
+  edgeStyles = NO_STYLES, edgeSection }) => {
 
   const [curves, setCurves] = useState({}); //edge id -> curve, for edges that would pass behind a node
   const { windows, open, close, closeAll, closeTab, selectTab, focus, closeTabsWhere, closeFront } = usePopups();
@@ -207,7 +206,7 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, exclusions: gi
       {/* only once the font has loaded, as nodes are sized to their labels in it, and vis-network
           fits the view to the graph it starts with */}
       {fontLoaded && (
-        <GraphComp key={layoutKey} graphRef={graphRef} graph={curvedGraph} events={events} options={options} onDrawEdge={onDrawEdge}>
+        <GraphComp key={layoutKey} graphRef={graphRef} graph={curvedGraph} events={events} onDrawEdge={onDrawEdge}>
           {onRemoveEdge && <HypothesisRemover graphRef={graphRef} edges={drawnExtraEdges} onRemove={onRemoveEdge} />}
         </GraphComp>
       )}

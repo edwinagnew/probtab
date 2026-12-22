@@ -42,7 +42,9 @@ export function getGraphOptions() {
       navigationButtons: false, // doesn't seem to be working when true, but would be cool
       zoomSpeed: 0.7,
       tooltipDelay: 200,
-      keyboard: true
+      // arrow keys pan a graph only while the pointer is over it (vis-network focuses it then), so that
+      // elsewhere they still move the cursor in the class search box and the credences' sliders
+      keyboard: { enabled: true, bindToWindow: false },
     },
 
     layout: {
