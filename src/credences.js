@@ -7,7 +7,7 @@
 // merged into an atom, and the linear programs that find the coherent range of each proposition
 // have one variable per atom.
 
-import { INCLUSION, conflictsOf, reachability } from "./relations";
+import { INCLUSION, conflictsOf, parseRelation, reachability } from "./relations";
 import { solveLP } from "./simplex";
 
 // The inclusions among `pairs` that follow from `theory` (theoryOf in relations.js, or a landscape) and the
@@ -93,10 +93,8 @@ export const sameProposition = (a, b) =>
 
 // the proposition with id e.g. "P=NP", or null unless it relates two different classes among `classNames`
 export function propositionOf(id, classNames) {
-  const relation = RELATIONS.find((symbol) => id.includes(symbol));
-  const classes = relation ? id.split(relation) : [];
-  if (classes.length !== 2 || !classes.every((name) => classNames.includes(name)) || classes[0] === classes[1]) return null;
-  return { id, classes, relation };
+  const parsed = parseRelation(id, RELATIONS, classNames);
+  return parsed && { id, classes: [parsed.from, parsed.to], relation: parsed.relation };
 }
 
 // The propositions shown for the classes `classNames`: the `curated` ones between two of them, then

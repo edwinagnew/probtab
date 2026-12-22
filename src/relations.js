@@ -9,6 +9,16 @@
 export const INCLUSION = "⊆";
 export const EXCLUSION = "⊄";
 
+// e.g. "NP⊆P" -> {from: "NP", relation: "⊆", to: "P"}, the relation one of `symbols`; null unless it relates
+// two different classes among `classNames`
+export function parseRelation(text, symbols, classNames) {
+  const relation = symbols.find((symbol) => text.includes(symbol));
+  const names = relation ? text.split(relation).map((name) => name.trim()) : [];
+  if (names.length !== 2 || !names.every((name) => classNames.includes(name)) || names[0] === names[1]) return null;
+  const [from, to] = names;
+  return { from, relation, to };
+}
+
 // a hypothesis ({from, to}) as an inclusion or exclusion that's assumed
 export const assumed = ({ from, to }) => ({ from, to, isHypothesis: true, info: "Assumed: you drew it on the left." });
 

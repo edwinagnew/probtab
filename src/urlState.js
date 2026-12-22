@@ -3,7 +3,7 @@
 
 import { useEffect, useRef } from "react";
 
-import { INCLUSION, EXCLUSION, edgeId } from "./relations";
+import { INCLUSION, EXCLUSION, edgeId, parseRelation } from "./relations";
 
 const SEPARATOR = ",";
 
@@ -44,11 +44,8 @@ export const hypothesesParam = (classNames) => ({
 
 // e.g. "NP⊆P" -> {from: "NP", kind: "⊆", to: "P"}; null unless it relates two different classes among `classNames`
 function parseHypothesis(text, classNames) {
-  const kind = [INCLUSION, EXCLUSION].find((symbol) => text.includes(symbol));
-  const names = kind ? text.split(kind).map((name) => name.trim()) : [];
-  if (names.length !== 2 || !names.every((name) => classNames.includes(name)) || names[0] === names[1]) return null;
-  const [from, to] = names;
-  return { from, kind, to };
+  const parsed = parseRelation(text, [INCLUSION, EXCLUSION], classNames);
+  return parsed && { from: parsed.from, kind: parsed.relation, to: parsed.to };
 }
 
 // a probability to three decimal places, as in "0.121"
