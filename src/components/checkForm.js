@@ -20,8 +20,12 @@ export const CheckFormComp = ({ ticked, changeFunc, max = Infinity }) => {
   const { comp_dict, matchesSearch } = useLandscape();
 
   const filteredKeys = Object.keys(comp_dict).filter((cls) => matchesSearch(cls, searchQuery));
-  //whether ticking `classes` too keeps within `max`
-  const canTick = (classes) => new Set([...ticked, ...classes]).size <= max;
+  //whether ticking `classes` too keeps within `max`, or ticks none that aren't already (so that with more
+  //than `max` ticked, as after switching to credences, those can still be unticked)
+  const canTick = (classes) => {
+    const size = new Set([...ticked, ...classes]).size;
+    return size === new Set(ticked).size || size <= max;
+  };
   const capNote = `At most ${max} classes`;
 
   //filtered classes by family, in the order families first appear
