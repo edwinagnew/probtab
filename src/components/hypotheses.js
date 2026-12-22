@@ -74,26 +74,31 @@ const contradictionText = (contradiction, inclusions, texRelation) =>
 
 const contradictionKey = ({ classes, from, to }) => (classes ? classes.join("≠") : from + EXCLUSION + to);
 
+// a compact warning, "⚠ " and its `title`, which opens to `children`
+export const WarningBanner = ({ title, children }) => {
+  const [isOpen, setOpen] = useState(false);
+  return (
+    <div className="contradictions" role="alert">
+      <button className="contradictions-toggle" aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}>
+        ⚠ {title} <span className="contradictions-caret">{isOpen ? "▴" : "▾"}</span>
+      </button>
+      {isOpen && <div className="contradictions-list">{children}</div>}
+    </div>
+  );
+};
+
 // A banner counting the contradictions, which opens to a warning for each exclusion X ⊄ Y in `contradictions`
 // (assumed or known) where X ⊆ Y follows from `inclusions` too, and each inequality X ≠ Y in them where X = Y follows
 export const ContradictionWarnings = ({ contradictions, inclusions }) => {
   const { texRelation } = useLandscape();
-  const [isOpen, setOpen] = useState(false);
   const count = contradictions.length;
   return count > 0 && (
-    <div className="contradictions" role="alert">
-      <button className="contradictions-toggle" aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}>
-        ⚠ Contradicts {count} known result{count > 1 && "s"} <span className="contradictions-caret">{isOpen ? "▴" : "▾"}</span>
-      </button>
-      {isOpen && (
-        <div className="contradictions-list">
-          {contradictions.map((contradiction) => (
-            <div key={contradictionKey(contradiction)}>
-              <RichText text={contradictionText(contradiction, inclusions, texRelation)} />
-            </div>
-          ))}
+    <WarningBanner title={`Contradicts ${count} known result${count > 1 ? "s" : ""}`}>
+      {contradictions.map((contradiction) => (
+        <div key={contradictionKey(contradiction)}>
+          <RichText text={contradictionText(contradiction, inclusions, texRelation)} />
         </div>
-      )}
-    </div>
+      ))}
+    </WarningBanner>
   );
 };

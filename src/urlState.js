@@ -24,6 +24,12 @@ export const listParam = (isItem) => ({
 // the ticked classes, among `classNames`
 export const classesParam = (classNames) => listParam((name) => classNames.includes(name));
 
+// one of `choices`, the first if the URL has none of them
+export const choiceParam = (choices) => ({
+  format: (choice) => choice,
+  parse: (param) => (choices.includes(param) ? param : choices[0]),
+});
+
 // a switch that's on, as "1"; it's left out of the URL when it's off (see useUrlParam)
 export const flagParam = {
   format: () => "1",

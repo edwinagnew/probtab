@@ -20,7 +20,7 @@ import { NavComp } from "../components/mainNav";
 import { PresetsComp } from "../components/presets";
 import { WorldPanel } from "../components/worldPanel";
 import { useUrlParam, dropUrlParams, classesParam, flagParam, landscapeParam } from "../urlState";
-import { recentreGraph } from "../utils";
+import { recentreOnceSlid } from "../utils";
 
 // whether `value` has ever been true
 function useHasBeenTrue(value) {
@@ -64,12 +64,6 @@ const Inspect = ({ onChooseLandscape }) => {
   const world = useConditionalWorld(tickedNodes, setTickedNodes, isWorldOpen);
   const hasOpenedWorld = useHasBeenTrue(isWorldOpen);
 
-  // vis-network keeps its zoom in proportion to the canvas's width as the stage resizes, so once
-  // the stage has slid to make room for the conditional world, or taken it back, the graph is fitted to it
-  const fitOnceSettled = (event) => {
-    if (event.target === event.currentTarget && event.propertyName === "left" && graphRef.current) recentreGraph(graphRef.current);
-  };
-
   return (
       <main>
 
@@ -82,7 +76,7 @@ const Inspect = ({ onChooseLandscape }) => {
           )}
           <div className="turnstile world-turnstile" aria-hidden="true">⊢</div>
 
-          <div className="inspect-stage" onTransitionEnd={fitOnceSettled}>
+          <div className="inspect-stage" onTransitionEnd={recentreOnceSlid(graphRef)}>
             {isWorldOpen && (
               <header className="world-header">
                 <GraphCaption title="…then"/>

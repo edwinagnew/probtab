@@ -67,3 +67,10 @@ export function getGraphOptions() {
 export function recentreGraph(graph) {
   graph.fit({animation:{duration:450, easingFunction:"easeInOutQuad"}});
 }
+
+// A transitionend handler for a graph's stage: vis-network keeps its zoom in proportion to the canvas's
+// width as the stage resizes, so once the stage has slid (its left changed) to make room for a panel,
+// or taken it back, the graph is fitted to it
+export const recentreOnceSlid = (graphRef) => (event) => {
+  if (event.target === event.currentTarget && event.propertyName === "left" && graphRef.current) recentreGraph(graphRef.current);
+};
