@@ -19,8 +19,9 @@ import { GraphComp } from "./graph";
 import { HypothesisRemover } from "./hypothesisRemover";
 
 
-// a constant, so the default doesn't count as a change on every render
+// constants, so the defaults don't count as a change on every render
 const NO_EDGES = [];
+const NO_STYLES = {};
 
 // arrowheads at both ends for "="
 const arrowEnds = (isEquality) => (isEquality ? ["to", "from"] : ["to"]);
@@ -86,7 +87,11 @@ function useFitOnChange(graphRef, structure) {
 //layoutKey: changing it lays the graph out afresh, undoing any dragging
 //onDrawEdge(from, to), if given, is called when an edge is drawn by dragging from one class to another, instead of moving the class
 //onRemoveEdge(edge), if given, makes extraEdges (hypotheses) removable: it's called with the one to remove
-export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, exclusions: givenExclusions, graphRef, layoutKey, extraEdges = NO_EDGES, onDrawEdge, onRemoveEdge }) => {
+//edgeStyles: vis-network options (such as width) for some of the edges, by id
+//edgeSection(edge), if given, is shown in an edge's popup, after why it holds
+//options: vis-network options, each replacing the default's
+export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, exclusions: givenExclusions, graphRef, layoutKey, extraEdges = NO_EDGES, onDrawEdge, onRemoveEdge,
+  edgeStyles = NO_STYLES, edgeSection, options }) => {
 
   const [curves, setCurves] = useState({}); //edge id -> curve, for edges that would pass behind a node
   const { windows, open, close, closeAll, closeTab, selectTab, focus, closeTabsWhere, closeFront } = usePopups();
@@ -112,11 +117,15 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, exclusions: gi
   useFitOnChange(graphRef, structure);
 
   //the ticked classes and the relevant edges between them, as vis-network draws them; only in the browser, once the
-  //labels' font has loaded, as their sizes are measured on a canvas (so not while Gatsby renders the page's HTML)
+  //labels' font has loaded, as their sizes are measured on a canvas (so not while Gatsby renders the page's HTML).
+  //The nodes are made apart from the edges, so that a change to the edges alone (such as their widths) leaves them be,
+  //rather than react-graph-vis updating every node.
+  const nodes = useMemo(() => fontLoaded ? tickedClasses.map((name) => classNode(name, levels.get(name), comp_dict)) : NO_GRAPH.nodes,
+    [fontLoaded, tickedClasses, levels, comp_dict]);
   const graph = useMemo(() => fontLoaded ? {
-    nodes: tickedClasses.map((name) => classNode(name, levels.get(name), comp_dict)),
-    edges: curveParallelEdges([...edges.map(drawnEdge), ...separations.map(drawnSeparation), ...extraEdges]),
-  } : NO_GRAPH, [fontLoaded, tickedClasses, levels, edges, separations, extraEdges, comp_dict]);
+    nodes,
+    edges: curveParallelEdges([...edges.map((edge) => ({ ...drawnEdge(edge), ...edgeStyles[edge.id] })), ...separations.map(drawnSeparation), ...extraEdges]),
+  } : NO_GRAPH, [fontLoaded, nodes, edges, separations, extraEdges, edgeStyles]);
 
   //a class mentioned in a description: adds it to the graph, or opens it if it's there
   const showMentioned = (name, point) => {
@@ -183,7 +192,7 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, exclusions: gi
         const edge = edgeDict[key];
         if (!edge) return [null, null]; //its edge has just gone, and the effect above closes its tab
         const relation = edge.isExclusion ? EXCLUSION : edge.isEquality ? "=" : edge.strict ? "⊊" : undefined;
-        return [<InlineTex texContent={texRelation(edge.from, edge.to, relation)} />, <EdgeDetails edge={edge} />];
+        return [<InlineTex texContent={texRelation(edge.from, edge.to, relation)} />, <><EdgeDetails edge={edge} />{edgeSection?.(edge)}</>];
       }
       default:
         throw new Error("Unknown popup kind " + kind);
@@ -198,7 +207,7 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, exclusions: gi
       {/* only once the font has loaded, as nodes are sized to their labels in it, and vis-network
           fits the view to the graph it starts with */}
       {fontLoaded && (
-        <GraphComp key={layoutKey} graphRef={graphRef} graph={curvedGraph} events={events} onDrawEdge={onDrawEdge}>
+        <GraphComp key={layoutKey} graphRef={graphRef} graph={curvedGraph} events={events} options={options} onDrawEdge={onDrawEdge}>
           {onRemoveEdge && <HypothesisRemover graphRef={graphRef} edges={drawnExtraEdges} onRemove={onRemoveEdge} />}
         </GraphComp>
       )}
