@@ -40,12 +40,13 @@ export const SET_TERMS = {
   problems: "Includes:",
 };
 
-// The landscape `id` from its `data` ({classes, problems, relations}), `presets` ([{name, classes}], the first the default)
-// and `terms`, how it words things (SET_TERMS unless its classes aren't sets):
+// The landscape `id` from its `data` ({classes, problems, relations}), `presets` ([{name, classes}], the first the default),
+// `terms`, how it words things (SET_TERMS unless its classes aren't sets), and `credences` in its classes' relations
+// (as knowledge/credences.json has them), if there are any:
 //   terms, comp_dict, classNames, known, knownSeparations (the exclusions known, from strict inclusions or outright), separations (every
 //   exclusion that follows from what is known), inequalities (A ≠ B, where neither A ⊆ B nor B ⊆ A is known), conditionals, problems,
-//   presets, defaultClasses, and lookups: texName, texClass, texTerms, texRelation, problemNamed, problemFacts, splitAtMentions, matchesSearch
-export function makeLandscape({ id, name, data, presets, terms = SET_TERMS }) {
+//   presets, defaultClasses, credences (null if there are none), and lookups: texName, texClass, texTerms, texRelation, problemNamed, problemFacts, splitAtMentions, matchesSearch
+export function makeLandscape({ id, name, data, presets, terms = SET_TERMS, credences = null }) {
   const comp_dict = classDict(data.classes);
   const { problems, relations } = data;
   const theory = theoryOf(relations);
@@ -62,6 +63,7 @@ export function makeLandscape({ id, name, data, presets, terms = SET_TERMS }) {
     problems,
     presets,
     defaultClasses: presets[0].classes,
+    credences,
     ...texWriters(texName, terms.relations),
     problemNamed: (problemName) => problems.find((problem) => problem.name === problemName),
     problemFacts: (cls) => problemFacts(problems, cls),

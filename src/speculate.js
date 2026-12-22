@@ -7,6 +7,13 @@ import { HYPOTHETICAL_EXCLUSION_COLOUR, HYPOTHETICAL_INCLUSION_COLOUR } from "./
 
 export const MINE = "mine";
 
+// the views to choose from in a landscape's credences, given its `presets`: each preset's, then yours, each with a
+// hint of where its credences come from
+export const viewChoices = (presets) => [
+  ...presets.map(({ id, name, summary }) => ({ id, name, hint: summary })),
+  { id: MINE, name: "Mine", hint: "Set a few credences: the rest follow" },
+];
+
 // The proposition A = B for an edge A ⊆ B from graphEdges that may or may not be strict: null for an
 // equality, or an inclusion known to be strict, whose classes are known to be equal or not.
 export const collapseOf = ({ from, to, isEquality, strict }) =>

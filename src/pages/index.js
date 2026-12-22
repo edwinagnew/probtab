@@ -11,7 +11,7 @@ import { DEFAULT_LANDSCAPE, LandscapeContext, landscapeWithId, useLandscape } fr
 import { MINE } from "../speculate";
 import { useGraphEdges } from "../useGraphEdges";
 import { CREDENCES, KNOWN, WORLD, useMode } from "../useMode";
-import { hasCredences, maxClasses, useSpeculation } from "../useSpeculation";
+import { useSpeculation } from "../useSpeculation";
 
 import { CheckFormComp, useTickedClasses } from "../components/checkForm";
 import { ClassGraphComp } from "../components/classGraph";
@@ -63,7 +63,7 @@ const Inspect = ({ onChooseLandscape }) => {
   const hypothesisGraphRef = useRef();
   const landscape = useLandscape();
   const { classNames, defaultClasses, texTerms } = landscape;
-  const isAvailable = (mode) => mode !== CREDENCES || hasCredences(landscape);
+  const isAvailable = (mode) => mode !== CREDENCES || landscape.credences !== null;
 
   const [layoutKey, setLayoutKey] = useState(0);
   const [tickedNodes, changeTicked, setTickedNodes] = useTickedClasses(defaultClasses);
@@ -120,7 +120,7 @@ const Inspect = ({ onChooseLandscape }) => {
             </ControlButtonComp>
             <LandscapeSelect onChoose={onChooseLandscape}/>
             <PresetsComp onChoose={setTickedNodes}/>
-            <CheckFormComp ticked={tickedNodes} changeFunc={changeTicked} max={mode === CREDENCES ? maxClasses : Infinity}/>
+            <CheckFormComp ticked={tickedNodes} changeFunc={changeTicked} max={mode === CREDENCES ? speculation.maxClasses : Infinity}/>
           </div>
 
         </div>

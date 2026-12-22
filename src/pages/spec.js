@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import { navigate } from "gatsby";
 
-import credenceData from "../../knowledge/credences.json";
+import { DEFAULT_LANDSCAPE } from "../landscapes";
 
 // Speculate's old address: Inspect's credences, with the query carried over, and the classes Speculate
 // started with unless it names some
@@ -9,7 +9,7 @@ const SpecRedirect = () => {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     params.set("mode", "credences");
-    if (!params.has("classes")) params.set("classes", credenceData.defaultClasses.join(","));
+    if (!params.has("classes")) params.set("classes", DEFAULT_LANDSCAPE.credences.defaultClasses.join(","));
     navigate("/?" + params, { replace: true });
   }, []);
   return null;

@@ -7,6 +7,7 @@ import booleanData from "../knowledge/comp_classes.json";
 import algebraicData from "../knowledge/algebraic.json";
 import circuitData from "../knowledge/circuits.json";
 import proofData from "../knowledge/proofs.json";
+import credenceData from "../knowledge/credences.json";
 import { makeLandscape, SET_TERMS } from "./classes";
 import { INCLUSION, EXCLUSION } from "./relations";
 import { BOOLEAN_PRESETS, ALGEBRAIC_PRESETS, CIRCUIT_PRESETS, PROOF_PRESETS } from "./presets";
@@ -21,7 +22,7 @@ const SIMULATION_TERMS = {
 };
 
 export const LANDSCAPES = [
-  makeLandscape({ id: "boolean", name: "Boolean", data: booleanData, presets: BOOLEAN_PRESETS }),
+  makeLandscape({ id: "boolean", name: "Boolean", data: booleanData, presets: BOOLEAN_PRESETS, credences: credenceData }),
   // families of polynomials, computed by arithmetic circuits, formulas and branching programs
   makeLandscape({ id: "algebraic", name: "Algebraic", data: algebraicData, presets: ALGEBRAIC_PRESETS }),
   // Boolean circuits without uniformity: each input length may have its own circuit
