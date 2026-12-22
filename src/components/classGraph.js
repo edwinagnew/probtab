@@ -11,7 +11,7 @@ import { dotGridDrawer } from "../dotGrid";
 import { graphLevels } from "../graphEdges";
 import { EXCLUSION } from "../relations";
 
-import { ClassDetails, ProblemDetails, EdgeDetails } from "./details";
+import { ClassDetails, ProblemDetails, EdgeDetails, FoldedEdgeDetails } from "./details";
 import { ClassZoomComp } from "./classZoom";
 import { Popup, usePopups } from "./popup";
 import Button from "react-bootstrap/Button";
@@ -87,7 +87,7 @@ function useFitOnChange(graphRef, structure) {
 //onDrawEdge(from, to), if given, is called when an edge is drawn by dragging from one class to another, instead of moving the class
 //onRemoveEdge(edge), if given, makes extraEdges (hypotheses) removable: it's called with the one to remove
 //edgeStyle(edge), if given, is vis-network options (such as color) for an edge from graphEdges, or undefined
-//edgeSection(edge), if given, is shown in an edge's popup, after why it holds
+//edgeSection(edge), if given, leads an edge's popup, with why the edge holds folded away under it (unless it's empty)
 export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, tickedClasses, edges, separations, graphRef, layoutKey, extraEdges = NO_EDGES,
   onDrawEdge, onRemoveEdge, edgeStyle, edgeSection }) => {
 
@@ -186,7 +186,9 @@ export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, tickedClasses,
         const edge = edgeDict[key];
         if (!edge) return [null, null]; //its edge has just gone, and the effect above closes its tab
         const relation = edge.isExclusion ? EXCLUSION : edge.isEquality ? "=" : edge.strict ? "⊊" : undefined;
-        return [<InlineTex texContent={texRelation(edge.from, edge.to, relation)} />, <><EdgeDetails edge={edge} />{edgeSection?.(edge)}</>];
+        const title = <InlineTex texContent={texRelation(edge.from, edge.to, relation)} />;
+        const section = edgeSection?.(edge);
+        return [title, section ? <>{section}<FoldedEdgeDetails edge={edge} title={title} /></> : <EdgeDetails edge={edge} />];
       }
       default:
         throw new Error("Unknown popup kind " + kind);

@@ -290,6 +290,16 @@ const StrictNote = ({ explanation }) => {
   );
 };
 
+// EdgeDetails folded away under "Why" and the edge's `title`, for a popup that leads with something else
+export const FoldedEdgeDetails = ({ edge, title }) => (
+  <Accordion>
+    <Accordion.Item eventKey="why">
+      <Accordion.Header>Why&nbsp;{title}</Accordion.Header>
+      <Accordion.Body><EdgeDetails edge={edge} /></Accordion.Body>
+    </Accordion.Item>
+  </Accordion>
+);
+
 // why an edge holds, and if it's known to be strict, why; an equality proved as two inclusions shows each under its own heading
 export const EdgeDetails = ({ edge }) => {
   const { texRelation } = useLandscape();

@@ -175,12 +175,12 @@ const SourceLinks = ({ sources }) => (
   </li>
 );
 
-// An edge's popup section: what each of `views` (null while they're worked out) says about proposition
+// An edge's popup section, leading it: Pr(A = B), what each of `views` (null while they're worked out) says about proposition
 // `index` of `propositions` (that the edge's classes are equal), with the max-entropy estimate and each
 // value's sources, yours (`mine`) editable while it's the view shown.
 const EdgeCredences = ({ index, propositions, views, shownView, mine }) => (
   <section className="edge-credences">
-    <h6 className="problem-heading">Credence in <PropositionTex proposition={propositions[index]} /></h6>
+    <h6 className="problem-heading"><PropositionTex proposition={propositions[index]} before={"\\Pr("} after=")" /></h6>
     {views ? (
       <ul className="credence-list" style={LIST_STYLE}>
         {views.map((view) => {
