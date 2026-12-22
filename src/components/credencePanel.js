@@ -2,25 +2,18 @@ import React from "react";
 
 import Button from "react-bootstrap/Button";
 import Form from "react-bootstrap/Form";
-import ToggleButton from "react-bootstrap/ToggleButton";
-import ToggleButtonGroup from "react-bootstrap/ToggleButtonGroup";
 
 import { sameProposition } from "../credences";
 import { MINE, equalityColour, givenIndexes } from "../speculate";
+import { ModePanel, SegmentedControl } from "./common";
 import { CredenceList, StatementForm } from "./credenceViews";
-import { GraphCaption } from "./hypotheses";
 
-import "../styles/world_styles.css";
 import "../styles/speculate_styles.css";
 
 const NOTE_URL = "https://github.com/edwinagnew/probtab/blob/cleanup/docs/speculate.md";
 
 const ViewToggle = ({ views, view, onChange }) => (
-  <ToggleButtonGroup type="radio" name="credence-view" size="sm" className="view-toggle" value={view} onChange={onChange}>
-    {views.map(({ id, name }) => (
-      <ToggleButton key={id} id={"credence-view-" + id} value={id} variant="outline-secondary">{name}</ToggleButton>
-    ))}
-  </ToggleButtonGroup>
+  <SegmentedControl name="credence-view" className="view-toggle" value={view} onChange={onChange} options={views.map(({ id, name }) => ({ id, label: name }))} />
 );
 
 // the edges' colours from 0 to 1, as a CSS gradient through enough of them to follow their ramp
@@ -73,19 +66,14 @@ function CredenceBody({ speculation: s, classes, texOf }) {
 // world's does: the view the graph is drawn in, and the statements that view gives credences in.
 // `speculation` is from useSpeculation, on `classes`; texOf(proposition) is a proposition's TeX.
 export const CredencePanel = ({ speculation: s, classes, texOf, isOpen, onClose }) => (
-  <aside className={"world-panel credence-panel" + (isOpen ? " is-open" : "")} aria-label="Credences">
-    <header className="world-header">
-      <GraphCaption
-        title={<ViewToggle views={s.viewChoices} view={s.view} onChange={s.setView} />}
-        subtitle={<>
-          {s.viewChoices.find(({ id }) => id === s.view).hint}
-          <a className="credence-info" href={NOTE_URL} target="_blank" rel="noreferrer" title="How it works" aria-label="How it works">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" /><path d="M8 7v4.5M8 4.6v.1" /></svg>
-          </a>
-        </>}
-      />
-      <button className="world-close" title="Back to the known classes" aria-label="Close the credences" onClick={onClose}>×</button>
-    </header>
+  <ModePanel label="Credences" className="credence-panel" isOpen={isOpen} onClose={onClose} closeLabel="Close the credences"
+    title={<ViewToggle views={s.viewChoices} view={s.view} onChange={s.setView} />}
+    subtitle={<>
+      {s.viewChoices.find(({ id }) => id === s.view).hint}
+      <a className="credence-info" href={NOTE_URL} target="_blank" rel="noreferrer" title="How it works" aria-label="How it works">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" /><path d="M8 7v4.5M8 4.6v.1" /></svg>
+      </a>
+    </>}>
 
     <div className="credence-body">
       <CredenceBody speculation={s} classes={classes} texOf={texOf} />
@@ -96,5 +84,5 @@ export const CredencePanel = ({ speculation: s, classes, texOf, isOpen, onClose 
       <Form.Check type="switch" id="max-entropy" className="credence-switch" label="Max entropy" title="List each statement's max-entropy estimate"
         checked={s.withMaxEntropy} onChange={(event) => s.setWithMaxEntropy(event.target.checked)} />
     </footer>
-  </aside>
+  </ModePanel>
 );

@@ -1,42 +1,26 @@
 // Controls and notices for reasoning under hypotheses (conditionalWorld.js): choosing
 // whether to draw hypotheses, and of which kind, and warning of contradictions.
 
-import React, { useState } from "react";
-
-import ToggleButton from "react-bootstrap/ToggleButton";
-import ToggleButtonGroup from "react-bootstrap/ToggleButtonGroup";
+import React from "react";
 
 import { INCLUSION, EXCLUSION, cheapestPath, isHypotheticalStep } from "../relations";
 import { MOVE } from "../conditionalWorld";
 import { useLandscape } from "../landscapes";
+import { SegmentedControl, WarningBanner } from "./common";
 import { RichText } from "./details";
 
 import "../styles/hypotheses_styles.css";
 
-// the tools for the hypotheses' graph: each one's name (for its class), symbol or icon, and tooltip
+// the tools for the hypotheses' graph, as SegmentedControl's options: each one's symbol or icon, tooltip and class
 const TOOLS = [
-  { tool: MOVE, name: "move", label: <svg viewBox="0 0 16 16" aria-label="Move"><path d="M8 1.5v13M1.5 8h13M6 3.5l2-2 2 2M6 12.5l2 2 2-2M3.5 6l-2 2 2 2M12.5 6l2 2-2 2" /></svg>, tip: "Move: drag classes around" },
-  { tool: INCLUSION, name: "inclusion", label: INCLUSION, tip: "Assume an inclusion: an arrow from A to B assumes A ⊆ B" },
-  { tool: EXCLUSION, name: "exclusion", label: EXCLUSION, tip: "Assume an exclusion: an arrow from A to B assumes A ⊄ B" },
+  { id: "move", value: MOVE, label: <svg viewBox="0 0 16 16" aria-label="Move"><path d="M8 1.5v13M1.5 8h13M6 3.5l2-2 2 2M6 12.5l2 2 2-2M3.5 6l-2 2 2 2M12.5 6l2 2-2 2" /></svg>, title: "Move: drag classes around", className: "hypothesis-tool-move" },
+  { id: "inclusion", value: INCLUSION, label: INCLUSION, title: "Assume an inclusion: an arrow from A to B assumes A ⊆ B", className: "hypothesis-tool-inclusion" },
+  { id: "exclusion", value: EXCLUSION, label: EXCLUSION, title: "Assume an exclusion: an arrow from A to B assumes A ⊄ B", className: "hypothesis-tool-exclusion" },
 ];
-
-// what a graph shows, at its top
-export const GraphCaption = ({ title, subtitle }) => (
-  <div className="graph-caption">
-    <div className="graph-caption-title">{title}</div>
-    {subtitle && <div className="graph-caption-subtitle">{subtitle}</div>}
-  </div>
-);
 
 // a small palette of tools for the hypotheses' graph: moving classes, or drawing inclusions (⊆) or exclusions (⊄)
 export const HypothesisTools = ({ tool, onChange }) => (
-  <ToggleButtonGroup type="radio" name="hypothesis-tool" size="sm" className="hypothesis-tools" value={tool} onChange={onChange}>
-    {TOOLS.map(({ tool: option, name, label, tip }) => (
-      <ToggleButton key={name} id={"hypothesis-tool-" + name} value={option} variant="outline-secondary" className={"hypothesis-tool-" + name} title={tip}>
-        {label}
-      </ToggleButton>
-    ))}
-  </ToggleButtonGroup>
+  <SegmentedControl name="hypothesis-tool" className="hypothesis-tools" options={TOOLS} value={tool} onChange={onChange} />
 );
 
 // what dragging on the hypotheses' graph does with `tool`
@@ -73,19 +57,6 @@ const contradictionText = (contradiction, inclusions, texRelation) =>
     : inclusionClause(contradiction.from, contradiction.to, inclusions, texRelation) + " but " + exclusionClause(contradiction, texRelation);
 
 const contradictionKey = ({ classes, from, to }) => (classes ? classes.join("≠") : from + EXCLUSION + to);
-
-// a compact warning, "⚠ " and its `title`, which opens to `children`
-export const WarningBanner = ({ title, children }) => {
-  const [isOpen, setOpen] = useState(false);
-  return (
-    <div className="contradictions" role="alert">
-      <button className="contradictions-toggle" aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}>
-        ⚠ {title} <span className="contradictions-caret">{isOpen ? "▴" : "▾"}</span>
-      </button>
-      {isOpen && <div className="contradictions-list">{children}</div>}
-    </div>
-  );
-};
 
 // A banner counting the contradictions, which opens to a warning for each exclusion X ⊄ Y in `contradictions`
 // (assumed or known) where X ⊆ Y follows from `inclusions` too, and each inequality X ≠ Y in them where X = Y follows

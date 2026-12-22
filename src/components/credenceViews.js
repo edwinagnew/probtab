@@ -13,9 +13,9 @@ import Tooltip from "react-bootstrap/Tooltip";
 
 import { RELATIONS, fitsInterval, movedCredence, asRange, asExact } from "../credences";
 import { AMBER, MINE, collapseOf, credenceIn, estimateSummary, indexOf, percent } from "../speculate";
+import { WarningBanner } from "./common";
 import { CredenceSlider, CredenceBoxes } from "./credenceInputs";
 import { RichText } from "./details";
-import { WarningBanner } from "./hypotheses";
 
 import "../styles/speculate_styles.css";
 

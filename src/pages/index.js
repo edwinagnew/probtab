@@ -15,10 +15,11 @@ import { useSpeculation } from "../useSpeculation";
 
 import { CheckFormComp, useTickedClasses } from "../components/checkForm";
 import { ClassGraphComp } from "../components/classGraph";
+import { GraphCaption } from "../components/common";
 import { ControlButtonComp } from "../components/controlPanel";
 import { CredencePanel } from "../components/credencePanel";
 import { IncoherenceWarning, edgeCredences } from "../components/credenceViews";
-import { ContradictionWarnings, GraphCaption } from "../components/hypotheses";
+import { ContradictionWarnings } from "../components/hypotheses";
 import { LandscapeSelect } from "../components/landscapeSelect";
 import { NavComp } from "../components/mainNav";
 import { ModeSwitch } from "../components/modeSwitch";
