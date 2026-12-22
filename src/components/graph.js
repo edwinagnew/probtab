@@ -31,6 +31,16 @@ const keepDrawingEdges = (network) => {
     };
 };
 
+// Draws the network once more whenever it settles. Replacing edges (as react-graph-vis does with any that
+// change) makes the hierarchical layout move the nodes away and back, and a frame leaves out the nodes
+// whose bounding box, from when they were last drawn, was out of view then; with no frame after it, they'd stay out.
+// Returns a function that stops it.
+const redrawOnceSettled = (network) => {
+    const redraw = () => network.redraw();
+    network.on("stabilized", redraw);
+    return () => network.off("stabilized", redraw);
+};
+
 // onDrawEdge(from, to), if given, is called when an edge is drawn by dragging from one node to another
 // children go over the canvas, and are made after the network, in graphRef
 export const GraphComp = ({ graph, options, events, graphRef, onDrawEdge, children }) => {
@@ -49,6 +59,8 @@ export const GraphComp = ({ graph, options, events, graphRef, onDrawEdge, childr
     useEffect(() => {
         if (drawsEdges) return keepDrawingEdges(graphRef.current);
     }, [drawsEdges, graphRef]);
+
+    useEffect(() => redrawOnceSettled(graphRef.current), [graphRef]);
 
     return (
         <div className='graph-border'>
