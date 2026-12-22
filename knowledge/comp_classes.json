@@ -20,7 +20,8 @@
                 "Goes well beyond the reach of efficient computation.",
                 "Clearly $$P \\subseteq PSPACE$$. Intuitively, space is more powerful than time because space can be re-used so one expects $$P \\neq PSPACE$$. This remains unproven and is perhaps the most glaring sign of complexity theory's immaturity.",
                 "By an important result called Savitch's theorem, $$PSPACE = NPSPACE$$ so non-determinism does not improve the capabilities of space.",
-                "Equals IP - the class of interactive proofs!"
+                "Equals IP - the class of interactive proofs!",
+                "Predicting the three-body problem, even approximately, is PSPACE-hard ([I. Doron-Arad and E. Mossel, The Three-Body Problem is Computationally Hard, 2026](https://arxiv.org/abs/2612.22767); found with AI, verified in Lean, not yet refereed). It isn't known to be in PSPACE, so it isn't drawn as PSPACE-complete."
             ]
         },
 
