@@ -14,11 +14,15 @@ import { useLandscape } from '../landscapes';
 
 import "../styles/form_styles.css"
 
-export const CheckFormComp = ({ ticked, changeFunc }) => {
+//the class list: ticks classes in and out by changeFunc(classes, checked), at most `max` of them
+export const CheckFormComp = ({ ticked, changeFunc, max = Infinity }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const { comp_dict, matchesSearch } = useLandscape();
 
   const filteredKeys = Object.keys(comp_dict).filter((cls) => matchesSearch(cls, searchQuery));
+  //whether ticking `classes` too keeps within `max`
+  const canTick = (classes) => new Set([...ticked, ...classes]).size <= max;
+  const capNote = `At most ${max} classes`;
 
   //filtered classes by family, in the order families first appear
   const groupedCheckboxes = {};
@@ -45,6 +49,7 @@ export const CheckFormComp = ({ ticked, changeFunc }) => {
           label="All"
           id="select-all"
           checked={filteredKeys.length > 0 && filteredKeys.every((cls) => ticked.includes(cls))}
+          disabled={!canTick(filteredKeys)}
           onChange={(e) => changeFunc(filteredKeys, e.target.checked)}
         />
         {Object.keys(groupedCheckboxes).map((family) => (
@@ -52,17 +57,21 @@ export const CheckFormComp = ({ ticked, changeFunc }) => {
             <Form.Label className="mb-0">
               {family}
             </Form.Label>
-            <FamilyToggle members={groupedCheckboxes[family]} ticked={ticked} changeFunc={changeFunc} />
-            {groupedCheckboxes[family].map((cls) => (
-              <div key={`checkbox-${cls}`}>
-                <Form.Check
-                  label={<ClassLabel name={cls} shortDescription={comp_dict[cls].shortDescription} />}
-                  id={`class-${cls}`}
-                  checked={ticked.includes(cls)}
-                  onChange={(e) => changeFunc([cls], e.target.checked)}
-                />
-              </div>
-            ))}
+            <FamilyToggle members={groupedCheckboxes[family]} ticked={ticked} changeFunc={changeFunc} canTick={canTick} />
+            {groupedCheckboxes[family].map((cls) => {
+              const isCapped = !canTick([cls]);
+              return (
+                <div key={`checkbox-${cls}`}>
+                  <Form.Check
+                    label={<ClassLabel name={cls} tip={isCapped ? capNote : comp_dict[cls].shortDescription} />}
+                    id={`class-${cls}`}
+                    checked={ticked.includes(cls)}
+                    disabled={isCapped}
+                    onChange={(e) => changeFunc([cls], e.target.checked)}
+                  />
+                </div>
+              );
+            })}
           </div>
         ))}
       </Form>
@@ -70,18 +79,18 @@ export const CheckFormComp = ({ ticked, changeFunc }) => {
   );
 };
 
-//a class's name, previewing its description on hover as the graph does
-const ClassLabel = ({ name, shortDescription }) => (
-  <OverlayTrigger placement="right" delay={{ show: 200, hide: 0 }} overlay={<Tooltip>{shortDescription}</Tooltip>}>
+//a class's name, with `tip` (its description, as the graph previews it) on hover
+const ClassLabel = ({ name, tip }) => (
+  <OverlayTrigger placement="right" delay={{ show: 200, hide: 0 }} overlay={<Tooltip>{tip}</Tooltip>}>
     <span><InlineTex texContent={useLandscape().texClass(name)} /></span>
   </OverlayTrigger>
 );
 
 //button ticking every class in a family, or unticking them all if they're all ticked
-const FamilyToggle = ({ members, ticked, changeFunc }) => {
+const FamilyToggle = ({ members, ticked, changeFunc, canTick }) => {
   const allTicked = members.every((cls) => ticked.includes(cls));
   return (
-    <Button variant="link" size="sm" className="family-toggle" onClick={() => changeFunc(members, !allTicked)}>
+    <Button variant="link" size="sm" className="family-toggle" disabled={!allTicked && !canTick(members)} onClick={() => changeFunc(members, !allTicked)}>
       {allTicked ? "none" : "all"}
     </Button>
   );
