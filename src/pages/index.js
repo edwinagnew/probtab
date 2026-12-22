@@ -6,20 +6,24 @@ import 'katex/dist/katex.min.css';
 
 import '../styles/panel_styles.css';
 
-import Form from 'react-bootstrap/Form';
-
 import { useConditionalWorld } from "../conditionalWorld";
 import { DEFAULT_LANDSCAPE, LandscapeContext, landscapeWithId, useLandscape } from "../landscapes";
+import { MINE } from "../speculate";
+import { CREDENCES, KNOWN, WORLD, useMode } from "../useMode";
+import { hasCredences, maxClasses, useSpeculation } from "../useSpeculation";
 
 import { CheckFormComp, useTickedClasses } from "../components/checkForm";
 import { ClassGraphComp } from "../components/classGraph";
 import { ControlButtonComp } from "../components/controlPanel";
+import { CredencePanel } from "../components/credencePanel";
+import { IncoherenceWarning, edgeCredences } from "../components/credenceViews";
 import { ContradictionWarnings, GraphCaption } from "../components/hypotheses";
 import { LandscapeSelect } from "../components/landscapeSelect";
 import { NavComp } from "../components/mainNav";
+import { ModeSwitch } from "../components/modeSwitch";
 import { PresetsComp } from "../components/presets";
 import { WorldPanel } from "../components/worldPanel";
-import { useUrlParam, dropUrlParams, classesParam, flagParam, landscapeParam } from "../urlState";
+import { useUrlParam, dropUrlParams, classesParam, landscapeParam } from "../urlState";
 import { recentreOnceSlid } from "../utils";
 
 // whether `value` has ever been true
@@ -48,58 +52,73 @@ const IndexPage = () => {
   );
 };
 
-// The landscape's classes and the relations between them. With the conditional world open, hypotheses
-// are drawn on a panel beside the controls, and the main graph, to its right, shows what follows from them.
+// The landscape's classes and the relations between them, in one of three modes (useMode.js): the known
+// relations alone; a conditional world, its hypotheses drawn on a panel beside the controls, and the main
+// graph, to its right, showing what follows from them; or credences, on a panel there, each edge of the
+// main graph coloured by how likely its classes are equal. Each mode keeps its state while another is shown.
 const Inspect = ({ onChooseLandscape }) => {
 
   const graphRef = useRef();
   const hypothesisGraphRef = useRef();
-  const { classNames, defaultClasses } = useLandscape();
+  const landscape = useLandscape();
+  const { classNames, defaultClasses, texTerms } = landscape;
+  const isAvailable = (mode) => mode !== CREDENCES || hasCredences(landscape);
 
   const [layoutKey, setLayoutKey] = useState(0);
   const [tickedNodes, changeTicked, setTickedNodes] = useTickedClasses(defaultClasses);
-  const [isWorldOpen, setWorldOpen] = useState(false);
+  const [mode, setMode] = useMode(isAvailable);
   useUrlParam("classes", tickedNodes, setTickedNodes, useMemo(() => classesParam(classNames), [classNames]));
-  useUrlParam("world", isWorldOpen || null, setWorldOpen, flagParam);
-  const world = useConditionalWorld(tickedNodes, setTickedNodes, isWorldOpen);
-  const hasOpenedWorld = useHasBeenTrue(isWorldOpen);
+  const world = useConditionalWorld(tickedNodes, setTickedNodes, mode === WORLD);
+  const speculation = useSpeculation(tickedNodes, mode === CREDENCES);
+  const hasOpenedWorld = useHasBeenTrue(mode === WORLD);
+  const hasOpenedCredences = useHasBeenTrue(mode === CREDENCES);
+  const texOf = ({ classes: [a, b], relation }) => texTerms(a, b, relation);
+  const showsCredences = mode === CREDENCES && !speculation.tooMany;
+  const close = () => setMode(KNOWN);
 
   return (
       <main>
 
-        <div className={"everything-container" + (isWorldOpen ? " world-open" : "")}>
+        <div className={"everything-container" + (mode !== KNOWN ? " world-open" : "") + (mode === CREDENCES ? " credences-open" : "")}>
           <NavComp/>
 
           {hasOpenedWorld && (
             <WorldPanel world={world} tickedNodes={tickedNodes} onTick={changeTicked} graphRef={hypothesisGraphRef} layoutKey={layoutKey}
-              onClose={() => setWorldOpen(false)}/>
+              isOpen={mode === WORLD} onClose={close}/>
           )}
-          <div className="turnstile world-turnstile" aria-hidden="true">⊢</div>
+          {hasOpenedCredences && (
+            <CredencePanel speculation={speculation} classes={tickedNodes} texOf={texOf} isOpen={mode === CREDENCES} onClose={close}/>
+          )}
+          <div className={"turnstile world-turnstile" + (mode === WORLD ? " is-shown" : "")} aria-hidden="true">⊢</div>
 
           <div className="inspect-stage" onTransitionEnd={recentreOnceSlid(graphRef)}>
-            {isWorldOpen && (
+            {mode === WORLD && (
               <header className="world-header">
                 <GraphCaption title="…then"/>
               </header>
             )}
             <div className="world-graph">
-              {isWorldOpen && (
+              {mode !== KNOWN && (
                 <div className="world-contradictions">
-                  <ContradictionWarnings contradictions={world.contradictions} inclusions={world.inclusions}/>
+                  {mode === WORLD && <ContradictionWarnings contradictions={world.contradictions} inclusions={world.inclusions}/>}
+                  {showsCredences && speculation.shown?.id === MINE && speculation.shown.assessment.conflict && (
+                    <IncoherenceWarning view={speculation.shown} propositions={speculation.propositions} texOf={texOf}/>
+                  )}
                 </div>
               )}
               <ClassGraphComp tickedNodes={tickedNodes} onTick={changeTicked} inclusions={world.inclusions} exclusions={world.exclusions}
-                graphRef={graphRef} layoutKey={layoutKey}/>
+                graphRef={graphRef} layoutKey={layoutKey}
+                edgeStyles={speculation.edgeStyles} edgeSection={showsCredences ? edgeCredences(speculation, texOf) : undefined}/>
             </div>
           </div>
 
           <div className="inspect-controls">
             <ControlButtonComp graphRef={graphRef} onResetLayout={() => setLayoutKey((key) => key + 1)}>
-              <Form.Check type="switch" id="conditional-world" className="world-switch" label="Conditional world" checked={isWorldOpen} onChange={(event) => setWorldOpen(event.target.checked)} />
+              <ModeSwitch mode={mode} onChange={setMode} isAvailable={isAvailable}/>
             </ControlButtonComp>
             <LandscapeSelect onChoose={onChooseLandscape}/>
             <PresetsComp onChoose={setTickedNodes}/>
-            <CheckFormComp ticked={tickedNodes} changeFunc={changeTicked}/>
+            <CheckFormComp ticked={tickedNodes} changeFunc={changeTicked} max={mode === CREDENCES ? maxClasses : Infinity}/>
           </div>
 
         </div>

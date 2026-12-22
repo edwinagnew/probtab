@@ -1,29 +1,9 @@
-/* The Speculate page's credences panel (components/credencePanel.js, credenceViews.js), laid out as the
-   conditional world's panel is (world_styles.css): the view toggle as its title, a list of statements
+/* Inspect's credences panel (components/credencePanel.js, credenceViews.js), laid out as the conditional
+   world's panel is (world_styles.css): the view toggle (panel_styles.css) as its title, a list of statements
    taking the rest of its height, and the edges' legend at its foot. */
 
-/* the views, as the conditional world's palette (hypotheses_styles.css), the chosen one filled */
 .view-toggle {
   pointer-events: auto; /* the caption it's the title of lets clicks through */
-}
-
-.view-toggle .btn {
-  padding: 1px 12px;
-  color: #666666;
-  background-color: #FFFFFF;
-  border-color: #CCCCCC;
-}
-
-.view-toggle .btn:hover {
-  color: #333333;
-  background-color: #F2F2F2;
-  border-color: #CCCCCC;
-}
-
-.view-toggle .btn-check:checked + .btn {
-  color: #FFFFFF;
-  background-color: #555555;
-  border-color: #555555;
 }
 
 .credence-info {
@@ -54,7 +34,8 @@
   container-type: inline-size;
 }
 
-.credence-loading {
+/* in place of the list: while the worlds are worked out, with too many classes, or with none of yours */
+.credence-note {
   margin: 24px 0;
   text-align: center;
   color: #666666;
@@ -163,7 +144,7 @@
   bottom: -3px;
   width: 2px;
   transform: translateX(-50%);
-  background-color: #B07A2A;
+  background-color: var(--amber); /* speculate.js's AMBER, set on the list */
 }
 
 .credence-values {
@@ -186,7 +167,7 @@
 }
 
 .credence-estimate {
-  color: #B07A2A;
+  color: var(--amber);
 }
 
 .credence-actions {
@@ -270,6 +251,15 @@
   cursor: grab;
 }
 
+/* a suggestion, not yet yours: a faint handle */
+.credence-slider.is-unset input::-webkit-slider-thumb {
+  opacity: 0.35;
+}
+
+.credence-slider.is-unset input::-moz-range-thumb {
+  opacity: 0.35;
+}
+
 .credence-slider input:focus-visible {
   outline: none;
 }
@@ -342,7 +332,7 @@
   width: auto;
 }
 
-/* what an edge's width means, and the max-entropy switch */
+/* what an edge's colour means, and the max-entropy switch */
 .credence-footer {
   flex: none;
   display: flex;
@@ -362,20 +352,15 @@
   gap: 8px;
 }
 
-.edge-legend svg {
+.edge-legend-ramp {
   width: 60px;
   height: 6px;
-  fill: #000000;
+  border-radius: 3px;
 }
 
 .credence-switch {
   min-height: 0;
   margin: 0;
-}
-
-/* the graph takes the keyboard while the pointer is over it (pages/spec.js), with no outline for it */
-.speculate .vis-network:focus {
-  outline: none;
 }
 
 /* in an edge's popup, after why the edge holds */
@@ -384,9 +369,9 @@
 }
 
 /* where the navbar folds away (mainNav.js), the panel rises from the foot of the page over the controls,
-   with the graph above it */
+   with the graph above it (each rule outranking the conditional world's in world_styles.css, whatever their order) */
 @media (max-width: 767.98px) {
-  .speculate .credence-panel {
+  .everything-container .credence-panel {
     z-index: 3;
     top: 50%;
     left: 0;
@@ -396,24 +381,24 @@
     transform: translateY(100%);
   }
 
-  .speculate.world-open .credence-panel {
+  .everything-container .credence-panel.is-open {
     transform: none;
   }
 
   @starting-style {
-    .speculate.world-open .credence-panel {
+    .everything-container .credence-panel.is-open {
       transform: translateY(100%);
     }
   }
 
-  .speculate.world-open .inspect-stage {
+  .world-open.credences-open .inspect-stage {
     left: 0;
     bottom: 50%;
     border-left: none;
   }
 
-  .speculate.world-open::after,
-  .speculate.world-open .inspect-controls {
+  .credences-open::after,
+  .credences-open .inspect-controls {
     display: none;
   }
 }

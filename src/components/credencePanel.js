@@ -7,7 +7,8 @@ import ToggleButtonGroup from "react-bootstrap/ToggleButtonGroup";
 
 import credenceData from "../../knowledge/credences.json";
 import { sameProposition } from "../credences";
-import { EDGE_WIDTHS, MINE } from "../speculate";
+import { MINE, equalityColour, givenIndexes } from "../speculate";
+import { maxClasses } from "../useSpeculation";
 import { CredenceList, StatementForm } from "./credenceViews";
 import { GraphCaption } from "./hypotheses";
 
@@ -27,19 +28,17 @@ const ViewToggle = ({ view, onChange }) => (
   </ToggleButtonGroup>
 );
 
-// what an edge's width means: a wedge from the thinnest to the widest
-const EdgeLegend = () => {
-  const [thin, thick] = [EDGE_WIDTHS.min / 2, EDGE_WIDTHS.max / 2];
-  return (
-    <div className="edge-legend" title="An edge A ⊆ B is as wide as A ≠ B is likely (by max entropy)">
-      <span>likely equal</span>
-      <svg viewBox={`0 0 60 ${EDGE_WIDTHS.max}`} aria-hidden="true">
-        <polygon points={`0,${thick - thin} 60,0 60,${EDGE_WIDTHS.max} 0,${thick + thin}`} />
-      </svg>
-      <span>likely different</span>
-    </div>
-  );
-};
+// the edges' colours from 0 to 1, as a CSS gradient through enough of them to follow their ramp
+const EDGE_GRADIENT = `linear-gradient(to right, ${Array.from({ length: 9 }, (_, i) => equalityColour(i / 8)).join(", ")})`;
+
+// what an edge's colour means
+const EdgeLegend = () => (
+  <div className="edge-legend" title="An edge A ⊆ B is coloured by how likely A = B is (by max entropy)">
+    <span>likely different</span>
+    <span className="edge-legend-ramp" style={{ background: EDGE_GRADIENT }} aria-hidden="true" />
+    <span>likely equal</span>
+  </div>
+);
 
 // copying a preset's credences as yours, or clearing them
 const StartFrom = ({ presets, onStart }) => (
@@ -53,11 +52,33 @@ const StartFrom = ({ presets, onStart }) => (
   </span>
 );
 
-// The credences' panel, sliding in at the left of the Speculate page as the conditional world's does on
-// Inspect's: the view the graph is drawn in, and the statements as that view has them, yours editable.
-// `speculation` is from useSpeculation; texOf(proposition) is a proposition's TeX.
-export const CredencePanel = ({ speculation: s, texOf, onClose }) => (
-  <aside className="world-panel credence-panel" aria-label="Credences">
+// The statements the view shown gives credences in, yours editable, and in yours, the tools to add more
+function CredenceBody({ speculation: s, classes, texOf }) {
+  if (s.tooMany) return <p className="credence-note">Credences work with up to {maxClasses} classes: untick {s.tooMany}</p>;
+  if (!s.shown) return <p className="credence-note">Working out the worlds of {classes.length} classes…</p>;
+  const indexes = givenIndexes(s.shown, s.propositions);
+  return (
+    <>
+      {indexes.length > 0 ? (
+        <CredenceList propositions={s.propositions} indexes={indexes} view={s.shown} texOf={texOf} mine={s} showEstimate={s.withMaxEntropy} />
+      ) : (
+        s.view === MINE && <p className="credence-note">Click an edge to set your credence</p>
+      )}
+      {s.view === MINE && (
+        <div className="credence-tools">
+          <StatementForm classes={classes} isListed={(statement) => s.propositions.some((other) => s.credences[other.id] && sameProposition(other, statement))} onAdd={s.addStatement} />
+          <StartFrom presets={s.views.filter(({ id }) => id !== MINE)} onStart={s.startFrom} />
+        </div>
+      )}
+    </>
+  );
+}
+
+// The credences' panel, sliding in at the left of Inspect in its credences mode, as the conditional
+// world's does: the view the graph is drawn in, and the statements that view gives credences in.
+// `speculation` is from useSpeculation, on `classes`; texOf(proposition) is a proposition's TeX.
+export const CredencePanel = ({ speculation: s, classes, texOf, isOpen, onClose }) => (
+  <aside className={"world-panel credence-panel" + (isOpen ? " is-open" : "")} aria-label="Credences">
     <header className="world-header">
       <GraphCaption
         title={<ViewToggle view={s.view} onChange={s.setView} />}
@@ -68,21 +89,11 @@ export const CredencePanel = ({ speculation: s, texOf, onClose }) => (
           </a>
         </>}
       />
-      <button className="world-close" title="Close the credences" aria-label="Close the credences" onClick={onClose}>×</button>
+      <button className="world-close" title="Back to the known classes" aria-label="Close the credences" onClick={onClose}>×</button>
     </header>
 
     <div className="credence-body">
-      {s.shown ? (
-        <CredenceList statements={s.statements} view={s.shown} texOf={texOf} mine={s} showEstimate={s.withMaxEntropy} onRemove={s.removeStatement} />
-      ) : (
-        <p className="credence-loading">Working out the worlds of {s.classes.length} classes…</p>
-      )}
-      {s.view === MINE && (
-        <div className="credence-tools">
-          <StatementForm classes={s.classes} isListed={(proposition) => s.statements.some((other) => sameProposition(other, proposition))} onAdd={s.addStatement} />
-          {s.views && <StartFrom presets={s.views.filter(({ id }) => id !== MINE)} onStart={s.startFrom} />}
-        </div>
-      )}
+      <CredenceBody speculation={s} classes={classes} texOf={texOf} />
     </div>
 
     <footer className="credence-footer">

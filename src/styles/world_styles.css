@@ -53,14 +53,14 @@
   transition-property: transform, visibility;
 }
 
-.world-open .world-panel {
+.world-panel.is-open {
   transform: none;
   visibility: visible;
 }
 
 @starting-style {
   /* its first opening, when it's mounted open */
-  .world-open .world-panel {
+  .world-panel.is-open {
     transform: translateX(-100%);
   }
 }
@@ -212,7 +212,7 @@
   transition: opacity 150ms;
 }
 
-.world-open .world-turnstile {
+.world-turnstile.is-shown {
   opacity: 1;
   transition-delay: 250ms; /* once the panel is in */
 }

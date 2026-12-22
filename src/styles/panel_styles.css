@@ -286,12 +286,45 @@ div.vis-tooltip {
     margin-top: 16px;
 }
 
-/* the conditional world's switch, under the control buttons */
-.world-switch {
+/* Inspect's modes (components/modeSwitch.js), under the control buttons */
+.mode-switch {
+  display: flex;
   margin-top: 8px;
   background: white;
-  padding-top: 2px;
-  padding-bottom: 2px;
+}
+
+/* segmented controls, the chosen option filled: Inspect's modes, and the credences' views (credencePanel.js) */
+.mode-switch .btn,
+.view-toggle .btn {
+  padding: 1px 12px;
+  color: #666666;
+  background-color: #FFFFFF;
+  border-color: #CCCCCC;
+}
+
+.mode-switch .btn {
+  flex: auto;
+  padding: 1px 8px;
+  white-space: nowrap;
+}
+
+.mode-switch .btn:hover,
+.view-toggle .btn:hover {
+  color: #333333;
+  background-color: #F2F2F2;
+  border-color: #CCCCCC;
+}
+
+.mode-switch .btn-check:checked + .btn,
+.view-toggle .btn-check:checked + .btn {
+  color: #FFFFFF;
+  background-color: #555555;
+  border-color: #555555;
+}
+
+/* a graph takes the keyboard while the pointer is over it (utils.js), with no outline for it */
+.vis-network:focus {
+  outline: none;
 }
 
 /* the keyboard shortcuts, in their tooltip */

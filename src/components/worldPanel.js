@@ -11,14 +11,14 @@ import "../styles/world_styles.css";
 // The conditional world's panel, sliding in at the left of the Inspect page: the known classes,
 // on which `world` (from useConditionalWorld) has its hypotheses drawn as arrows.
 // It stays mounted once opened, so that its graph keeps its layout while it's closed.
-export const WorldPanel = ({ world, tickedNodes, onTick, graphRef, layoutKey, onClose }) => (
-  <aside className="world-panel" aria-label="Hypotheses">
+export const WorldPanel = ({ world, tickedNodes, onTick, graphRef, layoutKey, isOpen, onClose }) => (
+  <aside className={"world-panel" + (isOpen ? " is-open" : "")} aria-label="Hypotheses">
     <header className="world-header">
       <div className="world-tools">
         <HypothesisTools tool={world.tool} onChange={world.setTool} />
       </div>
       <GraphCaption title="If…" subtitle={toolHint(world.tool)} />
-      <button className="world-close" title="Close the conditional world" aria-label="Close the conditional world" onClick={onClose}>×</button>
+      <button className="world-close" title="Back to the known classes" aria-label="Close the conditional world" onClick={onClose}>×</button>
     </header>
 
     <div className="world-graph">

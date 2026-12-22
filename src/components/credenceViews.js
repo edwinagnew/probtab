@@ -1,6 +1,6 @@
-// What the Speculate page's views say, compactly: a row for each statement (or, in an edge's popup, for
-// each view), with its coherent range as a bar and its value, editable in your view; the warning shown
-// when your credences are incoherent; and the form adding a statement.
+// What the credences' views say, compactly: a row for each statement a view gives a credence in (or, in an
+// edge's popup, for each view), with its coherent range as a bar and its value, editable in your view; the
+// warning shown when your credences are incoherent; and the form adding a statement.
 
 import React, { useState } from "react";
 import { InlineTex } from "react-tex";
@@ -12,7 +12,7 @@ import OverlayTrigger from "react-bootstrap/OverlayTrigger";
 import Tooltip from "react-bootstrap/Tooltip";
 
 import { RELATIONS, fitsInterval, movedCredence, asRange, asExact } from "../credences";
-import { MINE, credenceIn, estimateSummary, percent } from "../speculate";
+import { AMBER, MINE, collapseOf, credenceIn, estimateSummary, indexOf, percent } from "../speculate";
 import { CredenceSlider, CredenceBoxes } from "./credenceInputs";
 import { RichText } from "./details";
 import { WarningBanner } from "./hypotheses";
@@ -20,6 +20,9 @@ import { WarningBanner } from "./hypotheses";
 import "../styles/speculate_styles.css";
 
 const Tex = ({ tex }) => <InlineTex texContent={"$$" + tex + "$$"} />;
+
+// the max-entropy estimates' colour, for the lists' styles
+const LIST_STYLE = { "--amber": AMBER };
 
 // whether bounds [lower, upper] are a single value
 const isPoint = ([lower, upper]) => lower === upper;
@@ -77,26 +80,30 @@ function ReadOnlyCredence({ credence: { range, isGiven, estimate, sources }, sho
   );
 }
 
-// A row's bar and value as you have them: before you set it, its range with a button to set it (at the
-// max-entropy estimate); once set, a slider whose handles stop at the edge of the `interval` your other
-// credences allow, boxes to type it in (marked if what's typed is outside that interval), a switch
-// between an exact value and a range, and × to unset it.
-function MineCredence({ label, credence: { range, estimate }, interval, value, setValue, showEstimate }) {
-  if (!value) {
-    const suggestion = Math.round((estimate ?? (range ? (range[0] + range[1]) / 2 : 0.5)) * 100) / 100;
-    return (
-      <>
+// A row's bar and value as you have them, unset: its range, where clicking or dragging sets it (stopping
+// at the edge of the `interval` your other credences allow), with a faint handle at its max-entropy estimate
+function UnsetCredence({ label, credence: { range, estimate }, interval, setValue, showEstimate }) {
+  const p = Math.round((estimate ?? (range ? (range[0] + range[1]) / 2 : 0.5)) * 100) / 100;
+  return (
+    <>
+      <CredenceSlider credence={{ lower: p, upper: p }} label={label} isUnset onMove={(_, moved) => setValue(movedCredence({ lower: p, upper: p }, "lower", moved, interval))}>
         <RangeBar range={range} estimate={showEstimate ? estimate : undefined} />
-        <span className="credence-values">
-          <span className="credence-value">{range ? percentRange(range) : "–"}</span>
-          {showEstimate && <EstimateText estimate={estimate} />}
-        </span>
-        <span className="credence-actions">
-          <Button variant="link" size="sm" className="credence-action" aria-label={"Set " + label} onClick={() => setValue({ lower: suggestion, upper: suggestion })}>set</Button>
-        </span>
-      </>
-    );
-  }
+      </CredenceSlider>
+      <span className="credence-values">
+        <span className="credence-value">{range ? percentRange(range) : "–"}</span>
+        {showEstimate && <EstimateText estimate={estimate} />}
+      </span>
+      <span />
+    </>
+  );
+}
+
+// A row's bar and value as you have them, set: a slider whose handles stop at the edge of the `interval`
+// your other credences allow, boxes to type it in (marked if what's typed is outside that interval), a
+// switch between an exact value and a range, and × to unset it.
+function MineCredence({ label, credence, interval, value, setValue, showEstimate }) {
+  if (!value) return <UnsetCredence label={label} credence={credence} interval={interval} setValue={setValue} showEstimate={showEstimate} />;
+  const { estimate } = credence;
   const isRange = value.lower < value.upper;
   const isOutside = interval && !fitsInterval(value, interval);
   return (
@@ -138,21 +145,17 @@ const CredenceRow = ({ name, view, index, proposition, mine, showEstimate, class
 // your credence in `proposition`, from `mine` ({credences, setCredence(proposition, value)}), for MineCredence
 const mineControls = (mine, proposition) => ({ value: mine.credences[proposition.id], setValue: (value) => mine.setCredence(proposition, value) });
 
-// `statements` (the first of the propositions `view` is of), as it has them, yours (`mine`) editable;
-// onRemove(id) takes out a statement the reader added
-export const CredenceList = ({ statements, view, texOf, mine, showEstimate, onRemove }) => (
-  <ul className="credence-list">
-    {statements.map((statement, index) => (
+// The `indexes`th of the `propositions` `view` is of, as it has them, yours (`mine`) editable
+export const CredenceList = ({ propositions, indexes, view, texOf, mine, showEstimate }) => (
+  <ul className="credence-list" style={LIST_STYLE}>
+    {indexes.map((index) => (
       <CredenceRow
-        key={statement.id}
-        name={<>
-          <Tex tex={texOf(statement)} />
-          {statement.added && <CloseButton className="credence-clear" aria-label={"Remove " + plainText(statement)} title="Remove statement" onClick={() => onRemove(statement.id)} />}
-        </>}
+        key={propositions[index].id}
+        name={<Tex tex={texOf(propositions[index])} />}
         view={view}
         index={index}
-        proposition={statement}
-        mine={view.id === MINE ? mineControls(mine, statement) : null}
+        proposition={propositions[index]}
+        mine={view.id === MINE ? mineControls(mine, propositions[index]) : null}
         showEstimate={showEstimate}
       />
     ))}
@@ -171,11 +174,11 @@ const SourceLinks = ({ sources }) => (
 // An edge's popup section: what each of `views` (null while they're worked out) says about proposition
 // `index` of `propositions` (that the edge's classes are equal), with the max-entropy estimate and each
 // value's sources, yours (`mine`) editable while it's the view shown.
-export const EdgeCredences = ({ index, propositions, views, shownView, texOf, mine }) => (
+const EdgeCredences = ({ index, propositions, views, shownView, texOf, mine }) => (
   <section className="edge-credences">
     <h6 className="problem-heading">Credence in <Tex tex={texOf(propositions[index])} /></h6>
     {views ? (
-      <ul className="credence-list">
+      <ul className="credence-list" style={LIST_STYLE}>
         {views.map((view) => {
           const { sources } = credenceIn(view, index);
           return (
@@ -199,6 +202,14 @@ export const EdgeCredences = ({ index, propositions, views, shownView, texOf, mi
     )}
   </section>
 );
+
+// An edge's popup section, for ClassGraphComp's edgeSection: what `speculation`'s views (useSpeculation)
+// say about its classes being equal, unless they're known to be or not
+export const edgeCredences = (speculation, texOf) => (edge) => {
+  const collapse = collapseOf(edge);
+  const { propositions, views, view } = speculation;
+  return collapse && <EdgeCredences index={indexOf(propositions, collapse)} propositions={propositions} views={views} shownView={view} texOf={texOf} mine={speculation} />;
+};
 
 // "⚠ Incoherent: …", opening to the credences in `view` (yours) that conflict, and what implies what among them
 export function IncoherenceWarning({ view, propositions, texOf }) {

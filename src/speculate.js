@@ -1,7 +1,9 @@
-// The Speculate page's views (docs/speculate.md): the presets' credences and yours, what each says
-// about the statements listed and the inclusions drawn, and how an inclusion's edge is drawn from it.
+// Inspect's credences (docs/speculate.md): the presets' views and yours, what each says about the
+// statements listed and the inclusions drawn, and how an inclusion's edge is coloured from it.
 
-import { assess, boundsOn, presetConstraints, sameProposition } from "./credences";
+import { ramp } from "./colours";
+import { assess, atomsOf, boundsOn, presetConstraints, sameProposition } from "./credences";
+import { HYPOTHETICAL_EXCLUSION_COLOUR, HYPOTHETICAL_INCLUSION_COLOUR } from "./utils";
 
 export const MINE = "mine";
 
@@ -52,26 +54,41 @@ export function credenceIn(view, index) {
   };
 }
 
-// edges' widths, in pixels: thin for classes likely equal, thick for classes likely different
-export const EDGE_WIDTHS = { min: 1, max: 6 };
+// the colour of an even chance, and of max-entropy estimates
+export const AMBER = "#b07a2a";
 
-// the width for classes equal with `probability`: thinner by its square root, so that differences among
-// small probabilities, where most estimates are, still show
-export const collapseWidth = (probability) => EDGE_WIDTHS.max - (EDGE_WIDTHS.max - EDGE_WIDTHS.min) * Math.sqrt(probability);
+// An edge's colour, from red for classes surely different, through amber, to green for classes surely equal:
+// the conditional world's colours for exclusions and inclusions
+export const EQUALITY_RAMP = [HYPOTHETICAL_EXCLUSION_COLOUR, AMBER, HYPOTHETICAL_INCLUSION_COLOUR];
+export const equalityColour = (probability) => ramp(EQUALITY_RAMP, probability);
 
 export const percent = (p) => (p > 0 && p < 0.005 ? "<1%" : Math.round(p * 100) + "%");
 
-// How `view` has the inclusion edges among `edges` drawn, as vis-network options by edge id: each one
-// that may be strict as thick as its classes are likely different (by max entropy), with that as its
-// tooltip; each known to be strict at the widest. Edges are left as they are while `view` is incoherent.
+const NO_STYLES = {};
+
+// How `view` has `edges` drawn, as vis-network options by edge id: each inclusion that may be strict
+// coloured by how likely its classes are equal (by max entropy), with that as its tooltip. Those known to be
+// strict or equal are left black, as are all while `view` is incoherent.
 export function edgeStyles(edges, propositions, view) {
+  const { estimates } = view.assessment;
+  if (!estimates) return NO_STYLES;
   return Object.fromEntries(edges.flatMap((edge) => {
-    if (edge.strict) return [[edge.id, { width: EDGE_WIDTHS.max }]];
     const collapse = collapseOf(edge);
-    const estimate = collapse ? view.assessment.estimates?.[indexOf(propositions, collapse)] : undefined;
-    if (estimate === undefined) return [];
-    return [[edge.id, { width: collapseWidth(estimate), title: `${edge.from} = ${edge.to}: ${percent(estimate)}` }]];
+    const estimate = collapse ? estimates[indexOf(propositions, collapse)] : undefined;
+    return estimate === undefined ? [] : [[edge.id, { color: equalityColour(estimate), title: `${edge.from} = ${edge.to}: ${percent(estimate)}` }]];
   }));
+}
+
+// the indexes of the propositions `view` gives bounds on: the statements it lists
+export const givenIndexes = (view, propositions) => propositions.flatMap((_, index) => (boundsOn(view.constraints, index) ? [index] : []));
+
+// A credence to start yours in `proposition` at: its max-entropy estimate given your other `credences` on
+// `worlds`, to the nearest percent, or an even chance while they're incoherent
+export function startingCredence(credences, propositions, worlds, proposition) {
+  const listed = indexOf(propositions, proposition) >= 0 ? propositions : [...propositions, proposition];
+  const { estimates } = mineView(credences, listed, atomsOf(worlds, listed)).assessment;
+  const p = Math.round((estimates?.[indexOf(listed, proposition)] ?? 0.5) * 100) / 100;
+  return { lower: p, upper: p };
 }
 
 const cents = (price) => Math.round(price * 1000) / 10 + "¢";
