@@ -1,4 +1,4 @@
-import { edgeId, reachability, groupMutualInclusions, cheapestPath, explainExclusion, isHypotheticalStep } from "./relations";
+import { edgeId, reachability, equalGroups, cheapestPath, explainExclusion, isHypotheticalStep } from "./relations";
 
 // The edges to draw between the ticked classes, given every inclusion that
 // holds. Ticked classes that are equal are chained with "=" edges. Between
@@ -6,8 +6,9 @@ import { edgeId, reachability, groupMutualInclusions, cheapestPath, explainExclu
 // class strictly between, from one group's first ticked member to the other's.
 // Each edge carries the cheapest path of inclusions explaining it, and an inclusion edge A ⊆ B that's
 // known to be strict, as B ⊄ A is among `exclusions` and needs no hypothesis, carries `strict`: why B ⊄ A.
-export function graphEdges(classNames, tickedClasses, inclusions, exclusions) {
-  const groups = tickedGroups(classNames, tickedClasses, inclusions);
+export function graphEdges(tickedClasses, inclusions, exclusions) {
+  const holds = reachability(inclusions);
+  const groups = equalGroups(tickedClasses, holds);
 
   const equalityEdges = groups.flatMap((members) =>
     members.slice(1).map((name, i) => equalityEdge(members[i], name, inclusions))
@@ -15,7 +16,7 @@ export function graphEdges(classNames, tickedClasses, inclusions, exclusions) {
 
   const representatives = groups.map((members) => members[0]);
   const strictness = knownStrictness(inclusions, exclusions);
-  const inclusionEdges = coveringPairs(representatives, reachability(inclusions)).map(([start, end]) => ({
+  const inclusionEdges = coveringPairs(representatives, holds).map(([start, end]) => ({
     ...describeEdge(start, end, [{ from: start, to: end, path: cheapestPath(start, end, inclusions) }], false),
     strict: strictness(start, end),
   }));
@@ -32,17 +33,6 @@ function knownStrictness(inclusions, exclusions) {
     const explanation = exclusion && explainExclusion(exclusion, inclusions);
     return explanation && !explanation.isHypothetical ? explanation : null;
   };
-}
-
-// The ticked classes in groups of equal classes, each in `tickedClasses` order.
-function tickedGroups(classNames, tickedClasses, inclusions) {
-  const groupOf = groupMutualInclusions(classNames, inclusions);
-  const groups = new Map();
-  for (const name of tickedClasses) {
-    const id = groupOf.get(name);
-    groups.set(id, [...(groups.get(id) ?? []), name]);
-  }
-  return [...groups.values()];
 }
 
 // The pairs [a, b] of `classes` (no two equal) with a ⊆ b and none of the
@@ -74,10 +64,10 @@ function describeEdge(from, to, parts, isEquality) {
 // first ticked member to the other's), where it follows from a hypothesis, X ⊆ Y
 // doesn't hold too (a contradiction, warned of separately), and no other such
 // separation X2 ⊄ Y2 implies it (by X2 ⊆ X and Y ⊆ Y2). Each carries its explanation.
-export function separationEdges(classNames, tickedClasses, inclusions, exclusions) {
+export function separationEdges(tickedClasses, inclusions, exclusions) {
   const holds = reachability(inclusions);
   const exclusionOf = new Map(exclusions.map((exclusion) => [edgeId(exclusion.from, exclusion.to), exclusion]));
-  const representatives = tickedGroups(classNames, tickedClasses, inclusions).map((members) => members[0]);
+  const representatives = equalGroups(tickedClasses, holds).map((members) => members[0]);
 
   const separations = representatives
     .flatMap((from) => representatives.map((to) => exclusionOf.get(edgeId(from, to))))

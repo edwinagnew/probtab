@@ -13,7 +13,7 @@ export function useGraphEdges(tickedNodes, inclusions, givenExclusions) {
   const { classNames, separations: knownExclusions } = useLandscape();
   const exclusions = givenExclusions ?? knownExclusions;
   const tickedClasses = useMemo(() => classNames.filter((name) => tickedNodes.includes(name)), [classNames, tickedNodes]);
-  const edges = useMemo(() => graphEdges(classNames, tickedClasses, inclusions, exclusions), [classNames, tickedClasses, inclusions, exclusions]);
-  const separations = useMemo(() => separationEdges(classNames, tickedClasses, inclusions, exclusions), [classNames, tickedClasses, inclusions, exclusions]);
+  const edges = useMemo(() => graphEdges(tickedClasses, inclusions, exclusions), [tickedClasses, inclusions, exclusions]);
+  const separations = useMemo(() => separationEdges(tickedClasses, inclusions, exclusions), [tickedClasses, inclusions, exclusions]);
   return { inclusions, tickedClasses, edges, separations };
 }

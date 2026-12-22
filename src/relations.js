@@ -43,6 +43,23 @@ export function deriveInclusions(known, hypotheses, conditionals) {
   }
 }
 
+// What's known in a landscape's `relations`, as the functions here take it: {known (knownInclusions),
+// knownSeparations (knownExclusions), inequalities, conditionals}
+export const theoryOf = (relations) => ({
+  known: knownInclusions(relations),
+  knownSeparations: knownExclusions(relations),
+  inequalities: relations.inequalities ?? [],
+  conditionals: relations.conditionals,
+});
+
+// The inclusions that follow from `theory` (as theoryOf gives it) and the inclusion `hypotheses` (deriveInclusions),
+// and what they contradict: each of `exclusions` (assumed or known) for which X ⊆ Y holds too, then each of the
+// theory's inequalities X ≠ Y for which X = Y does.
+export function conflictsOf(theory, hypotheses, exclusions) {
+  const inclusions = deriveInclusions(theory.known, hypotheses, theory.conditionals);
+  return { inclusions, contradictions: [...contradictions(inclusions, exclusions), ...failedInequalities(inclusions, theory.inequalities)] };
+}
+
 // Known exclusions: B ⊄ A for each strict inclusion A ⊊ B (one with a `strictness`), then
 // the `exclusions` known outright, between classes neither of which is known to include the other.
 export function knownExclusions({ inclusions, exclusions = [] }) {
@@ -160,11 +177,13 @@ export function reachability(inclusions) {
   return (a, b) => reachableFrom(a).has(b);
 }
 
-// Maps every class to the id of its group of mutually included (i.e. equal)
-// classes: the group's first member in `classNames` order.
-export function groupMutualInclusions(classNames, inclusions) {
-  const holds = reachability(inclusions);
-  return new Map(classNames.map((name) => [name, classNames.find((other) => holds(name, other) && holds(other, name))]));
+// `names` in groups of mutually included (i.e. equal) classes, by `holds` from reachability(): [[name, ...equal names], ...],
+// each group in `names` order, and the groups in the order of their first members
+export function equalGroups(names, holds) {
+  const isEqual = (a, b) => holds(a, b) && holds(b, a);
+  return names
+    .filter((name, i) => !names.slice(0, i).some((other) => isEqual(name, other)))
+    .map((name) => names.filter((other) => isEqual(name, other)));
 }
 
 // What relying on an inclusion costs when explaining another: its

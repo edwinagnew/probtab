@@ -4,7 +4,7 @@
 import { useMemo, useState } from "react";
 
 import { useLandscape } from "./landscapes";
-import { INCLUSION, EXCLUSION, assumed, edgeId, deriveInclusions, deriveExclusions, contradictions, failedInequalities } from "./relations";
+import { INCLUSION, EXCLUSION, assumed, edgeId, conflictsOf, deriveExclusions } from "./relations";
 import { hypothesisColour } from "./utils";
 import { useUrlParam, hypothesesParam } from "./urlState";
 
@@ -18,15 +18,14 @@ const ofKind = (kind) => (hypothesis) => hypothesis.kind === kind;
 
 // The inclusions and exclusions that follow from `hypotheses` and what is known in the landscape, and the
 // exclusions (assumed or known) and known inequalities that the inclusions contradict
-function consequences(hypotheses, { known, knownSeparations, inequalities, conditionals }) {
-    const inclusions = deriveInclusions(known, hypotheses.filter(ofKind(INCLUSION)), conditionals);
+function consequences(hypotheses, landscape) {
     // known exclusions first, so that those that are known are explained as known
-    const assumedExclusions = [...knownSeparations, ...hypotheses.filter(ofKind(EXCLUSION)).map(assumed)];
-    const conflicts = contradictions(inclusions, assumedExclusions);
+    const assumedExclusions = [...landscape.knownSeparations, ...hypotheses.filter(ofKind(EXCLUSION)).map(assumed)];
+    const { inclusions, contradictions } = conflictsOf(landscape, hypotheses.filter(ofKind(INCLUSION)), assumedExclusions);
     // nothing is derived from a contradicted exclusion, as anything would follow from it
-    const isContradicted = (exclusion) => conflicts.some(({ from, to }) => from === exclusion.from && to === exclusion.to);
-    const exclusions = deriveExclusions(inclusions, assumedExclusions.filter((exclusion) => !isContradicted(exclusion)), conditionals);
-    return { inclusions, exclusions, contradictions: [...conflicts, ...failedInequalities(inclusions, inequalities)] };
+    const isContradicted = (exclusion) => contradictions.some(({ from, to }) => from === exclusion.from && to === exclusion.to);
+    const exclusions = deriveExclusions(inclusions, assumedExclusions.filter((exclusion) => !isContradicted(exclusion)), landscape.conditionals);
+    return { inclusions, exclusions, contradictions };
 }
 
 // whether both ends of a hypothesis are ticked

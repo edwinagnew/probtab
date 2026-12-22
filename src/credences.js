@@ -7,24 +7,14 @@
 // merged into an atom, and the linear programs that find the coherent range of each proposition
 // have one variable per atom.
 
-import { INCLUSION, knownInclusions, knownExclusions, deriveInclusions, contradictions, failedInequalities, reachability } from "./relations";
+import { INCLUSION, conflictsOf, reachability } from "./relations";
 import { solveLP } from "./simplex";
 
-// what's known in a landscape's `relations`, in the form relations.js works with
-const theoryOf = (relations) => ({
-  known: knownInclusions(relations),
-  separations: knownExclusions(relations),
-  inequalities: relations.inequalities ?? [],
-  conditionals: relations.conditionals,
-});
-
-// The inclusions among `pairs` that follow from `theory` and the inclusions `assumed`, as a set of
-// their inclusionIds, or null if they contradict what's known.
+// The inclusions among `pairs` that follow from `theory` (theoryOf in relations.js, or a landscape) and the
+// inclusions `assumed`, as a set of their inclusionIds, or null if they contradict what's known.
 function closure(theory, pairs, assumed) {
-  const hypotheses = assumed.map(({ from, to }) => ({ from, to }));
-  const inclusions = deriveInclusions(theory.known, hypotheses, theory.conditionals);
-  if (contradictions(inclusions, theory.separations).length > 0) return null;
-  if (failedInequalities(inclusions, theory.inequalities).length > 0) return null;
+  const { inclusions, contradictions } = conflictsOf(theory, assumed, theory.knownSeparations);
+  if (contradictions.length > 0) return null;
   const holds = reachability(inclusions);
   return new Set(pairs.filter(({ from, to }) => holds(from, to)).map(({ from, to }) => inclusionId(from, to)));
 }
@@ -36,8 +26,7 @@ const orderedPairs = (classNames) => classNames.flatMap((from) => classNames.fil
 // inclusions closed under it, restricted to the classes. They're found by deciding the pairs in
 // turn: a pair the inclusions so far imply is ⊆; otherwise it's ⊄, or ⊆ if adding it (and
 // closing) is consistent and implies no pair already decided ⊄. Every branch ends in a world.
-function enumerateWorlds(relations, classNames) {
-  const theory = theoryOf(relations);
+function enumerateWorlds(theory, classNames) {
   const pairs = orderedPairs(classNames);
   const worlds = [];
   const decide = (index, assumed, included, excluded) => {
@@ -64,12 +53,12 @@ const worldsCache = new Map();
 // a set of classes as a key, the same whatever their order
 export const classSetKey = (classNames) => [...classNames].sort().join(",");
 
-// enumerateWorlds, worked out once for each landscape (by its relations) and set of classes
-export function worldsOver(relations, classNames) {
+// enumerateWorlds, worked out once for each theory (theoryOf in relations.js, or a landscape) and set of classes
+export function worldsOver(theory, classNames) {
   const key = classSetKey(classNames);
-  if (!worldsCache.has(relations)) worldsCache.set(relations, new Map());
-  const cached = worldsCache.get(relations);
-  if (!cached.has(key)) cached.set(key, enumerateWorlds(relations, classNames));
+  if (!worldsCache.has(theory)) worldsCache.set(theory, new Map());
+  const cached = worldsCache.get(theory);
+  if (!cached.has(key)) cached.set(key, enumerateWorlds(theory, classNames));
   return cached.get(key);
 }
 

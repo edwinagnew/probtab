@@ -2,5 +2,6 @@
 // enumerated (useWorlds in useWorlds.js): given the classes' names, it answers with encodeWorlds' {classes, worlds}.
 import booleanData from "../knowledge/comp_classes.json";
 import { worldsOver, encodeWorlds } from "./credences";
+import { theoryOf } from "./relations";
 
-onmessage = ({ data: classNames }) => postMessage(encodeWorlds(worldsOver(booleanData.relations, classNames), classNames));
+onmessage = ({ data: classNames }) => postMessage(encodeWorlds(worldsOver(theoryOf(booleanData.relations), classNames), classNames));

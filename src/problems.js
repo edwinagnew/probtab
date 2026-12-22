@@ -2,7 +2,7 @@
 // for the zoomed-in view of a class: an Euler diagram of chosen smaller classes
 // inside it, each problem in exactly the classes it's known to be in.
 
-import { reachability } from "./relations";
+import { equalGroups, reachability } from "./relations";
 
 // A landscape's `problems` are each with name, shortDescription, description, examples ({yes, no}: a simple instance of each, and maybe
 // yesGraph, noGraph: drawings of them, as smallGraph.js takes, maybe directed and with labelled vertices) and facts ({class, kind: "member" | "complete", source, info})
@@ -58,14 +58,6 @@ const isCompleteFor = (problem, name, holds) =>
   problem.facts.some((fact) => fact.kind === "complete" && holds(fact.class, name) && holds(name, fact.class));
 
 const sameMembers = (a, b) => a.length === b.length && a.every((item, i) => item === b[i]);
-
-// one of each group of classes known to be equal, with the others: [[name, ...equal names], ...]
-function equalGroups(names, holds) {
-  const isEqual = (a, b) => holds(a, b) && holds(b, a);
-  return names
-    .filter((name, i) => !names.slice(0, i).some((other) => isEqual(name, other)))
-    .map((name) => names.filter((other) => isEqual(name, other)));
-}
 
 // the facts recorded directly about class `name`, with their problems: [{problem, fact}]
 export function problemFacts(problems, name) {
