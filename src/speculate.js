@@ -69,6 +69,9 @@ export const AMBER = "#b07a2a";
 export const EQUALITY_RAMP = [HYPOTHETICAL_EXCLUSION_COLOUR, AMBER, HYPOTHETICAL_INCLUSION_COLOUR];
 export const equalityColour = (probability) => ramp(EQUALITY_RAMP, probability);
 
+// a probability to the nearest percent, as credences are set
+export const nearestPercent = (p) => Math.round(p * 100) / 100;
+
 export const percent = (p) => (p > 0 && p < 0.005 ? "<1%" : Math.round(p * 100) + "%");
 
 // How `view` has an edge from graphEdges drawn, as vis-network options for ClassGraphComp's edgeStyle: an inclusion
@@ -88,7 +91,7 @@ export const givenIndexes = (view, propositions) => propositions.flatMap((_, ind
 export function startingCredence(credences, propositions, worlds, proposition) {
   const listed = indexOf(propositions, proposition) >= 0 ? propositions : [...propositions, proposition];
   const { estimates } = mineView(credences, listed, atomsOf(worlds, listed)).assessment;
-  const p = Math.round((estimates?.[indexOf(listed, proposition)] ?? 0.5) * 100) / 100;
+  const p = nearestPercent(estimates?.[indexOf(listed, proposition)] ?? 0.5);
   return { lower: p, upper: p };
 }
 

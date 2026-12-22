@@ -1,5 +1,7 @@
 import React, { useState, useRef, useMemo } from "react";
 
+import { clamp } from "../utils";
+
 import "../styles/panel_styles.css";
 import "../styles/popup_styles.css";
 
@@ -21,7 +23,6 @@ function besideAnchor(anchor) {
   };
 }
 
-const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 
 // A floating window with tabs, like gwern.net's popups: drag it by its title bar (kept on screen, below the navbar),
 // resize it from its corner, close a tab or the whole window with ×.

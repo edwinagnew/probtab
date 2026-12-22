@@ -1,10 +1,10 @@
 // Colours mixed as the eye sees them: in OKLab (https://bottosson.github.io/posts/oklab/), where a ramp
 // from one colour to another changes evenly in lightness and hue.
 
+import { clamp } from "./utils";
+
 const toLinear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const fromLinear = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
-
-const clamp = (c) => Math.min(1, Math.max(0, c));
 
 const hexToRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 const rgbToHex = (rgb) => "#" + rgb.map((c) => Math.round(clamp(c) * 255).toString(16).padStart(2, "0")).join("");

@@ -13,7 +13,7 @@ import Tooltip from "react-bootstrap/Tooltip";
 
 import { RELATIONS, fitsInterval, movedCredence, asRange, asExact } from "../credences";
 import { useLandscape } from "../landscapes";
-import { AMBER, MINE, collapseOf, credenceIn, estimateSummary, indexOf, percent } from "../speculate";
+import { AMBER, MINE, collapseOf, credenceIn, estimateSummary, indexOf, nearestPercent, percent } from "../speculate";
 import { WarningBanner } from "./common";
 import { CredenceSlider, CredenceBoxes } from "./credenceInputs";
 import { RichText } from "./details";
@@ -87,7 +87,7 @@ function ReadOnlyCredence({ credence: { range, isGiven, estimate, sources }, sho
 // A row's bar and value as you have them, unset: its range, where clicking or dragging sets it (stopping
 // at the edge of the `interval` your other credences allow), with a faint handle at its max-entropy estimate
 function UnsetCredence({ label, credence: { range, estimate }, interval, setValue, showEstimate }) {
-  const p = Math.round((estimate ?? (range ? (range[0] + range[1]) / 2 : 0.5)) * 100) / 100;
+  const p = nearestPercent(estimate ?? (range ? (range[0] + range[1]) / 2 : 0.5));
   return (
     <>
       <CredenceSlider credence={{ lower: p, upper: p }} label={label} isUnset onMove={(_, moved) => setValue(movedCredence({ lower: p, upper: p }, "lower", moved, interval))}>

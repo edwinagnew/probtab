@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
 
+import { clamp } from "../utils";
+
 const MIN_SCALE = 0.2;
 const MAX_SCALE = 3;
 const STEP = 1.25; // per click of − or +
 const WHEEL_RATE = 0.002; // per pixel of a ctrl+wheel or pinch
 
-const clamp = (scale) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale));
+const clampScale = (scale) => clamp(scale, MIN_SCALE, MAX_SCALE);
 
 // an element's layout size (which transforms don't change), kept up to date
 function useSize(ref) {
@@ -26,7 +28,7 @@ function useWheelZoom(ref, fit, setZoom) {
     const zoom = (event) => {
       if (!event.ctrlKey && !event.metaKey) return;
       event.preventDefault();
-      setZoom((scale) => clamp((scale ?? fit) * Math.exp(-event.deltaY * WHEEL_RATE)));
+      setZoom((scale) => clampScale((scale ?? fit) * Math.exp(-event.deltaY * WHEEL_RATE)));
     };
     const element = ref.current;
     element.addEventListener("wheel", zoom, { passive: false });
@@ -36,9 +38,9 @@ function useWheelZoom(ref, fit, setZoom) {
 
 const ZoomControls = ({ scale, setZoom }) => (
   <div className="zoom-controls">
-    <button aria-label="Zoom out" title="Zoom out (or ctrl+wheel)" disabled={scale <= MIN_SCALE} onClick={() => setZoom(clamp(scale / STEP))}>−</button>
+    <button aria-label="Zoom out" title="Zoom out (or ctrl+wheel)" disabled={scale <= MIN_SCALE} onClick={() => setZoom(clampScale(scale / STEP))}>−</button>
     <button title="Fit to width" onClick={() => setZoom(null)}>{Math.round(scale * 100)}%</button>
-    <button aria-label="Zoom in" title="Zoom in (or ctrl+wheel)" disabled={scale >= MAX_SCALE} onClick={() => setZoom(clamp(scale * STEP))}>+</button>
+    <button aria-label="Zoom in" title="Zoom in (or ctrl+wheel)" disabled={scale >= MAX_SCALE} onClick={() => setZoom(clampScale(scale * STEP))}>+</button>
   </div>
 );
 

@@ -5,6 +5,9 @@ export const EDGE_COLOUR = "#000000";
 export const HYPOTHETICAL_INCLUSION_COLOUR = "#2f7d4a";
 export const HYPOTHETICAL_EXCLUSION_COLOUR = "#b23b3b";
 export const hypothesisColour = (kind) => (kind === EXCLUSION ? HYPOTHETICAL_EXCLUSION_COLOUR : HYPOTHETICAL_INCLUSION_COLOUR);
+
+// `value`, or the nearer of `low` and `high` (by default 0 and 1) if it's outside them
+export const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
 // the same colours for the stylesheets, as var(--inclusion) and var(--exclusion): set on Inspect's container (pages/index.js)
 export const COLOUR_PROPERTIES = { "--inclusion": HYPOTHETICAL_INCLUSION_COLOUR, "--exclusion": HYPOTHETICAL_EXCLUSION_COLOUR };
 

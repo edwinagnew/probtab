@@ -9,6 +9,7 @@
 
 import { INCLUSION, conflictsOf, parseRelation, reachability } from "./relations";
 import { solveLP } from "./simplex";
+import { clamp } from "./utils";
 
 // The inclusions among `pairs` that follow from `theory` (theoryOf in relations.js, or a landscape) and the
 // inclusions `assumed`, as a set of their inclusionIds, or null if they contradict what's known.
@@ -178,11 +179,9 @@ function objectiveRange(atoms, constraints, objective) {
   const max = solveLP(objective, linear);
   if (max.status !== "optimal") return null;
   const min = solveLP(objective.map((a) => -a), linear);
+  // rounding error can take a probability a hair outside [0, 1]
   return [clamp(-min.value), clamp(max.value)];
 }
-
-// rounding error can take a probability a hair outside [0, 1]
-const clamp = (p) => Math.min(1, Math.max(0, p));
 
 export const isCoherent = (atoms, constraints) => solveLP(atoms.map(() => 0), linearConstraints(atoms, constraints)).status === "optimal";
 
@@ -213,7 +212,6 @@ const RANGE_GAP = 0.01;
 // are incoherent anyway, so it isn't stopped) and, for a range, RANGE_GAP short of the other bound.
 export function movedCredence(credence, handle, value, interval) {
   const [min, max] = interval ?? [0, 1];
-  const clamp = (p, low, high) => Math.min(high, Math.max(low, p));
   if (credence.lower === credence.upper) {
     const p = clamp(value, min, max);
     return { lower: p, upper: p };
@@ -223,7 +221,7 @@ export function movedCredence(credence, handle, value, interval) {
 }
 
 // an exact credence widened to a range around it, ±`width`, within [0, 1]
-export const asRange = ({ lower, upper }, width = 0.1) => ({ lower: Math.max(0, lower - width), upper: Math.min(1, upper + width) });
+export const asRange = ({ lower, upper }, width = 0.1) => ({ lower: clamp(lower - width), upper: clamp(upper + width) });
 
 // a range narrowed to an exact credence: its midpoint, moved into `interval` if it's coherent elsewhere
 export const asExact = ({ lower, upper }, interval) => movedCredence({ lower: 0, upper: 0 }, "lower", (lower + upper) / 2, interval);

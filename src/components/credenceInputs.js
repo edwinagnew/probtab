@@ -3,6 +3,9 @@
 
 import React, { useRef, useState } from "react";
 
+import { nearestPercent } from "../speculate";
+import { clamp } from "../utils";
+
 const toPercent = (p) => Math.round(p * 1000) / 10;
 
 // the bounds a credence has handles for: one for an exact credence, the lower and upper for a range
@@ -11,7 +14,7 @@ const handlesOf = ({ lower, upper }) => (lower === upper ? [["lower", "Credence"
 // the probability at a pointer event's place along `bar`
 const pointerProbability = (event, bar) => {
   const { left, width } = bar.getBoundingClientRect();
-  return Math.min(1, Math.max(0, Math.round(((event.clientX - left) / width) * 100) / 100));
+  return clamp(nearestPercent((event.clientX - left) / width));
 };
 
 // Pointer handlers for a range's bar, between its handles' native inputs, which take only their thumbs:
