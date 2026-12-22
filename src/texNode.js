@@ -13,7 +13,7 @@ const plain = (tex) => tex.replace(/\\[A-Za-z]+|\\#/g, (command) => SYMBOLS[comm
 
 // Splits TeX into runs of text and their vertical shift (1 superscript, -1 subscript),
 // e.g. "P^{\#P}" -> [{text: "P", shift: 0}, {text: "#P", shift: 1}]
-export function texRuns(tex) {
+function texRuns(tex) {
   const runs = [];
   const pattern = /([_^])(?:\{([^}]*)\}|(\\[A-Za-z]+|\\#|.))|(\\[A-Za-z]+|\\#|[^_^\\])/g;
   for (const [, script, group, single, text] of tex.matchAll(pattern)) {

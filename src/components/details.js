@@ -241,7 +241,7 @@ function exclusionArgument({ source, paths, conditional }, texRelation) {
 
 // why an exclusion holds: assumed or known outright, or the exclusion it follows from
 // and the inclusions (or the conditional theorem) that take it there
-export const ExclusionDetails = ({ explanation }) => {
+const ExclusionDetails = ({ explanation }) => {
   const { texRelation } = useLandscape();
   if (!explanation.source) {
     return (

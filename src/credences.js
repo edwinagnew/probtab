@@ -137,7 +137,7 @@ const POLL_READINGS = {
 
 // The bounds an estimate (a poll or a market, see knowledge/credences.json) puts on Pr(proposition).
 // A market on "proved by T" bounds it: at least the price of proved true, at most one minus the price of proved false.
-export function estimateBounds({ poll, market }) {
+function estimateBounds({ poll, market }) {
   if (poll) return POLL_READINGS[poll.reading](poll.agree / poll.respondents);
   return [market.provedTrue, 1 - market.provedFalse];
 }
@@ -183,7 +183,7 @@ function objectiveRange(atoms, constraints, objective) {
   return [clamp(-min.value), clamp(max.value)];
 }
 
-export const isCoherent = (atoms, constraints) => solveLP(atoms.map(() => 0), linearConstraints(atoms, constraints)).status === "optimal";
+const isCoherent = (atoms, constraints) => solveLP(atoms.map(() => 0), linearConstraints(atoms, constraints)).status === "optimal";
 
 // The coherent range [min, max] of proposition `index` given the constraints on the others: the
 // values its own credence can take, or null if the others are incoherent by themselves.
@@ -194,11 +194,6 @@ export function coherentInterval(atoms, constraints, index) {
 
 const coherentIntervals = (atoms, constraints, propositionCount) =>
   [...new Array(propositionCount).keys()].map((index) => coherentInterval(atoms, constraints, index));
-
-// The coherent range of each of `propositionCount` propositions (see coherentInterval), or null if
-// the constraints are incoherent.
-export const coherentRanges = (atoms, constraints, propositionCount) =>
-  isCoherent(atoms, constraints) ? coherentIntervals(atoms, constraints, propositionCount) : null;
 
 // Whether a credence {lower, upper} is coherent with `interval`, its proposition's coherent range
 // given the other constraints: whether they overlap (for a range, Pr may be anywhere within it).

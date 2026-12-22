@@ -1,4 +1,4 @@
-// A small dense simplex solver for the linear programs on the Speculate page (see credences.js):
+// A small dense simplex solver for the credences' linear programs (see credences.js):
 // a few dozen variables and constraints, so a full tableau is fine. Two phases, with Bland's
 // rule so it can't cycle.
 

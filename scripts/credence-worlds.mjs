@@ -1,5 +1,5 @@
-// Writes knowledge/credence_worlds.json, the worlds over the Speculate page's default classes, so the
-// page needn't work them out: npm run credence-worlds. With --check (npm run check-credence-worlds), it
+// Writes knowledge/credence_worlds.json, the worlds over the credences' default classes, so Inspect
+// needn't work them out: npm run credence-worlds. With --check (npm run check-credence-worlds), it
 // writes nothing and fails if the file doesn't match the classes and relations it's worked out from.
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";

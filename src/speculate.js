@@ -66,7 +66,7 @@ export const AMBER = "#b07a2a";
 
 // An edge's colour, from red for classes surely different, through amber, to green for classes surely equal:
 // the conditional world's colours for exclusions and inclusions
-export const EQUALITY_RAMP = [HYPOTHETICAL_EXCLUSION_COLOUR, AMBER, HYPOTHETICAL_INCLUSION_COLOUR];
+const EQUALITY_RAMP = [HYPOTHETICAL_EXCLUSION_COLOUR, AMBER, HYPOTHETICAL_INCLUSION_COLOUR];
 export const equalityColour = (probability) => ramp(EQUALITY_RAMP, probability);
 
 // a probability to the nearest percent, as credences are set
