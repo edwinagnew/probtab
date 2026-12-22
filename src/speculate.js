@@ -2,7 +2,7 @@
 // statements listed and the inclusions drawn, and how an inclusion's edge is coloured from it.
 
 import { ramp } from "./colours";
-import { assess, atomsOf, boundsOn, presetConstraints, sameProposition } from "./credences";
+import { asProposition, assess, atomsOf, boundsOn, presetConstraints, sameProposition } from "./credences";
 import { HYPOTHETICAL_EXCLUSION_COLOUR, HYPOTHETICAL_INCLUSION_COLOUR } from "./utils";
 
 export const MINE = "mine";
@@ -10,7 +10,7 @@ export const MINE = "mine";
 // The proposition A = B for an edge A ⊆ B from graphEdges that may or may not be strict: null for an
 // equality, or an inclusion known to be strict, whose classes are known to be equal or not.
 export const collapseOf = ({ from, to, isEquality, strict }) =>
-  isEquality || strict ? null : { id: from + "=" + to, classes: [from, to], relation: "=" };
+  isEquality || strict ? null : asProposition({ classes: [from, to], relation: "=" });
 
 export const indexOf = (propositions, proposition) => propositions.findIndex((other) => sameProposition(other, proposition));
 

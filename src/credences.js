@@ -7,10 +7,8 @@
 // merged into an atom, and the linear programs that find the coherent range of each proposition
 // have one variable per atom.
 
-import { knownInclusions, knownExclusions, deriveInclusions, contradictions, failedInequalities, reachability } from "./relations";
+import { INCLUSION, knownInclusions, knownExclusions, deriveInclusions, contradictions, failedInequalities, reachability } from "./relations";
 import { solveLP } from "./simplex";
-
-const pairKey = (from, to) => from + "⊆" + to;
 
 // what's known in a landscape's `relations`, in the form relations.js works with
 const theoryOf = (relations) => ({
@@ -21,19 +19,19 @@ const theoryOf = (relations) => ({
 });
 
 // The inclusions among `pairs` that follow from `theory` and the inclusions `assumed`, as a set of
-// pair keys, or null if they contradict what's known.
+// their inclusionIds, or null if they contradict what's known.
 function closure(theory, pairs, assumed) {
   const hypotheses = assumed.map(({ from, to }) => ({ from, to }));
   const inclusions = deriveInclusions(theory.known, hypotheses, theory.conditionals);
   if (contradictions(inclusions, theory.separations).length > 0) return null;
   if (failedInequalities(inclusions, theory.inequalities).length > 0) return null;
   const holds = reachability(inclusions);
-  return new Set(pairs.filter(({ from, to }) => holds(from, to)).map(({ from, to }) => pairKey(from, to)));
+  return new Set(pairs.filter(({ from, to }) => holds(from, to)).map(({ from, to }) => inclusionId(from, to)));
 }
 
 const orderedPairs = (classNames) => classNames.flatMap((from) => classNames.filter((to) => to !== from).map((to) => ({ from, to })));
 
-// Every world over `classNames`, as the set of keys of its pairs with ⊆ (the others have ⊄).
+// Every world over `classNames`, as the set of inclusionIds of its pairs with ⊆ (the others have ⊄).
 // The theory is Horn (docs/speculate.md, §2), so the worlds are exactly the consistent sets of
 // inclusions closed under it, restricted to the classes. They're found by deciding the pairs in
 // turn: a pair the inclusions so far imply is ⊆; otherwise it's ⊄, or ⊆ if adding it (and
@@ -48,7 +46,7 @@ function enumerateWorlds(relations, classNames) {
       return;
     }
     const pair = pairs[index];
-    const key = pairKey(pair.from, pair.to);
+    const key = inclusionId(pair.from, pair.to);
     if (included.has(key)) {
       decide(index + 1, assumed, included, excluded);
       return;
@@ -79,20 +77,26 @@ export function worldsOver(relations, classNames) {
 // classes' ordered pairs (in orderedPairs' order) it has ⊆ for, to be stored or sent to a page. The
 // worlds are sorted, so the same worlds are encoded the same however they were found.
 export function encodeWorlds(worlds, classNames) {
-  const keys = orderedPairs(classNames).map(({ from, to }) => pairKey(from, to));
+  const keys = orderedPairs(classNames).map(({ from, to }) => inclusionId(from, to));
   return { classes: classNames, worlds: worlds.map((world) => keys.map((key) => (world.has(key) ? "1" : "0")).join("")).sort() };
 }
 
 // encodeWorlds' {classes, worlds}, back as worlds
 export function decodeWorlds({ classes, worlds }) {
-  const keys = orderedPairs(classes).map(({ from, to }) => pairKey(from, to));
+  const keys = orderedPairs(classes).map(({ from, to }) => inclusionId(from, to));
   return worlds.map((bits) => new Set(keys.filter((_, i) => bits[i] === "1")));
 }
 
 // A proposition relates two classes: {id, classes: [A, B], relation: "=" | "⊆"}, its id "A=B" or "A⊆B".
-export const RELATIONS = ["=", "⊆"];
+export const RELATIONS = ["=", INCLUSION];
 
 export const propositionId = ({ classes: [a, b], relation }) => a + relation + b;
+
+// a statement ({classes, relation}) as a proposition, with its id
+export const asProposition = (statement) => ({ id: propositionId(statement), ...statement });
+
+// the id of the proposition from ⊆ to, e.g. "P⊆NP"
+const inclusionId = (from, to) => propositionId({ classes: [from, to], relation: INCLUSION });
 
 // whether two propositions say the same (A = B says what B = A does)
 export const sameProposition = (a, b) =>
@@ -120,7 +124,7 @@ export function shownPropositions(curated, classNames, addedIds) {
 // the inclusions a proposition ({classes: [A, B], relation: "=" | "⊆"}) consists of
 const inclusionsOf = ({ classes: [a, b], relation }) => (relation === "=" ? [[a, b], [b, a]] : [[a, b]]);
 
-const holdsIn = (world, proposition) => inclusionsOf(proposition).every(([from, to]) => world.has(pairKey(from, to)));
+const holdsIn = (world, proposition) => inclusionsOf(proposition).every(([from, to]) => world.has(inclusionId(from, to)));
 
 // The atoms of `worlds` for `propositions`: [{truths, worlds}], each a pattern of truth values
 // (one per proposition) that some world has, with how many worlds have it.

@@ -5,7 +5,7 @@
 import { useMemo, useState } from "react";
 
 import credenceData from "../knowledge/credences.json";
-import { atomsOf, propositionId, propositionOf, shownPropositions } from "./credences";
+import { asProposition, atomsOf, propositionOf, shownPropositions } from "./credences";
 import { graphEdges } from "./graphEdges";
 import { useLandscape } from "./landscapes";
 import { MINE, credencesFrom, edgeStyles, mineView, presetView, startingCredence, withCollapses } from "./speculate";
@@ -77,7 +77,7 @@ export function useSpeculation(classes, isApplied) {
     setCredence,
     startFrom: (preset) => setCredences(preset ? credencesFrom(preset, propositions) : {}),
     addStatement: (statement) => {
-      const proposition = { ...statement, id: propositionId(statement) };
+      const proposition = asProposition(statement);
       setCredence(proposition, startingCredence(credences, propositions, worlds, proposition));
     },
     withMaxEntropy,
