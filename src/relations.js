@@ -55,7 +55,8 @@ export function knownExclusions({ inclusions, exclusions = [] }) {
   return [...fromStrictInclusions, ...exclusions];
 }
 
-const pairKey = ({ from, to }) => JSON.stringify([from, to]);
+// an id for the ordered pair of classes from, to (such as an edge), unambiguous whatever characters the names contain
+export const edgeId = (from, to) => JSON.stringify([from, to]);
 
 // All exclusions that follow from `exclusions`, given that `inclusions` hold, by two rules:
 // - widening: if X ⊄ Y, X ⊆ X' and Y' ⊆ Y, then X' ⊄ Y' (marked `widens`: X ⊄ Y);
@@ -71,8 +72,9 @@ export function deriveExclusions(inclusions, exclusions, conditionals) {
   const found = new Map();
   const queue = [];
   const add = (exclusion) => {
-    if (found.has(pairKey(exclusion))) return;
-    found.set(pairKey(exclusion), exclusion);
+    const id = edgeId(exclusion.from, exclusion.to);
+    if (found.has(id)) return;
+    found.set(id, exclusion);
     queue.push(exclusion);
   };
 
@@ -101,7 +103,7 @@ export function deriveExclusions(inclusions, exclusions, conditionals) {
 export function contradictions(inclusions, exclusions) {
   const holds = reachability(inclusions);
   const failed = exclusions.filter(({ from, to }) => holds(from, to));
-  return failed.filter((exclusion, i) => failed.findIndex((other) => pairKey(other) === pairKey(exclusion)) === i);
+  return failed.filter((exclusion, i) => failed.findIndex((other) => other.from === exclusion.from && other.to === exclusion.to) === i);
 }
 
 // The `inequalities` A ≠ B for which A ⊆ B and B ⊆ A both hold

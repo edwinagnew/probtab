@@ -1,4 +1,4 @@
-import { reachability, groupMutualInclusions, cheapestPath, explainExclusion, isHypotheticalStep } from "./relations";
+import { edgeId, reachability, groupMutualInclusions, cheapestPath, explainExclusion, isHypotheticalStep } from "./relations";
 
 // The edges to draw between the ticked classes, given every inclusion that
 // holds. Ticked classes that are equal are chained with "=" edges. Between
@@ -91,8 +91,6 @@ export function separationEdges(classNames, tickedClasses, inclusions, exclusion
     .map((explanation) => ({ id: separationId(explanation.from, explanation.to), from: explanation.from, to: explanation.to, isExclusion: true, explanation }));
 }
 
-// an id for the edge from one class to another, unambiguous whatever characters the names contain
-export const edgeId = (from, to) => JSON.stringify([from, to]);
 const separationId = (from, to) => "⊄" + edgeId(from, to);
 
 // Layout levels: every class sits above the classes drawn as included in it,

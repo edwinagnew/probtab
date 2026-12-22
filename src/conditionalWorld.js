@@ -4,8 +4,7 @@
 import { useMemo, useState } from "react";
 
 import { useLandscape } from "./landscapes";
-import { INCLUSION, EXCLUSION, assumed, deriveInclusions, deriveExclusions, contradictions, failedInequalities } from "./relations";
-import { edgeId } from "./graphEdges";
+import { INCLUSION, EXCLUSION, assumed, edgeId, deriveInclusions, deriveExclusions, contradictions, failedInequalities } from "./relations";
 import { hypothesisColour } from "./utils";
 import { useUrlParam, hypothesesParam } from "./urlState";
 

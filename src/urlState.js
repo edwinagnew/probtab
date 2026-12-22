@@ -3,7 +3,7 @@
 
 import { useEffect, useRef } from "react";
 
-import { INCLUSION, EXCLUSION } from "./relations";
+import { INCLUSION, EXCLUSION, edgeId } from "./relations";
 
 const SEPARATOR = ",";
 
@@ -39,7 +39,7 @@ export const flagParam = {
 // hypotheses as e.g. "NP⊆P,P⊄NC", at most one for each ordered pair of classes among `classNames`
 export const hypothesesParam = (classNames) => ({
   format: (hypotheses) => hypotheses.map(({ from, kind, to }) => from + kind + to).join(SEPARATOR),
-  parse: (param) => unique(param.split(SEPARATOR).map((text) => parseHypothesis(text, classNames)).filter(Boolean), ({ from, to }) => JSON.stringify([from, to])),
+  parse: (param) => unique(param.split(SEPARATOR).map((text) => parseHypothesis(text, classNames)).filter(Boolean), ({ from, to }) => edgeId(from, to)),
 });
 
 // e.g. "NP⊆P" -> {from: "NP", kind: "⊆", to: "P"}; null unless it relates two different classes among `classNames`
