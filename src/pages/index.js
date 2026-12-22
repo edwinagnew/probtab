@@ -26,7 +26,7 @@ import { ModeSwitch } from "../components/modeSwitch";
 import { PresetsComp } from "../components/presets";
 import { WorldPanel } from "../components/worldPanel";
 import { useUrlParam, dropUrlParams, classesParam, landscapeParam } from "../urlState";
-import { recentreOnceSlid } from "../utils";
+import { COLOUR_PROPERTIES, recentreOnceSlid } from "../utils";
 
 // whether `value` has ever been true
 function useHasBeenTrue(value) {
@@ -81,7 +81,7 @@ const Inspect = ({ onChooseLandscape }) => {
   return (
       <main>
 
-        <div className={"everything-container" + (mode !== KNOWN ? " world-open" : "") + (mode === CREDENCES ? " credences-open" : "")}>
+        <div className={"everything-container" + (mode !== KNOWN ? " world-open" : "") + (mode === CREDENCES ? " credences-open" : "")} style={COLOUR_PROPERTIES}>
           <NavComp/>
 
           {hasOpenedWorld && (

@@ -8,7 +8,7 @@ import { MINE, equalityColour, givenIndexes } from "../speculate";
 import { ModePanel, SegmentedControl } from "./common";
 import { CredenceList, StatementForm } from "./credenceViews";
 
-import "../styles/speculate_styles.css";
+import "../styles/credences_styles.css";
 
 const NOTE_URL = "https://github.com/edwinagnew/probtab/blob/cleanup/docs/speculate.md";
 

@@ -1,3 +1,8 @@
+/* the navbar's height (mainNav.js), which popup.js reads too */
+:root {
+  --navbar-height: 56px;
+}
+
 .panel-container {
   height: 100%;
   width: 100%;
@@ -37,26 +42,6 @@ div.vis-tooltip {
   background-color: rgba(215, 209, 209, 0.823) !important;
   padding: 2px 10px !important;
   border-radius: 3px !important;
-}
-
-/* buttons just after a class mentioned in a description: add it to the graph (⊕) or open it (↗) */
-.mention-button {
-    border: none;
-    background: none;
-    padding: 0 1px;
-    margin-left: 1px;
-    font-size: 0.85em;
-    line-height: 1;
-    vertical-align: super;
-    color: #000000;
-}
-
-.mention-button.drawn {
-    color: #888888;
-}
-
-.mention-button:hover {
-    color: #e8590c;
 }
 
 /* zoomed-in view of a class (components/classZoom.js): its problems as a Venn diagram */
@@ -331,7 +316,7 @@ div.vis-tooltip {
   color: #6b1f1f;
   background-color: #fbeeee;
   border: 1px solid #e2b4b4;
-  border-left: 4px solid #b23b3b; /* HYPOTHETICAL_EXCLUSION_COLOUR (utils.js) */
+  border-left: 4px solid var(--exclusion);
   border-radius: 4px;
 }
 

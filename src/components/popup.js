@@ -1,10 +1,13 @@
 import React, { useState, useRef, useMemo } from "react";
 
+import "../styles/panel_styles.css";
 import "../styles/popup_styles.css";
 
 const SIZE = { width: 560, height: 520 };
 const GAP = 24; // between a popup and the point it opened from
-const TOP = 56; // the navbar's height (--navbar-height, world_styles.css): popups stay below it, clear of Close all
+
+// the navbar's height (--navbar-height, panel_styles.css): popups stay below it, clear of Close all
+const navbarHeight = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--navbar-height"));
 
 // top-left corner for a popup opening beside `anchor` (a point on screen), kept on screen below the navbar
 function besideAnchor(anchor) {
@@ -14,7 +17,7 @@ function besideAnchor(anchor) {
   const x = fits(right) || !fits(left) ? right : left;
   return {
     x: Math.max(0, Math.min(x, window.innerWidth - SIZE.width)),
-    y: Math.max(TOP, Math.min(anchor.y - SIZE.height / 3, window.innerHeight - SIZE.height)),
+    y: Math.max(navbarHeight(), Math.min(anchor.y - SIZE.height / 3, window.innerHeight - SIZE.height)),
   };
 }
 
@@ -37,7 +40,7 @@ export const Popup = ({ tabs, active, anchor, zIndex, onSelectTab, onCloseTab, o
     const title = event.currentTarget;
     setPosition({
       x: clamp(event.clientX - dragOffset.current.x, 0, window.innerWidth - title.parentElement.offsetWidth),
-      y: clamp(event.clientY - dragOffset.current.y, TOP, window.innerHeight - title.offsetHeight),
+      y: clamp(event.clientY - dragOffset.current.y, navbarHeight(), window.innerHeight - title.offsetHeight),
     });
   };
 

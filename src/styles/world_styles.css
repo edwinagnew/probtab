@@ -3,7 +3,6 @@
    main graph, narrowed to show what follows. Read left to right, "Hypotheses ⊢ Implications". */
 
 .everything-container {
-  --navbar-height: 56px;
   --controls-width: 256px; /* the class list and presets (form_styles.css), with their margins */
   --implications-left: calc(var(--controls-width) + (100% - var(--controls-width)) / 2);
 }
@@ -71,7 +70,7 @@
 .inspect-controls {
   position: absolute;
   z-index: 2;
-  top: 56px; /* under the navbar */
+  top: var(--navbar-height);
   bottom: 0;
   left: 0;
   width: var(--controls-width);
@@ -187,17 +186,17 @@
   gap: 4px 10px;
 }
 
-/* in a muted form of the exclusions' red (HYPOTHETICAL_EXCLUSION_COLOUR, utils.js) */
+/* in a muted form of the exclusions' red: tints of --exclusion, and its RGB for the focus ring */
 .world-clear.btn {
-  --bs-btn-color: #b23b3b;
+  --bs-btn-color: var(--exclusion);
   --bs-btn-border-color: #d9a3a3;
   --bs-btn-bg: #FFFFFF;
   --bs-btn-hover-color: #9a2f2f;
   --bs-btn-hover-bg: #fbeeee;
-  --bs-btn-hover-border-color: #b23b3b;
+  --bs-btn-hover-border-color: var(--exclusion);
   --bs-btn-active-color: #9a2f2f;
   --bs-btn-active-bg: #f5dcdc;
-  --bs-btn-active-border-color: #b23b3b;
+  --bs-btn-active-border-color: var(--exclusion);
   --bs-btn-focus-shadow-rgb: 178, 59, 59;
 }
 

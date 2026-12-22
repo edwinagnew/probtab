@@ -27,17 +27,17 @@
 }
 
 .hypothesis-tools .btn-check:checked + .hypothesis-tool-inclusion {
-  background-color: #2f7d4a; /* HYPOTHETICAL_INCLUSION_COLOUR (utils.js) */
-  border-color: #2f7d4a;
+  background-color: var(--inclusion);
+  border-color: var(--inclusion);
 }
 
 .hypothesis-tools .btn-check:checked + .hypothesis-tool-exclusion {
-  background-color: #b23b3b; /* HYPOTHETICAL_EXCLUSION_COLOUR (utils.js) */
-  border-color: #b23b3b;
+  background-color: var(--exclusion);
+  border-color: var(--exclusion);
 }
 
 /* removing a hypothesis: a × over the middle of a drawn arrow under the pointer (components/hypothesisRemover.js);
-   grey, turning HYPOTHETICAL_EXCLUSION_COLOUR (utils.js) on hover */
+   grey, turning the exclusions' red on hover */
 .hypothesis-remover {
   position: absolute;
   width: 18px;
@@ -55,8 +55,8 @@
 
 .hypothesis-remover:hover {
   color: #FFFFFF;
-  background-color: #b23b3b;
-  border-color: #b23b3b;
+  background-color: var(--exclusion);
+  border-color: var(--exclusion);
 }
 
 /* "⊢" on the line between hypotheses and their implications: the one entails the other */

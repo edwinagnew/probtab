@@ -18,7 +18,7 @@ import { WarningBanner } from "./common";
 import { CredenceSlider, CredenceBoxes } from "./credenceInputs";
 import { RichText } from "./details";
 
-import "../styles/speculate_styles.css";
+import "../styles/credences_styles.css";
 
 // a proposition in the landscape's TeX, with `before` and `after` it (as in Pr(A = B))
 const PropositionTex = ({ proposition, before = "", after = "" }) => (
