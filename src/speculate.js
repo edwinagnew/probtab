@@ -3,7 +3,7 @@
 
 import { ramp } from "./colours";
 import { asProposition, assess, atomsOf, boundsOn, presetConstraints, sameProposition } from "./credences";
-import { HYPOTHETICAL_EXCLUSION_COLOUR, HYPOTHETICAL_INCLUSION_COLOUR } from "./utils";
+import { EDGE_COLOUR, LIKELY_DIFFERENT_COLOUR, LIKELY_EQUAL_COLOUR } from "./utils";
 
 export const MINE = "mine";
 
@@ -61,12 +61,12 @@ export function credenceIn(view, index) {
   };
 }
 
-// the colour of an even chance, and of max-entropy estimates
+// the colour of max-entropy estimates
 export const AMBER = "#b07a2a";
 
-// An edge's colour, from red for classes surely different, through amber, to green for classes surely equal:
-// the conditional world's colours for exclusions and inclusions
-const EQUALITY_RAMP = [HYPOTHETICAL_EXCLUSION_COLOUR, AMBER, HYPOTHETICAL_INCLUSION_COLOUR];
+// An edge's colour, from red for classes surely different, through an ordinary edge's black for an even chance,
+// to green for classes surely equal
+const EQUALITY_RAMP = [LIKELY_DIFFERENT_COLOUR, EDGE_COLOUR, LIKELY_EQUAL_COLOUR];
 export const equalityColour = (probability) => ramp(EQUALITY_RAMP, probability);
 
 // a probability to the nearest percent, as credences are set
