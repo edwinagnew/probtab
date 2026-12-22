@@ -12,6 +12,7 @@ import OverlayTrigger from "react-bootstrap/OverlayTrigger";
 import Tooltip from "react-bootstrap/Tooltip";
 
 import { RELATIONS, fitsInterval, movedCredence, asRange, asExact } from "../credences";
+import { useLandscape } from "../landscapes";
 import { AMBER, MINE, collapseOf, credenceIn, estimateSummary, indexOf, percent } from "../speculate";
 import { WarningBanner } from "./common";
 import { CredenceSlider, CredenceBoxes } from "./credenceInputs";
@@ -19,7 +20,10 @@ import { RichText } from "./details";
 
 import "../styles/speculate_styles.css";
 
-const Tex = ({ tex }) => <InlineTex texContent={"$$" + tex + "$$"} />;
+// a proposition in the landscape's TeX, with `before` and `after` it (as in Pr(A = B))
+const PropositionTex = ({ proposition, before = "", after = "" }) => (
+  <InlineTex texContent={"$$" + before + useLandscape().texProposition(proposition) + after + "$$"} />
+);
 
 // the max-entropy estimates' colour, for the lists' styles
 const LIST_STYLE = { "--amber": AMBER };
@@ -146,12 +150,12 @@ const CredenceRow = ({ name, view, index, proposition, mine, showEstimate, class
 const mineControls = (mine, proposition) => ({ value: mine.credences[proposition.id], setValue: (value) => mine.setCredence(proposition, value) });
 
 // The `indexes`th of the `propositions` `view` is of, as it has them, yours (`mine`) editable
-export const CredenceList = ({ propositions, indexes, view, texOf, mine, showEstimate }) => (
+export const CredenceList = ({ propositions, indexes, view, mine, showEstimate }) => (
   <ul className="credence-list" style={LIST_STYLE}>
     {indexes.map((index) => (
       <CredenceRow
         key={propositions[index].id}
-        name={<Tex tex={texOf(propositions[index])} />}
+        name={<PropositionTex proposition={propositions[index]} />}
         view={view}
         index={index}
         proposition={propositions[index]}
@@ -174,9 +178,9 @@ const SourceLinks = ({ sources }) => (
 // An edge's popup section: what each of `views` (null while they're worked out) says about proposition
 // `index` of `propositions` (that the edge's classes are equal), with the max-entropy estimate and each
 // value's sources, yours (`mine`) editable while it's the view shown.
-const EdgeCredences = ({ index, propositions, views, shownView, texOf, mine }) => (
+const EdgeCredences = ({ index, propositions, views, shownView, mine }) => (
   <section className="edge-credences">
-    <h6 className="problem-heading">Credence in <Tex tex={texOf(propositions[index])} /></h6>
+    <h6 className="problem-heading">Credence in <PropositionTex proposition={propositions[index]} /></h6>
     {views ? (
       <ul className="credence-list" style={LIST_STYLE}>
         {views.map((view) => {
@@ -205,25 +209,25 @@ const EdgeCredences = ({ index, propositions, views, shownView, texOf, mine }) =
 
 // An edge's popup section, for ClassGraphComp's edgeSection: what `speculation`'s views (useSpeculation)
 // say about its classes being equal, unless they're known to be or not
-export const edgeCredences = (speculation, texOf) => (edge) => {
+export const edgeCredences = (speculation) => (edge) => {
   const collapse = collapseOf(edge);
   const { propositions, views, view } = speculation;
-  return collapse && <EdgeCredences index={indexOf(propositions, collapse)} propositions={propositions} views={views} shownView={view} texOf={texOf} mine={speculation} />;
+  return collapse && <EdgeCredences index={indexOf(propositions, collapse)} propositions={propositions} views={views} shownView={view} mine={speculation} />;
 };
 
 // "⚠ Incoherent: …", opening to the credences in `view` (yours) that conflict, and what implies what among them
-export function IncoherenceWarning({ view, propositions, texOf }) {
+export function IncoherenceWarning({ view, propositions }) {
   const { conflict, implications } = view.assessment;
   return (
     <WarningBanner title={`Incoherent: ${conflict.length} of your credences can't all hold`}>
       {conflict.map(({ proposition, lower, upper }) => (
         <div key={proposition}>
-          <Tex tex={"\\Pr(" + texOf(propositions[proposition]) + ")"} /> {isPoint([lower, upper]) ? "= " : ""}{boundsText([lower, upper])}
+          <PropositionTex proposition={propositions[proposition]} before={"\\Pr("} after=")" /> {isPoint([lower, upper]) ? "= " : ""}{boundsText([lower, upper])}
         </div>
       ))}
       {implications.map(([a, b]) => (
         <div key={a + "-" + b}>
-          <Tex tex={texOf(propositions[a])} /> implies <Tex tex={texOf(propositions[b])} />, so it can't be more probable.
+          <PropositionTex proposition={propositions[a]} /> implies <PropositionTex proposition={propositions[b]} />, so it can't be more probable.
         </div>
       ))}
     </WarningBanner>

@@ -45,7 +45,7 @@ export const SET_TERMS = {
 // (as knowledge/credences.json has them), if there are any:
 //   terms, comp_dict, classNames, known, knownSeparations (the exclusions known, from strict inclusions or outright), separations (every
 //   exclusion that follows from what is known), inequalities (A ≠ B, where neither A ⊆ B nor B ⊆ A is known), conditionals, problems,
-//   presets, defaultClasses, credences (null if there are none), and lookups: texName, texClass, texTerms, texRelation, problemNamed, problemFacts, splitAtMentions, matchesSearch
+//   presets, defaultClasses, credences (null if there are none), and lookups: texName, texClass, texTerms, texRelation, texProposition, problemNamed, problemFacts, splitAtMentions, matchesSearch
 export function makeLandscape({ id, name, data, presets, terms = SET_TERMS, credences = null }) {
   const comp_dict = classDict(data.classes);
   const { problems, relations } = data;
@@ -78,6 +78,7 @@ export function makeLandscape({ id, name, data, presets, terms = SET_TERMS, cred
 //   texClass("NP") -> "$$\mathsf{NP}$$"
 //   texTerms("P", "NP") -> "\mathsf{P} \subseteq \mathsf{NP}"; a third argument, the relation, is ⊆ (the default), ⊄, ⊊, = or ≠
 //   texRelation("P", "NP") -> "$$\mathsf{P} \subseteq \mathsf{NP}$$", taking the same arguments
+//   texProposition({classes: ["P", "NP"], relation: "="}) -> "\mathsf{P} = \mathsf{NP}", as texTerms has it
 function texWriters(texName, texRelations) {
   const texTerms = (from, to, relation = INCLUSION) => texName(from) + " " + texRelations[relation] + " " + texName(to);
   return {
@@ -85,6 +86,7 @@ function texWriters(texName, texRelations) {
     texClass: (name) => "$$" + texName(name) + "$$",
     texTerms,
     texRelation: (from, to, relation) => "$$" + texTerms(from, to, relation) + "$$",
+    texProposition: ({ classes: [a, b], relation }) => texTerms(a, b, relation),
   };
 }
 

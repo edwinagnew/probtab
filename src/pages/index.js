@@ -63,7 +63,7 @@ const Inspect = ({ onChooseLandscape }) => {
   const graphRef = useRef();
   const hypothesisGraphRef = useRef();
   const landscape = useLandscape();
-  const { classNames, defaultClasses, texTerms } = landscape;
+  const { classNames, defaultClasses } = landscape;
   const isAvailable = (mode) => mode !== CREDENCES || landscape.credences !== null;
 
   const [layoutKey, setLayoutKey] = useState(0);
@@ -75,7 +75,6 @@ const Inspect = ({ onChooseLandscape }) => {
   const speculation = useSpeculation(tickedNodes, graph.edges, mode === CREDENCES);
   const hasOpenedWorld = useHasBeenTrue(mode === WORLD);
   const hasOpenedCredences = useHasBeenTrue(mode === CREDENCES);
-  const texOf = ({ classes: [a, b], relation }) => texTerms(a, b, relation);
   const showsCredences = mode === CREDENCES && !speculation.tooMany;
   const close = () => setMode(KNOWN);
 
@@ -90,7 +89,7 @@ const Inspect = ({ onChooseLandscape }) => {
               isOpen={mode === WORLD} onClose={close}/>
           )}
           {hasOpenedCredences && (
-            <CredencePanel speculation={speculation} classes={tickedNodes} texOf={texOf} isOpen={mode === CREDENCES} onClose={close}/>
+            <CredencePanel speculation={speculation} classes={tickedNodes} isOpen={mode === CREDENCES} onClose={close}/>
           )}
           <div className={"turnstile world-turnstile" + (mode === WORLD ? " is-shown" : "")} aria-hidden="true">⊢</div>
 
@@ -105,13 +104,13 @@ const Inspect = ({ onChooseLandscape }) => {
                 <div className="world-contradictions">
                   {mode === WORLD && <ContradictionWarnings contradictions={world.contradictions} inclusions={world.inclusions}/>}
                   {showsCredences && speculation.shown?.id === MINE && speculation.shown.assessment.conflict && (
-                    <IncoherenceWarning view={speculation.shown} propositions={speculation.propositions} texOf={texOf}/>
+                    <IncoherenceWarning view={speculation.shown} propositions={speculation.propositions}/>
                   )}
                 </div>
               )}
               <ClassGraphComp tickedNodes={tickedNodes} onTick={changeTicked} {...graph}
                 graphRef={graphRef} layoutKey={layoutKey}
-                edgeStyle={speculation.edgeStyle} edgeSection={showsCredences ? edgeCredences(speculation, texOf) : undefined}/>
+                edgeStyle={speculation.edgeStyle} edgeSection={showsCredences ? edgeCredences(speculation) : undefined}/>
             </div>
           </div>
 

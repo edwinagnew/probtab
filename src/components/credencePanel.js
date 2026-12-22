@@ -41,14 +41,14 @@ const StartFrom = ({ presets, onStart }) => (
 );
 
 // The statements the view shown gives credences in, yours editable, and in yours, the tools to add more
-function CredenceBody({ speculation: s, classes, texOf }) {
+function CredenceBody({ speculation: s, classes }) {
   if (s.tooMany) return <p className="credence-note">Credences work with up to {s.maxClasses} classes: untick {s.tooMany}</p>;
   if (!s.shown) return <p className="credence-note">Working out the worlds of {classes.length} classes…</p>;
   const indexes = givenIndexes(s.shown, s.propositions);
   return (
     <>
       {indexes.length > 0 ? (
-        <CredenceList propositions={s.propositions} indexes={indexes} view={s.shown} texOf={texOf} mine={s} showEstimate={s.withMaxEntropy} />
+        <CredenceList propositions={s.propositions} indexes={indexes} view={s.shown} mine={s} showEstimate={s.withMaxEntropy} />
       ) : (
         s.view === MINE && <p className="credence-note">Click an edge to set your credence</p>
       )}
@@ -64,8 +64,8 @@ function CredenceBody({ speculation: s, classes, texOf }) {
 
 // The credences' panel, sliding in at the left of Inspect in its credences mode, as the conditional
 // world's does: the view the graph is drawn in, and the statements that view gives credences in.
-// `speculation` is from useSpeculation, on `classes`; texOf(proposition) is a proposition's TeX.
-export const CredencePanel = ({ speculation: s, classes, texOf, isOpen, onClose }) => (
+// `speculation` is from useSpeculation, on `classes`.
+export const CredencePanel = ({ speculation: s, classes, isOpen, onClose }) => (
   <ModePanel label="Credences" className="credence-panel" isOpen={isOpen} onClose={onClose} closeLabel="Close the credences"
     title={<ViewToggle views={s.viewChoices} view={s.view} onChange={s.setView} />}
     subtitle={<>
@@ -76,7 +76,7 @@ export const CredencePanel = ({ speculation: s, classes, texOf, isOpen, onClose 
     </>}>
 
     <div className="credence-body">
-      <CredenceBody speculation={s} classes={classes} texOf={texOf} />
+      <CredenceBody speculation={s} classes={classes} />
     </div>
 
     <footer className="credence-footer">
