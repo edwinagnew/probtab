@@ -102,3 +102,10 @@
         right: 80px;
     }
 }
+
+/* the folded "Why A ⊆ B" under an edge's credences: neutral when open, as it's secondary */
+.why-fold .accordion-button:not(.collapsed) {
+  color: inherit;
+  background-color: #f6f6f6;
+  box-shadow: none;
+}

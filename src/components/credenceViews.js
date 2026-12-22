@@ -180,7 +180,7 @@ const SourceLinks = ({ sources }) => (
 // value's sources, yours (`mine`) editable while it's the view shown.
 const EdgeCredences = ({ index, propositions, views, shownView, mine }) => (
   <section className="edge-credences">
-    <h6 className="problem-heading"><PropositionTex proposition={propositions[index]} before={"\\Pr("} after=")" /></h6>
+    <h6 className="problem-heading"><PropositionTex proposition={propositions[index]} before={"\\mathsf{Pr}("} after=")" /></h6>
     {views ? (
       <ul className="credence-list" style={LIST_STYLE}>
         {views.map((view) => {
@@ -222,7 +222,7 @@ export function IncoherenceWarning({ view, propositions }) {
     <WarningBanner title={`Incoherent: ${conflict.length} of your credences can't all hold`}>
       {conflict.map(({ proposition, lower, upper }) => (
         <div key={proposition}>
-          <PropositionTex proposition={propositions[proposition]} before={"\\Pr("} after=")" /> {isPoint([lower, upper]) ? "= " : ""}{boundsText([lower, upper])}
+          <PropositionTex proposition={propositions[proposition]} before={"\\mathsf{Pr}("} after=")" /> {isPoint([lower, upper]) ? "= " : ""}{boundsText([lower, upper])}
         </div>
       ))}
       {implications.map(([a, b]) => (

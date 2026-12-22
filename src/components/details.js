@@ -292,7 +292,7 @@ const StrictNote = ({ explanation }) => {
 
 // EdgeDetails folded away under "Why" and the edge's `title`, for a popup that leads with something else
 export const FoldedEdgeDetails = ({ edge, title }) => (
-  <Accordion>
+  <Accordion className="why-fold">
     <Accordion.Item eventKey="why">
       <Accordion.Header>Why&nbsp;{title}</Accordion.Header>
       <Accordion.Body><EdgeDetails edge={edge} /></Accordion.Body>
