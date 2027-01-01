@@ -3,57 +3,57 @@
     [
         {
             "name": "P", "shortDescription":"Polynomial time", "family":"Time",
-            "informalDefinition":"Easy Peasy", 
+            "informalDefinition":"Problems a computer can solve quickly, in time polynomial in the input size — like sorting a list or finding a shortest route on a map.", 
             "formalDefinition":"The class of decision problems solved by a polynomial time Turing machine.", 
             "extraInfos": [
                 "The most fundamental complexity class. The home of tractable algorithms.", 
                 "Considered to capture the notion of efficient deterministic computation.",
-                "Even though a complexity of $$O(n^{1000})$$ appears untractable, once a problem is in P it is often the case that the constant factors can be trimmed down."],
-             "includes":["LP", "SORTED", "PRIME"]
+                "Even though a complexity of $$O(n^{1000})$$ appears intractable, once a problem is in P it is often the case that the constant factors can be trimmed down.",
+                "In late 2026 new algorithms refuted three standard fine-grained hypotheses: 3SUM in $$O(n^{1.9992})$$ and APSP in $$O(n^{2.9995})$$ time ([J. Alman and V. Vassilevska Williams, 2026](https://arxiv.org/abs/2610.06783); [Lean](https://github.com/anthropics/formal-math/tree/main/3sum-apsp)), and k-SAT in time $$2^{o(n)}$$, refuting the Exponential Time Hypothesis ([Anthropic](https://github.com/anthropics/formal-math/tree/main/eth); [OpenAI](https://github.com/openai/math/tree/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026)). All were found with AI and checked in Lean, and none is refereed yet; OpenAI's ETH proof is being examined by Russell Impagliazzo, Mohan Paturi and Ryan Williams ([Fortnow 2026](https://blog.computationalcomplexity.org/2026/10/the-exponential-time-refutation.html))."]
         },  
         
         {
             "name": "PSPACE", "shortDescription":"Polynomial space",  "family":"Space",
+            "informalDefinition":"Problems solvable with polynomial memory, however long it takes",
             "formalDefinition":"The class of decision problems solved by a Turing machine using polynomial space.",
             "extraInfos":[
                 "Contains the generalisations of many familiar games. Intuitively, this is because one can simulate all possible branches of a game in polynomial space.",
                 "Goes well beyond the reach of efficient computation.",
-                "Clearly $$P \\subseteq PSPACE$$. Intuively, space is more powerful than time because space can be re-used so one expects $$P \\neq PSPACE$$. This remains unproven and is perhaps the most glaring sign of complexity theory's immaturity.",
-                "By an important result called Savitch's theorem, $$PSPACE = NSPACE$$ so non-determinism does not improve the capabilities of space.",
-                "Equals IP - the class of interactive proofs!"
-            ],
-            "includes":["QBF (complete)"]
+                "Clearly $$P \\subseteq PSPACE$$. Intuitively, space is more powerful than time because space can be re-used so one expects $$P \\neq PSPACE$$. This remains unproven and is perhaps the most glaring sign of complexity theory's immaturity.",
+                "By an important result called Savitch's theorem, $$PSPACE = NPSPACE$$ so non-determinism does not improve the capabilities of space.",
+                "Equals IP - the class of interactive proofs!",
+                "Predicting the three-body problem, even approximately, is PSPACE-hard ([I. Doron-Arad and E. Mossel, The Three-Body Problem is Computationally Hard, 2026](https://arxiv.org/abs/2612.22767); found with AI, verified in Lean, not yet refereed). It isn't known to be in PSPACE, so it isn't drawn as PSPACE-complete."
+            ]
         },
 
         {
             "name": "NP", "shortDescription":"Non-deterministic polynomial time",  "family":"Alternation",
-            "informalDefinition":"Efficiently verifiable problems", 
+            "informalDefinition":"Problems where a yes-answer has a short proof you could check quickly — like a filled-in Sudoku.", 
             "formalDefinition":"The class of decision problems solved by a polynomial time non-deterministic Turing machine", 
             "extraInfos":[
                 "The second most fundamental complexity class.",
                 "Whether $$P=NP$$ is the largest open problem in complexity theory.",
-                "An equivalent definition is the class of languages $$L$$ such that $$x \\in L$$ iff there exists some string y such that M(x, y) accepts in deterministic polynomial time (rewrite)"],
-            "includes":["SAT (complete)", "HAMPATH (complete)"]
+                "The Unique Games Conjecture is now a theorem: telling nearly satisfiable unique games from those of small value is NP-hard ([OpenAI, The Unique Games Theorem, 2026](https://github.com/openai/math/tree/main/preprints/The-Unique-Games-Theorem-September-23-2026); proved with AI and checked in Lean, not yet refereed). So unless $$P=NP$$, no efficient algorithm beats the Goemans-Williamson ratio for Max-Cut or approximates Vertex Cover within a factor below 2.",
+                "Colouring a 3-colourable graph with any constant number of colours is NP-hard ([OpenAI, 2026](https://github.com/openai/math/tree/main/preprints/Hardness-of-finding-large-independent-sets-in-three-colorable-graphs-September-24-2026); proved with AI and checked in Lean, not yet refereed).",
+                "An equivalent definition is the class of languages $$L$$ such that $$x \\in L$$ iff $$\\exists y \\; M(x, y)$$ accepts, for some polynomial-time Turing machine $$M$$ and some polynomial $$p$$ bounding $$|y| \\leq p(|x|)$$."]
         },
         {
             "name":"coNP", "shortDescription":"complement of NP",  "family":"Alternation",
-            "informalDefinition":"Efficiently falsifiable problems",
-            "formalDefinition":"The class of languages $$L$$ such that $$x \\notin L$$ iff there exists some string y such that M(x, y) rejects in deterministic polynomial time",
+            "informalDefinition":"Problems where a no-answer has a short proof you could check quickly — like a single falsifying assignment, which shows that a formula is not a tautology.",
+            "formalDefinition":"The class of languages $$L$$ such that $$x \\in L$$ iff $$\\forall y \\; M(x, y)$$ accepts, for some polynomial-time Turing machine $$M$$ and some polynomial $$p$$ bounding $$|y| \\leq p(|x|)$$.",
             "extraInfos":[
                 "Along with NP, forms the foundation of the polynomial hierarchy."
-            ],
-            "includes":["unSAT (complete)"]
+            ]
         },
 
         {
             "name": "BPP", "shortDescription":"Bounded-error probabilistic polynomial time",  "family":"Random",
-            "informalDefinition":"Efficient probabilistically solvable problems",
+            "informalDefinition":"Problems a computer flipping coins solves quickly, wrong at most a third of the time (and repeating makes that tiny).",
             "formalDefinition":"The class of languages $$L$$ such that there exists some probabilistic polynomial-time Turing machine $$M$$ such that:\n1. $$x \\in L \\implies Pr[M(x) = 1] \\geq 2/3$$\n2. $$x \\notin L \\implies Pr[M(x) = 1] \\leq 1/3$$",
             "extraInfos":[
                 "The choice of $$1/3$$ error probability is completely arbitrary. Smaller error probabilities can be achieved by repeated runs and taking a majority vote.",
                 "It is widely believed that $$P = BPP$$, which is known as the derandomisation conjecture. "
-            ],
-            "includes":["PIT"]
+            ]
         },
 
         {
@@ -62,8 +62,7 @@
             "formalDefinition":"The class of languages $$L$$ such that there exists some probabilistic polynomial-time Turing machine $$M$$ such that:\n1. $$x \\in L \\implies Pr[M(x) = 1] \\geq 1/2$$\n2. $$x \\notin L \\implies Pr[M(x) = 1] = 0$$",
             "extraInfos":[
                 "The choice of $$1/2$$ error probability is completely arbitrary. Smaller error probabilities can be achieved by repeated runs, accepting if any run accepts."
-            ],
-            "includes":[]
+            ]
         },
 
         {
@@ -72,70 +71,89 @@
             "formalDefinition":"The class of languages $$L$$ such that there exists some probabilistic polynomial-time Turing machine $$M$$ such that:\n1. $$x \\in L \\implies Pr[M(x) = 1] = 1$$\n2. $$x \\notin L \\implies Pr[M(x) = 1] \\leq 1/2$$",
             "extraInfos":[
                 "As with RP, the choice of $$1/2$$ error probability is completely arbitrary. Smaller error probabilities can be achieved by repeated runs, rejecting if any run rejects."
-            ],
-            "includes":["PIT"]
+            ]
         },
 
         {
             "name": "PP", "shortDescription":"Probabilistic polynomial time",  "family":"Random",
+            "informalDefinition":"Probabilistic polynomial time where the majority is right, by however slim a margin",
             "formalDefinition":"The class of languages $$L$$ such that there exists some probabilistic polynomial-time Turing machine $$M$$ such that:\n1. $$x \\in L \\implies Pr[M(x) = 1] > 1/2$$\n2. $$x \\notin L \\implies Pr[M(x) = 1] < 1/2$$",
             "extraInfos":[
-                "The difference between the YES probability and the NO probability may be arbtirary small. This is what allows the inclusion of NP and what makes this class intractable.",
+                "The difference between the YES probability and the NO probability may be arbitrarily small. This is what allows the inclusion of NP and what makes this class intractable.",
                 "Equals PostBQP - quantum circuits with post-selection"
-            ],
-            "includes":[]
+            ]
         },
 
         
 
         {
             "name": "BQP", "shortDescription":"Bounded-error quantum polynomial time",  "family":"Quantum",
-            "informalDefinition":"Efficienty quantumly solvable problems",
-            "formalDefinition":"The class of languages $$L$$ such that there exists a family of quantum circuits $$\\{Q_n\\}$$ on $$n$$ qubits such that for every $$x$$ of size $$n$$:\n1. $$x \\in L \\implies Pr[Q_n(x) = 1] \\geq 2/3$$\n2. $$x \\notin L \\implies Pr[Q_n(x) = 1] \\leq 1/3$$",
+            "informalDefinition":"Problems a quantum computer solves quickly with high probability — like factoring large numbers, using Shor's algorithm.",
+            "formalDefinition":"The class of languages $$L$$ such that there exists a uniform family of polynomial-size quantum circuits $$\\{Q_n\\}$$, acting on the $$n$$ input qubits plus $$poly(n)$$ ancillas, such that for every $$x$$ of size $$n$$:\n1. $$x \\in L \\implies Pr[Q_n(x) = 1] \\geq 2/3$$\n2. $$x \\notin L \\implies Pr[Q_n(x) = 1] \\leq 1/3$$",
             "extraInfos":[
                 "The quantum generalisation of BPP",
                 "The utility of quantum computers effectively depends on the conjecture $$P \\neq BQP$$. Proving this seems currently intractable, since it would imply $$P \\neq PSPACE$$, a much more fundamental open problem"
-            ],
-            "includes":["FACTOR"]
+            ]
         },
         
         {
             "name": "PH", "shortDescription":"Polynomial hierarchy", "family":"Alternation",
-            "informalDefinition":"NP, NP with an NP oracle, and so on",
+            "informalDefinition":"Problems stated with a fixed number of alternating \"there is\" and \"for every\" quantifiers over short strings: NP is a single \"there is\", and each extra alternation climbs a level.",
             "formalDefinition":"Let $$\\Sigma_0P = P$$ and $$\\Sigma_iP = NP^{\\Sigma_{i-1}P}$$, with $$\\Pi_iP$$ the complements of the languages in $$\\Sigma_iP$$. PH is the union of $$\\Sigma_iP$$ over all $$i$$.",
             "extraInfos":[
                 "If $$\\Sigma_iP = \\Pi_iP$$ for some $$i$$ then PH collapses to that level; in particular $$P = NP$$ implies $$P = PH$$.",
-                "Contained in $$P^{\\#P}$$ [Toda 1991]."
+                "Contained in $$P^{\\#P}$$ [[Toda 1991](https://doi.org/10.1137/0220053)]."
             ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:P#ph"}
         },
         {
             "name": "IP", "shortDescription":"Interactive Proof", "family":"Interaction",
-            "informalDefinition":"Problems with efficiently checkable interactive proofs",
+            "informalDefinition":"Problems where an all-powerful prover can convince a sceptical, coin-flipping verifier of a yes-answer through a polynomially long conversation, while no prover can fool it on a no-answer except with small probability. Surprisingly, this is exactly PSPACE.",
             "formalDefinition":"A probabilistic polynomial-time verifier exchanges polynomially many messages with an all-powerful prover, so that:\n1. If the answer is \"yes\", the prover can make the verifier accept with probability at least $$2/3$$\n2. If the answer is \"no\", however the prover behaves, the verifier rejects with probability at least $$2/3$$",
             "extraInfos":[
-                "Defined by Goldwasser, Micali and Rackoff (1989), to give a framework for zero-knowledge proofs.",
-                "Equals PSPACE [Shamir 1992]."
+                "Defined by Goldwasser, Micali and Rackoff [[Goldwasser-Micali-Rackoff 1989](https://doi.org/10.1137/0218012)] to give a framework for zero-knowledge proofs.",
+                "Equals PSPACE [[Shamir 1992](https://doi.org/10.1145/146585.146609)]."
             ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:I#ip"}
         },
         {
-            "name": "P^{#P}", "shortDescription":"Counting P", "family":"Counting",
+            "name": "P^{#P}", "tex": "P^{\\#P}", "shortDescription":"Counting P", "family":"Counting",
             "informalDefinition":"Polynomial time with the ability to count solutions",
             "formalDefinition":"P with an oracle for #P, the class of functions counting the accepting paths of a polynomial-time nondeterministic Turing machine.",
             "extraInfos":[
-                "Contains PH [Toda 1991].",
+                "Contains PH [[Toda 1991](https://doi.org/10.1137/0220053)].",
                 "Equals $$P^{PP}$$."
             ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:P#psharpp"}
         },
         {
+            "name": "QP", "shortDescription":"Quasipolynomial time", "family":"Time",
+            "informalDefinition":"Problems solvable in time $$2^{(\\log n)^k}$$ for some constant $$k$$: just beyond polynomial",
+            "formalDefinition":"$$\\mathsf{DTIME}(2^{\\mathrm{polylog}(n)})$$: the class of decision problems solved by a Turing machine in time $$2^{(\\log n)^k}$$ for some constant $$k$$.",
+            "extraInfos":[
+                "Strictly between P and E, by the time hierarchy theorem.",
+                "Graph isomorphism is in QP ([L. Babai, Graph isomorphism in quasipolynomial time, STOC 2016](https://doi.org/10.1145/2897518.2897542))."
+            ],
+            "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:Q#qp"}
+        },
+        {
+            "name": "E", "shortDescription":"Exponential time with linear exponent", "family":"Time",
+            "informalDefinition":"Problems solvable in time exponential in the length of the input, $$2^{O(n)}$$",
+            "formalDefinition":"$$\\mathsf{DTIME}(2^{O(n)})$$: the class of decision problems solved by a Turing machine in time $$2^{cn}$$ for some constant $$c$$.",
+            "extraInfos":[
+                "Strictly between P and EXP, by the time hierarchy theorem.",
+                "Not equal to NP ([R. V. Book, SIAM J. Comput. 1(4), 1972](https://doi.org/10.1137/0201019)) or PSPACE ([R. V. Book, J. Comput. Syst. Sci. 9(2), 1974](https://doi.org/10.1016/S0022-0000%2874%2980008-5)), though whether either contains the other is open in both cases."
+            ],
+            "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:E#e"}
+        },
+        {
             "name": "EXP", "shortDescription":"Exponential time", "family":"Time",
-            "informalDefinition":"Problems solvable in exponential time",
+            "informalDefinition":"Problems you can solve in time $$2^{n^k}$$ for some constant $$k$$, enough to try exponentially many possibilities one by one — like deciding who wins generalised chess on an $$n \\times n$$ board.",
             "formalDefinition":"The class of decision problems solved by a Turing machine in time $$2^{p(n)}$$ for some polynomial $$p$$.",
             "extraInfos":[
                 "Strictly contains P by the time hierarchy theorem.",
-                "If $$L = P$$ then $$PSPACE = EXP$$."
+                "If $$L = P$$ then $$PSPACE = EXP$$.",
+                "Deciding whether Weisfeiler-Leman refinement, with its dimension given in binary, identifies a graph is EXP-complete ([OpenAI, 2026](https://github.com/openai/math/tree/main/preprints/The-complexity-of-identifying-a-graph-by-Weisfeiler-Leman-refinement-September-25-2026); proved with AI and checked in Lean, not yet refereed)."
             ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:E#exp"}
         },
@@ -144,28 +162,29 @@
             "informalDefinition":"Problems solvable with a constant number of pointers into the input",
             "formalDefinition":"The class of decision problems solved by a Turing machine using $$O(\\log n)$$ space, not counting the read-only input.",
             "extraInfos":[
-                "Equals SL [Reingold 2008], so undirected graph connectivity is in L."
+                "Equals SL [[Reingold 2008](https://doi.org/10.1145/1391289.1391291)], so undirected graph connectivity is in L.",
+                "Equals RL and BPL ([OpenAI, 2026](https://github.com/openai/math/tree/main/preprints/Exact-Derandomization-of-Logarithmic-Space-L-equals-RL-equals-BPL-September-23-2026); proved with AI and checked in Lean, not yet refereed): coin flips don't help log-space machines that run in polynomial time."
             ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:L#l"}
         },
 
         {
-            "name": "AC0", "shortDescription":"Constant-depth unbounded fan-in circuits", "family":"Circuits",
-            "informalDefinition":"Problems solved by very shallow circuits",
-            "formalDefinition":"Decision problems solved by a uniform family of constant-depth, polynomial-size circuits of AND, OR and NOT gates with unbounded fan-in.",
+            "name": "AC0", "tex": "AC^0", "shortDescription":"Constant-depth unbounded fan-in circuits", "family":"Circuits",
+            "informalDefinition":"Problems solved by constant-depth circuits of AND, OR and NOT gates, each with any number of inputs — so weak that they cannot even tell whether the number of 1s in the input is odd.",
+            "formalDefinition":"Decision problems solved by a DLOGTIME-uniform family of constant-depth, polynomial-size circuits of AND, OR and NOT gates with unbounded fan-in.",
             "extraInfos":[
-                "Computing the parity or majority of $$n$$ bits is not in AC0 [Furst-Saxe-Sipser 1984; Ajtai 1983], so $$AC^0 \\subsetneq NC^1$$."
+                "Computing the parity or majority of $$n$$ bits is not in AC0 [[Furst-Saxe-Sipser 1984](https://doi.org/10.1007/BF01744431); [Ajtai 1983](https://doi.org/10.1016/0168-0072(83)90038-6)], so $$AC^0 \\subsetneq NC^1$$."
             ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:A#ac0"}
         },
 
         {
-            "name": "NC1", "shortDescription":"Log-depth bounded fan-in circuits", "family":"Circuits",
+            "name": "NC1", "tex": "NC^1", "shortDescription":"Log-depth bounded fan-in circuits", "family":"Circuits",
             "informalDefinition":"Problems solved by circuits of logarithmic depth",
-            "formalDefinition":"Decision problems solved by a uniform family of polynomial-size circuits of depth $$O(\\log n)$$ and fan-in 2.",
+            "formalDefinition":"Decision problems solved by a DLOGTIME-uniform family of polynomial-size circuits of depth $$O(\\log n)$$ and fan-in 2.",
             "extraInfos":[
-                "Contains integer division [Beame-Cook-Hoover 1986].",
-                "Equals the problems solved by width-5 branching programs of polynomial size [Barrington 1989]."
+                "Contains integer division [[Hesse-Allender-Barrington 2002](https://doi.org/10.1016/S0022-0000(02)00025-9)].",
+                "Equals the problems solved by width-5 branching programs of polynomial size [[Barrington 1989](https://doi.org/10.1016/0022-0000(89)90037-8); [Barrington-Immerman-Straubing 1990](https://doi.org/10.1016/0022-0000(90)90022-D)]."
             ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:N#nc1"}
         },
@@ -173,7 +192,7 @@
         {
             "name": "NC", "shortDescription":"Nick's Class", "family":"Circuits",
             "informalDefinition":"Efficiently parallelisable problems",
-            "formalDefinition":"$$NC^i$$ is the class of decision problems solved by a uniform family of polynomial-size circuits of depth $$O(\\log^i n)$$ and fan-in 2. NC is the union of $$NC^i$$ over all $$i$$.",
+            "formalDefinition":"$$NC^i$$ is the class of decision problems solved by a DLOGTIME-uniform family of polynomial-size circuits of depth $$O(\\log^i n)$$ and fan-in 2. NC is the union of $$NC^i$$ over all $$i$$.",
             "extraInfos":[
                 "Named in honour of Nick Pippenger.",
                 "Whether $$NC = P$$, i.e. whether every efficient algorithm can be efficiently parallelised, is open."
@@ -183,30 +202,32 @@
 
         {
             "name": "NL", "shortDescription":"Nondeterministic log space", "family":"Space",
-            "informalDefinition":"NL is to L as NP is to P",
+            "informalDefinition":"Like L — a constant number of pointers into the input — but allowed to guess its moves; the typical problem is whether a directed graph has a path from one vertex to another.",
             "formalDefinition":"The class of decision problems solved by a nondeterministic Turing machine using $$O(\\log n)$$ space (not counting the read-only input).",
             "extraInfos":[
                 "Directed graph reachability is NL-complete.",
-                "Equals coNL [Immerman 1988; Szelepcsényi 1988]."
+                "Equals coNL [[Immerman 1988](https://doi.org/10.1137/0217058); [Szelepcsényi 1988](https://doi.org/10.1007/BF00299636)]."
             ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:N#nl"}
         },
 
         {
             "name": "coNL", "shortDescription":"complement of NL", "family":"Space",
+            "informalDefinition":"NL with the answers flipped",
             "formalDefinition":"The class of decision problems whose complement is in NL.",
             "extraInfos":[
-                "Equals NL [Immerman 1988; Szelepcsényi 1988]: unlike for time, nondeterministic space is closed under complement."
+                "Equals NL [[Immerman 1988](https://doi.org/10.1137/0217058); [Szelepcsényi 1988](https://doi.org/10.1007/BF00299636)]: unlike for time, nondeterministic space is closed under complement."
             ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:C#conl"}
         },
 
         {
             "name": "SL", "shortDescription":"Symmetric log space", "family":"Space",
+            "informalDefinition":"Log space where every move can be undone",
             "formalDefinition":"The class of decision problems solved by a nondeterministic log-space Turing machine whose transitions are symmetric: if it can move from configuration A to configuration B, it can also move from B to A.",
             "extraInfos":[
                 "Undirected graph connectivity is SL-complete.",
-                "Equals L [Reingold 2008], i.e. undirected connectivity is solvable in deterministic log space."
+                "Equals L [[Reingold 2008](https://doi.org/10.1145/1391289.1391291)], i.e. undirected connectivity is solvable in deterministic log space."
             ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:S#sl"}
         },
@@ -214,7 +235,10 @@
         {
             "name": "ZPP", "shortDescription":"Zero-error probabilistic polynomial time", "family":"Random",
             "informalDefinition":"Randomised algorithms that are never wrong and fast on average",
-            "formalDefinition":"The class of decision problems solved by randomised algorithms that always return the correct answer and whose expected running time on every input is polynomial. Equivalently, $$RP \\cap coRP$$ [Gill 1977].",
+            "formalDefinition":"The class of decision problems solved by randomised algorithms that always return the correct answer and whose expected running time on every input is polynomial. Equivalently, $$RP \\cap coRP$$ [[Gill 1977](https://doi.org/10.1137/0206049)].",
+            "extraInfos":[
+                "No natural decision problem is known to be in ZPP but not in P. The classic example was primality, put in ZPP by [[Adleman-Huang 1992](https://doi.org/10.1007/BFb0090185)] and then in P by [[Agrawal-Kayal-Saxena 2004](https://doi.org/10.4007/annals.2004.160.781)]. Search problems do separate them as far as we know: finding a quadratic non-residue modulo a prime is easy by random guessing, but no deterministic polynomial-time method is known without assuming the generalised Riemann hypothesis."
+            ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:Z#zpp"}
         },
 
@@ -223,25 +247,25 @@
             "informalDefinition":"NP with a randomised verifier",
             "formalDefinition":"Merlin, who has unbounded computational power, sends Arthur a polynomial-size purported proof that the answer is \"yes\". Arthur verifies it in probabilistic polynomial time, so that:\n1. If the answer is \"yes\", some proof makes Arthur accept with probability at least $$2/3$$\n2. If the answer is \"no\", every proof makes Arthur accept with probability at most $$1/3$$",
             "extraInfos":[
-                "Defined by Babai (1985).",
-                "Equals NP under derandomisation assumptions [Impagliazzo-Wigderson 1997]."
+                "Defined by Babai [[Babai 1985](https://doi.org/10.1145/22145.22192)].",
+                "Equals NP under derandomisation assumptions [[Klivans-van Melkebeek 2002](https://doi.org/10.1137/S0097539700389652)], using the generator of [[Impagliazzo-Wigderson 1997](https://doi.org/10.1145/258533.258590)]."
             ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:M#ma"}
         },
 
         {
             "name": "AM", "shortDescription":"Arthur-Merlin", "family":"Interaction",
-            "informalDefinition":"A constant-round public-coin interactive proof",
+            "informalDefinition":"Arthur flips coins and shows them to Merlin, who replies with a proof that Arthur checks quickly — enough, for example, to convince him that two graphs are not isomorphic. Any constant number of such rounds gives the same class.",
             "formalDefinition":"Arthur, a probabilistic polynomial-time verifier, sends Merlin a random challenge. Merlin replies, and Arthur decides whether to accept, so that:\n1. If the answer is \"yes\", Merlin can make Arthur accept with probability at least $$2/3$$\n2. If the answer is \"no\", whatever Merlin does, Arthur accepts with probability at most $$1/3$$",
             "extraInfos":[
-                "Any constant number of rounds gives the same class [Babai-Moran 1988].",
+                "Any constant number of rounds gives the same class [[Babai-Moran 1988](https://doi.org/10.1016/0022-0000(88)90028-1)].",
                 "Graph non-isomorphism is in AM."
             ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:A#am"}
         },
 
         {
-            "name": "Σ2P", "shortDescription":"Second level of the polynomial hierarchy (existential)", "family":"Alternation",
+            "name": "Σ2P", "tex": "\\Sigma_2P", "shortDescription":"Second level of the polynomial hierarchy (existential)", "family":"Alternation",
             "informalDefinition":"There is a certificate such that for all challenges, a check passes",
             "formalDefinition":"NP with an NP oracle. Equivalently, the class of languages $$L$$ such that $$x \\in L$$ iff $$\\exists y \\forall z \\; M(x, y, z)$$ accepts, for some polynomial-time $$M$$ and polynomially bounded $$y, z$$.",
             "extraInfos":[
@@ -251,7 +275,7 @@
         },
 
         {
-            "name": "Π2P", "shortDescription":"Second level of the polynomial hierarchy (universal)", "family":"Alternation",
+            "name": "Π2P", "tex": "\\Pi_2P", "shortDescription":"Second level of the polynomial hierarchy (universal)", "family":"Alternation",
             "informalDefinition":"For all challenges, there is a response that passes a check",
             "formalDefinition":"coNP with an NP oracle: the complements of the languages in $$\\Sigma_2P$$. Equivalently, $$x \\in L$$ iff $$\\forall y \\exists z \\; M(x, y, z)$$ accepts, for some polynomial-time $$M$$ and polynomially bounded $$y, z$$.",
             "extraInfos":[
@@ -265,7 +289,8 @@
             "informalDefinition":"NP with a quantum proof and a quantum verifier",
             "formalDefinition":"The class of decision problems where a BQP verifier is given a quantum state as proof, so that:\n1. If the answer is \"yes\", some state makes the verifier accept with probability at least $$2/3$$\n2. If the answer is \"no\", every state makes the verifier reject with probability at least $$2/3$$",
             "extraInfos":[
-                "The local Hamiltonian problem is QMA-complete [Kitaev 1999]."
+                "The local Hamiltonian problem is QMA-complete [[Kitaev-Shen-Vyalyi 2002](https://doi.org/10.1090/gsm/047)].",
+                "Approximating the ground-state energy of electrons around fixed nuclei in continuous space, with the true Coulomb interaction, is QMA-hard ([OpenAI, 2026](https://github.com/openai/math/tree/main/preprints/QMA-hardness-of-continuum-Coulomb-energy-with-unit-nuclear-charges-September-24-2026); proved with AI and checked in Lean, not yet refereed)."
             ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:Q#qma"}
         },
@@ -275,35 +300,38 @@
             "informalDefinition":"Quantum computation where you may condition on unlikely outcomes",
             "formalDefinition":"Decision problems solved by a polynomial-time quantum computer that may postselect on a measurement outcome of non-zero probability: conditioned on that outcome, it answers correctly with probability at least $$2/3$$.",
             "extraInfos":[
-                "Equals PP [Aaronson 2005], which gave a quantum proof that PP is closed under intersection."
+                "Equals PP [[Aaronson 2005](https://doi.org/10.1098/rspa.2005.1546)], which gave a quantum proof that PP is closed under intersection."
             ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:P#postbqp"}
         },
 
         {
             "name": "NPSPACE", "shortDescription":"Nondeterministic polynomial space", "family":"Space",
+            "informalDefinition":"Polynomial memory plus the power to guess — which buys nothing, since Savitch's theorem shows NPSPACE = PSPACE.",
             "formalDefinition":"The class of decision problems solved by a nondeterministic Turing machine using polynomial space.",
             "extraInfos":[
-                "Equals PSPACE by Savitch's theorem [Savitch 1970]."
+                "Equals PSPACE by Savitch's theorem [[Savitch 1970](https://doi.org/10.1016/S0022-0000(70)80006-X)]."
             ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:N#npspace"}
         },
 
         {
             "name": "QIP", "shortDescription":"Quantum interactive proofs", "family":"Quantum",
+            "informalDefinition":"Interactive proofs with a quantum verifier and quantum messages",
             "formalDefinition":"Like IP, but the verifier is a quantum polynomial-time algorithm and the messages it exchanges with the all-powerful prover can be quantum states.",
             "extraInfos":[
-                "Three messages suffice [Kitaev-Watrous 2000].",
-                "Equals PSPACE [Jain-Ji-Upadhyay-Watrous 2011], so quantum interaction gives no extra power."
+                "Three messages suffice [[Kitaev-Watrous 2000](https://doi.org/10.1145/335305.335387)].",
+                "Equals PSPACE [[Jain-Ji-Upadhyay-Watrous 2011](https://doi.org/10.1145/2049697.2049704)], so quantum interaction gives no extra power."
             ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:Q#qip"}
         },
 
         {
-            "name": "NEXP", "shortDescription":"Nondeterministic exponential time", "family":"Time",
+            "name": "NEXP", "shortDescription":"Nondeterministic exponential time", "family":"Alternation",
+            "informalDefinition":"Problems whose solutions can be checked in exponential time",
             "formalDefinition":"The class of decision problems solved by a nondeterministic Turing machine in time $$2^{p(n)}$$ for some polynomial $$p$$.",
             "extraInfos":[
-                "Equals MIP [Babai-Fortnow-Lund 1991]."
+                "Equals MIP [[Babai-Fortnow-Lund 1991](https://doi.org/10.1007/BF01200056); [Fortnow-Rompel-Sipser 1988](https://doi.org/10.1109/SCT.1988.5275)]."
             ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:N#nexp"}
         },
@@ -313,14 +341,15 @@
             "informalDefinition":"Interrogating several provers in separate rooms",
             "formalDefinition":"Like IP, but the verifier exchanges messages with several provers who cannot communicate with each other during the protocol, so the verifier can cross-check their answers.",
             "extraInfos":[
-                "Two provers are as good as any polynomial number [Ben-Or-Goldwasser-Kilian-Wigderson 1988].",
-                "Equals NEXP [Babai-Fortnow-Lund 1991]."
+                "Two provers are as good as any polynomial number [[Ben-Or-Goldwasser-Kilian-Wigderson 1988](https://doi.org/10.1145/62212.62223)].",
+                "Equals NEXP [[Babai-Fortnow-Lund 1991](https://doi.org/10.1007/BF01200056); [Fortnow-Rompel-Sipser 1988](https://doi.org/10.1109/SCT.1988.5275)]."
             ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:M#mip"}
         },
 
         {
             "name": "EXPSPACE", "shortDescription":"Exponential space", "family":"Space",
+            "informalDefinition":"Problems solvable with exponential memory",
             "formalDefinition":"The class of decision problems solved by a Turing machine using space $$2^{p(n)}$$ for some polynomial $$p$$.",
             "extraInfos":[
                 "Strictly contains PSPACE by the space hierarchy theorem."
@@ -344,8 +373,8 @@
             "informalDefinition":"Problems where \"yes\" answers can eventually be confirmed",
             "formalDefinition":"The class of decision problems for which a Turing machine halts and accepts exactly the \"yes\" instances; on \"no\" instances it may run forever. Equivalently, a Turing machine can list all the \"yes\" instances.",
             "extraInfos":[
-                "The halting problem is RE-complete, so $$R \\subsetneq RE$$.",
-                "Equals MIP* [Ji-Natarajan-Vidick-Wright-Yuen 2020]."
+                "The halting problem is in RE but undecidable (Turing 1936), so $$R \\subsetneq RE$$; it is also RE-complete.",
+                "Equals MIP* [[Ji-Natarajan-Vidick-Wright-Yuen 2020](https://arxiv.org/abs/2001.04383); [Commun. ACM 2021](https://doi.org/10.1145/3485628)]."
             ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:R#re"}
         },
@@ -355,12 +384,282 @@
             "informalDefinition":"Interrogating provers who share quantum entanglement",
             "formalDefinition":"Like MIP, but the provers may share arbitrarily many entangled qubits. The verifier and all messages stay classical.",
             "extraInfos":[
-                "Contains NEXP [Ito-Vidick 2012].",
-                "Equals RE [Ji-Natarajan-Vidick-Wright-Yuen 2020], which also refuted Connes' embedding conjecture."
+                "Contains NEXP [[Ito-Vidick 2012](https://doi.org/10.1109/FOCS.2012.11)].",
+                "Equals RE [[Ji-Natarajan-Vidick-Wright-Yuen 2020](https://arxiv.org/abs/2001.04383); [Commun. ACM 2021](https://doi.org/10.1145/3485628)], which also refuted Connes' embedding conjecture."
             ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:M#mipstar"}
+        },
+
+        {
+            "name": "RL", "shortDescription":"Randomized log space", "family":"Space",
+            "informalDefinition":"Like L, but able to flip coins: it says yes to a yes-instance at least half the time, and never says yes to a no-instance.",
+            "formalDefinition":"The class of decision problems solved by a probabilistic Turing machine using $$O(\\log n)$$ space (not counting the read-only input) that always halts in polynomial time, accepts every yes-instance with probability at least $$1/2$$ and rejects every no-instance.",
+            "extraInfos":[
+                "Undirected connectivity was the classic example, by a random walk [[Aleliunas-Karp-Lipton-Lovász-Rackoff 1979](https://doi.org/10.1109/SFCS.1979.34)], until Reingold put it in L.",
+                "Equals L ([OpenAI, 2026](https://github.com/openai/math/tree/main/preprints/Exact-Derandomization-of-Logarithmic-Space-L-equals-RL-equals-BPL-September-23-2026); proved with AI and checked in Lean, not yet refereed)."
+            ],
+            "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:R#rl"}
+        },
+
+        {
+            "name": "BPL", "shortDescription":"Bounded-error probabilistic log space", "family":"Space",
+            "informalDefinition":"Like RL, but it may err on either side, at most a third of the time.",
+            "formalDefinition":"The class of decision problems solved by a probabilistic Turing machine using $$O(\\log n)$$ space (not counting the read-only input) that always halts in polynomial time, accepting every yes-instance with probability at least $$2/3$$ and every no-instance with probability at most $$1/3$$.",
+            "extraInfos":[
+                "The best unconditional derandomisation before 2026 was $$BPL \\subseteq \\mathsf{SPACE}(\\log^{3/2} n)$$ [[Saks-Zhou 1999](https://doi.org/10.1006/jcss.1998.1616)].",
+                "Equals L ([OpenAI, 2026](https://github.com/openai/math/tree/main/preprints/Exact-Derandomization-of-Logarithmic-Space-L-equals-RL-equals-BPL-September-23-2026); proved with AI and checked in Lean, not yet refereed)."
+            ],
+            "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:B#bpl"}
         }
         
+    ],
+
+    "problems":
+    [
+        {
+            "name": "SAT", "shortDescription": "Boolean satisfiability",
+            "description": "Given a Boolean formula, is there an assignment to its variables that makes it true?",
+            "examples": {"yes": "$$(x \\lor y) \\land \\lnot x$$: true when $$x$$ is false and $$y$$ true.", "no": "$$x \\land \\lnot x$$: false whatever $$x$$ is."},
+            "facts": [
+                {"class": "NP", "kind": "complete", "source": "[S. Cook, The complexity of theorem-proving procedures, STOC 1971](https://doi.org/10.1145/800157.805047); L. Levin, Universal sequential search problems, Probl. Inf. Transm. 9(3), 1973", "info": "The Cook-Levin theorem: the first problem shown NP-complete."}
+            ]
+        },
+
+        {
+            "name": "3-COL", "shortDescription": "Graph 3-colouring",
+            "description": "Can the vertices of a graph be coloured with three colours so that no edge joins two vertices of the same colour?",
+            "examples": {"yes": "A triangle: give each corner its own colour.", "no": "Four vertices all joined to each other: two of them must share a colour.", "yesGraph": {"vertices": [[0.5, 0], [1, 0.87], [0, 0.87]], "edges": [[0, 1], [1, 2], [2, 0]], "colours": [0, 1, 2]}, "noGraph": {"vertices": [[0, 0], [1, 0], [1, 1], [0, 1]], "edges": [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2], [1, 3]]}},
+            "facts": [
+                {"class": "NP", "kind": "complete", "source": "[M. Garey, D. Johnson and L. Stockmeyer, Some simplified NP-complete graph problems, Theor. Comput. Sci. 1(3), 1976](https://doi.org/10.1016/0304-3975(76)90059-1)"}
+            ]
+        },
+
+        {
+            "name": "CLIQUE", "shortDescription": "Clique",
+            "description": "Does a graph contain $$k$$ vertices that are all joined to each other?",
+            "examples": {"yes": "A triangle with a tail, and $$k = 3$$: the triangle.", "no": "A path of three vertices, with $$k = 3$$: its ends aren't joined.", "yesGraph": {"vertices": [[0.5, 0], [1, 0.87], [0, 0.87], [1.6, 0.87]], "edges": [[0, 1], [1, 2], [2, 0], [1, 3]], "highlight": [[0, 1], [1, 2], [2, 0]]}, "noGraph": {"vertices": [[0, 0.5], [0.5, 0.5], [1, 0.5]], "edges": [[0, 1], [1, 2]]}},
+            "facts": [
+                {"class": "NP", "kind": "complete", "source": "[R. Karp, Reducibility among combinatorial problems, Complexity of Computer Computations, 1972](https://doi.org/10.1007/978-1-4684-2001-2_9)"}
+            ]
+        },
+
+        {
+            "name": "HAMCYCLE", "shortDescription": "Hamiltonian cycle",
+            "description": "Is there a cycle through a graph that visits every vertex exactly once?",
+            "examples": {"yes": "A square with one diagonal: go round the outside.", "no": "A star (one centre joined to three leaves): a cycle would visit the centre twice.", "yesGraph": {"vertices": [[0, 0], [1, 0], [1, 1], [0, 1]], "edges": [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2]], "highlight": [[0, 1], [1, 2], [2, 3], [3, 0]]}, "noGraph": {"vertices": [[0.5, 0.5], [0.5, 0], [0.07, 0.75], [0.93, 0.75]], "edges": [[0, 1], [0, 2], [0, 3]]}},
+            "facts": [
+                {"class": "NP", "kind": "complete", "source": "[R. Karp, Reducibility among combinatorial problems, Complexity of Computer Computations, 1972](https://doi.org/10.1007/978-1-4684-2001-2_9)"}
+            ]
+        },
+
+        {
+            "name": "SUBSET-SUM", "shortDescription": "Subset sum",
+            "description": "Given a list of integers and a target, does some subset of the list add up to the target?",
+            "examples": {"yes": "$$\\{3, 5, 9\\}$$ with target 14: $$5 + 9$$.", "no": "$$\\{2, 4, 6\\}$$ with target 5: every sum is even."},
+            "facts": [
+                {"class": "NP", "kind": "complete", "source": "[R. Karp, Reducibility among combinatorial problems, Complexity of Computer Computations, 1972](https://doi.org/10.1007/978-1-4684-2001-2_9)", "info": "Karp's 'knapsack' problem."}
+            ]
+        },
+
+        {
+            "name": "UNSAT", "shortDescription": "Boolean unsatisfiability",
+            "description": "Is a Boolean formula false under every assignment to its variables? The complement of SAT.",
+            "examples": {"yes": "$$x \\land \\lnot x$$.", "no": "$$x \\lor y$$: true when $$x$$ is."},
+            "facts": [
+                {"class": "coNP", "kind": "complete", "source": "[S. Cook, The complexity of theorem-proving procedures, STOC 1971](https://doi.org/10.1145/800157.805047)", "info": "Complementing SAT, which is NP-complete."}
+            ]
+        },
+
+        {
+            "name": "FACTORING", "shortDescription": "Integer factoring",
+            "description": "Given integers $$N$$ and $$k$$, does $$N$$ have a prime factor less than $$k$$? Its hardness underpins RSA.",
+            "examples": {"yes": "$$N = 15, k = 4$$: 3 divides 15.", "no": "$$N = 35, k = 5$$: its prime factors are 5 and 7."},
+            "facts": [
+                {"class": "NP", "kind": "member", "source": "[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2](https://theory.cs.princeton.edu/complexity/)", "info": "A factor is a certificate."},
+                {"class": "coNP", "kind": "member", "source": "[V. Pratt, Every prime has a succinct certificate, SIAM J. Comput. 4(3), 1975](https://doi.org/10.1137/0204018)", "info": "The full prime factorisation is a certificate, as primes have short certificates."},
+                {"class": "BQP", "kind": "member", "source": "[P. Shor, Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer, SIAM J. Comput. 26(5), 1997](https://doi.org/10.1137/S0097539795293172)", "info": "Shor's algorithm."}
+            ]
+        },
+
+        {
+            "name": "GI", "shortDescription": "Graph isomorphism",
+            "description": "Are two graphs the same up to relabelling their vertices? In coAM [[Goldreich-Micali-Wigderson 1991](https://doi.org/10.1145/116825.116852); [Goldwasser-Sipser 1986](https://doi.org/10.1145/12130.12137)], so not NP-complete unless the polynomial hierarchy collapses [[Boppana-Håstad-Zachos 1987](https://doi.org/10.1016/0020-0190(87)90232-8)].",
+            "examples": {"yes": "Two drawings of a triangle with different labels.", "no": "A triangle and a path of three vertices: they have different numbers of edges.", "yesGraph": {"vertices": [[0, 0.7], [0.4, 0], [0.8, 0.7], [1.2, 0], [2, 0], [1.6, 0.7]], "edges": [[0, 1], [1, 2], [2, 0], [3, 4], [4, 5], [5, 3]], "labels": ["1", "2", "3", "3", "1", "2"]}, "noGraph": {"vertices": [[0, 0.7], [0.4, 0], [0.8, 0.7], [1.2, 0.35], [1.6, 0.35], [2, 0.35]], "edges": [[0, 1], [1, 2], [2, 0], [3, 4], [4, 5]]}},
+            "facts": [
+                {"class": "NP", "kind": "member", "source": "[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2](https://theory.cs.princeton.edu/complexity/)", "info": "The relabelling is a certificate."}
+            ]
+        },
+
+        {
+            "name": "PRIMES", "shortDescription": "Primality",
+            "description": "Is a given integer prime?",
+            "examples": {"yes": "13.", "no": "15 = 3 × 5."},
+            "facts": [
+                {"class": "P", "kind": "member", "source": "[M. Agrawal, N. Kayal and N. Saxena, PRIMES is in P, Ann. Math. 160(2), 2004](https://doi.org/10.4007/annals.2004.160.781)", "info": "The AKS primality test."}
+            ]
+        },
+
+        {
+            "name": "LP", "shortDescription": "Linear programming",
+            "description": "Do some linear inequalities have a simultaneous solution over the reals?",
+            "examples": {"yes": "$$x \\geq 1$$ and $$x \\leq 2$$: take $$x = 1.5$$.", "no": "$$x \\geq 2$$ and $$x \\leq 1$$."},
+            "facts": [
+                {"class": "P", "kind": "member", "source": "[L. Khachiyan, Polynomial algorithms in linear programming, USSR Comput. Math. Math. Phys. 20(1), 1980](https://doi.org/10.1016/0041-5553(80)90061-0)", "info": "The ellipsoid method."}
+            ]
+        },
+
+        {
+            "name": "MATCHING", "shortDescription": "Perfect matching",
+            "description": "Can the vertices of a graph be paired up along its edges?",
+            "examples": {"yes": "A square: take two opposite edges.", "no": "A triangle: three vertices can't be paired up.", "yesGraph": {"vertices": [[0, 0], [1, 0], [1, 1], [0, 1]], "edges": [[0, 1], [1, 2], [2, 3], [3, 0]], "highlight": [[0, 1], [2, 3]]}, "noGraph": {"vertices": [[0.5, 0], [1, 0.87], [0, 0.87]], "edges": [[0, 1], [1, 2], [2, 0]]}},
+            "facts": [
+                {"class": "P", "kind": "member", "source": "[J. Edmonds, Paths, trees, and flowers, Canad. J. Math. 17, 1965](https://doi.org/10.4153/CJM-1965-045-4)", "info": "Edmonds' blossom algorithm."}
+            ]
+        },
+
+        {
+            "name": "2-SAT", "shortDescription": "2-satisfiability",
+            "description": "SAT for formulas made of clauses with two literals each.",
+            "examples": {"yes": "$$(x \\lor y) \\land (\\lnot x \\lor y)$$: make $$y$$ true.", "no": "$$(x \\lor x) \\land (\\lnot x \\lor \\lnot x)$$: needs $$x$$ both true and false."},
+            "facts": [
+                {"class": "P", "kind": "member", "source": "[B. Aspvall, M. Plass and R. Tarjan, A linear-time algorithm for testing the truth of certain quantified boolean formulas, Inf. Process. Lett. 8(3), 1979](https://doi.org/10.1016/0020-0190(79)90002-4)", "info": "Linear time, via the strongly connected components of the implication graph."}
+            ]
+        },
+
+        {
+            "name": "CVP", "shortDescription": "Circuit value",
+            "description": "Does a given Boolean circuit output 1 on a given input?",
+            "examples": {"yes": "An AND gate on inputs 1 and 1.", "no": "An AND gate on inputs 1 and 0."},
+            "facts": [
+                {"class": "P", "kind": "complete", "source": "[R. Ladner, The circuit value problem is log space complete for P, SIGACT News 7(1), 1975](https://doi.org/10.1145/990518.990519)", "info": "Complete under log-space reductions."}
+            ]
+        },
+
+        {
+            "name": "PATH", "shortDescription": "Directed reachability",
+            "description": "Is there a path from $$s$$ to $$t$$ in a directed graph?",
+            "examples": {"yes": "Edges $$s \\to a \\to t$$.", "no": "Edges $$a \\to s$$ and $$a \\to t$$: nothing leaves $$s$$.", "yesGraph": {"vertices": [[0, 0.7], [0.8, 0], [1.6, 0.7]], "edges": [[0, 1], [1, 2]], "highlight": [[0, 1], [1, 2]], "directed": true, "labels": ["s", "a", "t"]}, "noGraph": {"vertices": [[0, 0.7], [0.8, 0], [1.6, 0.7]], "edges": [[1, 0], [1, 2]], "directed": true, "labels": ["s", "a", "t"]}},
+            "facts": [
+                {"class": "NL", "kind": "complete", "source": "[N. Jones, Space-bounded reducibility among combinatorial problems, J. Comput. Syst. Sci. 11(1), 1975](https://doi.org/10.1016/S0022-0000(75)80050-X)", "info": "Complete under log-space reductions."}
+            ]
+        },
+
+        {
+            "name": "USTCON", "shortDescription": "Undirected reachability",
+            "description": "Is there a path from $$s$$ to $$t$$ in an undirected graph?",
+            "examples": {"yes": "Edges $$s - a - t$$.", "no": "An edge $$s - a$$, with $$t$$ on its own.", "yesGraph": {"vertices": [[0, 0.7], [0.8, 0], [1.6, 0.7]], "edges": [[0, 1], [1, 2]], "highlight": [[0, 1], [1, 2]], "labels": ["s", "a", "t"]}, "noGraph": {"vertices": [[0, 0.7], [0.8, 0], [1.6, 0.7]], "edges": [[0, 1]], "labels": ["s", "a", "t"]}},
+            "facts": [
+                {"class": "L", "kind": "member", "source": "[O. Reingold, Undirected connectivity in log-space, J. ACM 55(4), 2008](https://doi.org/10.1145/1391289.1391291)"}
+            ]
+        },
+
+        {
+            "name": "BFVP", "shortDescription": "Boolean formula value",
+            "description": "Does a given Boolean formula evaluate to true on a given input?",
+            "examples": {"yes": "$$1 \\land (0 \\lor 1)$$.", "no": "$$1 \\land 0$$."},
+            "facts": [
+                {"class": "NC1", "kind": "complete", "source": "[S. Buss, The Boolean formula value problem is in ALOGTIME, STOC 1987](https://doi.org/10.1145/28395.28409)", "info": "Complete under the very weak DLOGTIME reductions."}
+            ]
+        },
+
+        {
+            "name": "PIT", "shortDescription": "Polynomial identity testing",
+            "description": "Is a polynomial, given as an arithmetic circuit, identically zero? No deterministic polynomial-time algorithm is known.",
+            "examples": {"yes": "$$(x + y)^2 - x^2 - 2xy - y^2$$: everything cancels.", "no": "$$(x + y)^2 - x^2 - y^2$$: equals $$2xy$$."},
+            "facts": [
+                {"class": "coRP", "kind": "member", "source": "[J. Schwartz, Fast probabilistic algorithms for verification of polynomial identities, J. ACM 27(4), 1980](https://doi.org/10.1145/322217.322225); [O. Ibarra and S. Moran, Probabilistic algorithms for deciding equivalence of straight-line programs, J. ACM 30(1), 1983](https://doi.org/10.1145/322358.322373)", "info": "Evaluate at a random point: a nonzero polynomial is rarely zero there (Schwartz-Zippel lemma). A circuit's values can have exponentially many bits, so compute modulo a random prime."}
+            ]
+        },
+
+        {
+            "name": "MAJSAT", "shortDescription": "Majority satisfiability",
+            "description": "Is a Boolean formula true under more than half of the assignments to its variables?",
+            "examples": {"yes": "$$x \\lor y$$: true under 3 of the 4 assignments.", "no": "$$x \\land y$$: true under 1 of the 4."},
+            "facts": [
+                {"class": "PP", "kind": "complete", "source": "[J. Gill, Computational complexity of probabilistic Turing machines, SIAM J. Comput. 6(4), 1977](https://doi.org/10.1137/0206049)"}
+            ]
+        },
+
+        {
+            "name": "LOCAL-HAM", "shortDescription": "k-local Hamiltonian",
+            "description": "Is the ground-state energy of a quantum system made of local interactions below $$a$$, or above $$b$$ (promised to be one or the other, with $$b - a \\geq 1/poly(n)$$)? The quantum analogue of SAT.",
+            "examples": {"yes": "One qubit with $$H = Z$$, $$a = -1/2$$, $$b = 1/2$$: the ground state $$|1\\rangle$$ has energy $$-1$$.", "no": "One qubit with $$H = I$$ and the same $$a, b$$: every state has energy 1."},
+            "facts": [
+                {"class": "QMA", "kind": "complete", "source": "[A. Kitaev, A. Shen and M. Vyalyi, Classical and Quantum Computation, AMS, 2002](https://doi.org/10.1090/gsm/047)", "info": "Kitaev's theorem, for 5-local Hamiltonians. A promise problem, so strictly it's complete for the promise version of QMA."}
+            ]
+        },
+
+        {
+            "name": "TQBF", "shortDescription": "True quantified Boolean formulas",
+            "description": "Is a Boolean formula with $$\\forall$$ and $$\\exists$$ quantifiers on all its variables true?",
+            "examples": {"yes": "$$\\forall x \\, \\exists y \\; (x \\lor y) \\land (\\lnot x \\lor \\lnot y)$$: choose $$y = \\lnot x$$.", "no": "$$\\exists y \\, \\forall x \\; (x \\lor y) \\land (\\lnot x \\lor \\lnot y)$$: no single $$y$$ differs from both values of $$x$$."},
+            "facts": [
+                {"class": "PSPACE", "kind": "complete", "source": "[L. Stockmeyer and A. Meyer, Word problems requiring exponential time, STOC 1973](https://doi.org/10.1145/800125.804029)"}
+            ]
+        },
+
+        {
+            "name": "GEOGRAPHY", "shortDescription": "Generalized geography",
+            "description": "Two players take turns moving a token along the edges of a directed graph, never revisiting a vertex; whoever can't move loses. Does the first player have a winning strategy?",
+            "examples": {"yes": "Start at $$s$$, with edges $$s \\to a$$, $$s \\to b$$ and $$b \\to c$$: the first player moves to $$a$$, and the second is stuck (moving to $$b$$ would lose).", "no": "Start at $$s$$, with edges $$s \\to a \\to b$$: the first player must move to $$a$$, the second moves to $$b$$, and the first is stuck.", "yesGraph": {"vertices": [[0, 0.35], [0.8, 0], [0.8, 0.7], [1.6, 0.7]], "edges": [[0, 1], [0, 2], [2, 3]], "highlight": [[0, 1]], "directed": true, "labels": ["s", "a", "b", "c"]}, "noGraph": {"vertices": [[0, 0.35], [0.8, 0.35], [1.6, 0.35]], "edges": [[0, 1], [1, 2]], "directed": true, "labels": ["s", "a", "b"]}},
+            "facts": [
+                {"class": "PSPACE", "kind": "complete", "source": "[T. Schaefer, On the complexity of some two-person perfect-information games, J. Comput. Syst. Sci. 16(2), 1978](https://doi.org/10.1016/0022-0000(78)90045-4)"}
+            ]
+        },
+
+        {
+            "name": "CHESS", "shortDescription": "Generalized chess",
+            "description": "Given a position in chess on an $$n \\times n$$ board, without the 50-move rule, can white force a win?",
+            "examples": {"yes": "White Kg6 and Qa1, black Kh8, white to move: Qa8 is checkmate.", "no": "Just the two kings: nobody can win."},
+            "facts": [
+                {"class": "EXP", "kind": "complete", "source": "[A. Fraenkel and D. Lichtenstein, Computing a perfect strategy for n×n chess requires time exponential in n, J. Comb. Theory A 31(2), 1981](https://doi.org/10.1016/0097-3165(81)90016-9)"}
+            ]
+        },
+
+        {
+            "name": "HALT", "shortDescription": "Halting problem",
+            "description": "Does a given Turing machine halt on a given input?",
+            "examples": {"yes": "A program that stops straight away.", "no": "while true: do nothing."},
+            "facts": [
+                {"class": "RE", "kind": "complete", "source": "[A. Turing, On computable numbers, with an application to the Entscheidungsproblem, Proc. Lond. Math. Soc. 42, 1937](https://doi.org/10.1112/plms/s2-42.1.230); M. Sipser, Introduction to the Theory of Computation, 3rd ed., 2012, Ch. 5", "info": "Undecidable, so not in R."}
+            ]
+        },
+
+        {
+            "name": "Σ2SAT", "shortDescription": "∃∀ satisfiability",
+            "description": "Given a Boolean formula $$\\varphi(x, y)$$, is there an $$x$$ such that $$\\varphi(x, y)$$ is true for every $$y$$?",
+            "examples": {"yes": "$$\\exists x \\, \\forall y \\; x \\lor y$$: take $$x$$ true.", "no": "$$\\exists x \\, \\forall y \\; x \\land y$$: fails when $$y$$ is false."},
+            "facts": [
+                {"class": "Σ2P", "kind": "complete", "source": "[L. Stockmeyer, The polynomial-time hierarchy, Theor. Comput. Sci. 3(1), 1976](https://doi.org/10.1016/0304-3975(76)90061-x); [C. Wrathall, Complete sets and the polynomial-time hierarchy, Theor. Comput. Sci. 3(1), 1976](https://doi.org/10.1016/0304-3975(76)90062-1)"}
+            ]
+        },
+
+        {
+            "name": "Π2SAT", "shortDescription": "∀∃ satisfiability",
+            "description": "Given a Boolean formula $$\\varphi(x, y)$$, is there, for every $$x$$, a $$y$$ such that $$\\varphi(x, y)$$ is true?",
+            "examples": {"yes": "$$\\forall x \\, \\exists y \\; x \\lor y$$: take $$y$$ true.", "no": "$$\\forall x \\, \\exists y \\; x \\land y$$: fails when $$x$$ is false."},
+            "facts": [
+                {"class": "Π2P", "kind": "complete", "source": "[L. Stockmeyer, The polynomial-time hierarchy, Theor. Comput. Sci. 3(1), 1976](https://doi.org/10.1016/0304-3975(76)90061-x); [C. Wrathall, Complete sets and the polynomial-time hierarchy, Theor. Comput. Sci. 3(1), 1976](https://doi.org/10.1016/0304-3975(76)90062-1)"}
+            ]
+        },
+
+        {
+            "name": "MIN-FORMULA", "shortDescription": "Minimum equivalent expression",
+            "description": "Given a Boolean formula and a number $$k$$, is there an equivalent formula of size at most $$k$$?",
+            "examples": {"yes": "$$(x \\land y) \\lor (x \\land \\lnot y)$$ with size 1: it's equivalent to $$x$$.", "no": "$$x \\land y$$ with size 1: it depends on both variables."},
+            "facts": [
+                {"class": "Σ2P", "kind": "member", "source": "[D. Buchfuhrer and C. Umans, The complexity of Boolean formula minimization, J. Comput. Syst. Sci. 77(1), 2011](https://doi.org/10.1016/j.jcss.2010.06.011)", "info": "Guess a formula of size at most $$k$$, then check it agrees on every input. It's complete for Σ2P under polynomial-time Turing reductions; whether it is under many-one reductions, as the complete problems here are, is open."}
+            ]
+        },
+
+        {
+            "name": "CAPP", "shortDescription": "Circuit acceptance probability",
+            "description": "Given a Boolean circuit, is the fraction of inputs it accepts at least $$2/3$$, or at most $$1/3$$ (promised to be one or the other)? No natural problem is known to be in BPP but not in RP or coRP; this promise problem is the standard example of one.",
+            "examples": {"yes": "A circuit computing $$x_1 \\lor x_2$$: it accepts 3/4 of inputs.", "no": "A circuit computing $$x_1 \\land x_2$$: it accepts 1/4."},
+            "facts": [
+                {"class": "BPP", "kind": "member", "source": "[O. Goldreich, In a world of P=BPP, Studies in Complexity and Cryptography, 2011](https://doi.org/10.1007/978-3-642-22670-0_20)", "info": "Estimate the fraction by sampling random inputs. A promise problem, so strictly it's in the promise version of BPP, for which it's complete: derandomising it would show P = BPP."}
+            ]
+        }
     ],
 
     "relations":
@@ -368,97 +667,111 @@
         "_randomcomment": "shouldnt be exhaustive list of all inclusions. Should have some basic ones that can be easily checked",
         "inclusions":
         [
-            {"from":"P", "to":"EXP", "complicatedness":0, "strictness":"Known to be strict due to the deterministic time hierarchy theorem", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 3"},
-            {"from":"L", "to":"PSPACE", "complicatedness":0, "strictness":"Known to be strict due to the space hierarchy theorem", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 4"},
-            {"from":"P", "to":"PSPACE", "complicatedness":0, "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 4"},
-            {"from":"NP", "to":"PSPACE", "complicatedness":0, "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 4"},
-            {"from":"coNP", "to":"PSPACE", "complicatedness":0, "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 4"},
-            {"from":"BPP", "to":"PSPACE", "complicatedness":0, "source":"J. Gill, Computational complexity of probabilistic Turing machines, SIAM J. Comput. 6(4), 1977"},
-            {"from":"P", "to":"RP", "complicatedness":0, "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 7"},
-            {"from":"P", "to":"coRP", "complicatedness":0, "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 7"},
-            {"from":"P", "to":"NP", "complicatedness":0, "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2"},
-            {"from":"P", "to":"coNP", "complicatedness":0, "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2"},
-            {"from":"P", "to":"BPP", "complicatedness":0, "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 7"},
-            {"from":"NP", "to":"PH", "complicatedness":0, "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 5"},
-            {"from":"coNP", "to":"PH", "complicatedness":0, "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 5"},
-            {"from":"RP", "to":"BPP", "complicatedness":1, "source":"J. Gill, Computational complexity of probabilistic Turing machines, SIAM J. Comput. 6(4), 1977"},
-            {"from":"coRP", "to":"BPP", "complicatedness":1, "source":"J. Gill, Computational complexity of probabilistic Turing machines, SIAM J. Comput. 6(4), 1977"},
-            {"from":"BPP", "to":"PP", "complicatedness":1, "source":"J. Gill, Computational complexity of probabilistic Turing machines, SIAM J. Comput. 6(4), 1977"},
-            {"from":"NP", "to":"PP", "complicatedness":1, "source":"J. Gill, Computational complexity of probabilistic Turing machines, SIAM J. Comput. 6(4), 1977"},
-            {"from":"coNP", "to":"PP", "complicatedness":1, "info":"PP is closed under complement, so this follows from $$NP \\subseteq PP$$", "source":"J. Gill, Computational complexity of probabilistic Turing machines, SIAM J. Comput. 6(4), 1977"},
-            {"from":"L", "to":"P", "complicatedness":1, "info":"Using only $$O(\\log n)$$ space, a Turing machine can go through only $$2^{O(\\log n)} = poly(n)$$ different configurations before repeating itself", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 4"},
-            {"from":"PSPACE", "to":"EXP", "complicatedness":1, "info":"Similar to $$L \\subseteq P$$, a PSPACE machine cannot go through more than $$2^{poly(n)}$$ configurations before repeating itself", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 4"},
-            {"from":"RP", "to":"NP", "complicatedness":1, "info":"NP can be thought of as being RP where the acceptance probability is merely non-zero", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 7"},
-            {"from":"coRP", "to":"coNP", "complicatedness":1, "info":"coNP can be thought of as being coRP where the rejection probability is merely non-zero", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 7"},
-            {"from":"BPP", "to":"BQP", "complicatedness":1, "info":"A quantum computer can easily simulate deterministic computation and use superposition to simulate randomness", "source":"E. Bernstein and U. Vazirani, Quantum complexity theory, SIAM J. Comput. 26(5), 1997"},
-            {"from":"BQP", "to":"PSPACE", "complicatedness":1, "info":"Every amplitude of the quantum state can be simulated in polynomial space", "source":"E. Bernstein and U. Vazirani, Quantum complexity theory, SIAM J. Comput. 26(5), 1997"},
-            {"from":"P^{#P}", "to":"PSPACE", "complicatedness":1, "info":"Trying all possible inputs, keeping track of the number of accepting solutions can be done in PSPACE", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 17"},
-            {"from":"PP", "to":"PSPACE", "complicatedness":1, "info":"Trying all possible inputs, keeping track of the number of accepting solutions can be done in PSPACE", "source":"J. Gill, Computational complexity of probabilistic Turing machines, SIAM J. Comput. 6(4), 1977"},
-            {"from":"IP", "to":"PSPACE", "complicatedness":1, "info":"Simulating all possible prover messages can be done in polynomial space, since the verifier is polynomially bounded", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 8"},
-            {"from":"BQP", "to":"P^{#P}", "complicatedness":3, "info":"Bernstein and Vazirani", "source":"E. Bernstein and U. Vazirani, Quantum complexity theory, SIAM J. Comput. 26(5), 1997"},
-            {"from":"BQP", "to":"PP", "complicatedness":3, "info":"Adleman, DeMarrais and Huang", "source":"L. Adleman, J. DeMarrais and M. Huang, Quantum computability, SIAM J. Comput. 26(5), 1997"},
-            {"from":"PH", "to":"P^{#P}", "complicatedness":3, "info":"Toda's Theorem", "source":"S. Toda, PP is as hard as the polynomial-time hierarchy, SIAM J. Comput. 20(5), 1991"},
-            {"from":"PP", "to":"P^{#P}", "complicatedness":1, "info":"#P can count all solutions check greater than 1/2", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 17"},
-            {"from":"BPP", "to":"PH", "complicatedness":3, "info":"$$\\mathsf{BPP} \\subseteq \\mathsf{\\Sigma_2} \\cap \\mathsf{\\Pi_2}$$ [Sipser-Lautemann]", "source":"M. Sipser, A complexity theoretic approach to randomness, STOC 1983; C. Lautemann, BPP and the polynomial hierarchy, Inf. Process. Lett. 17(4), 1983"},
-            {"from":"AC0", "to":"NC1", "complicatedness":1, "info":"An unbounded fan-in AND or OR of polynomially many inputs is a fan-in 2 tree of logarithmic depth", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 6"},
-            {"from":"NC1", "to":"L", "complicatedness":2, "info":"Evaluate the log-depth circuit by depth-first search, storing only the current path", "source":"A. Borodin, On relating time and space to size and depth, SIAM J. Comput. 6(4), 1977"},
-            {"from":"L", "to":"NL", "complicatedness":0, "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 4"},
-            {"from":"NL", "to":"NC", "complicatedness":3, "info":"Directed reachability can be solved by repeatedly squaring the adjacency matrix, giving $$NL \\subseteq NC^2$$", "source":"A. Borodin, On relating time and space to size and depth, SIAM J. Comput. 6(4), 1977"},
-            {"from":"NC", "to":"P", "complicatedness":0, "info":"A uniform polynomial-size circuit can be built and evaluated in polynomial time", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 6"},
-            {"from":"NL", "to":"P", "complicatedness":1, "info":"NL reduces to directed graph reachability on the configuration graph, which has polynomially many nodes", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 4"},
-            {"from":"P", "to":"ZPP", "complicatedness":0, "source":"J. Gill, Computational complexity of probabilistic Turing machines, SIAM J. Comput. 6(4), 1977"},
-            {"from":"ZPP", "to":"RP", "complicatedness":1, "info":"Run the zero-error algorithm for a few times its expected running time and answer NO if it hasn't finished (Markov's inequality)", "source":"J. Gill, Computational complexity of probabilistic Turing machines, SIAM J. Comput. 6(4), 1977"},
-            {"from":"ZPP", "to":"coRP", "complicatedness":1, "info":"Run the zero-error algorithm for a few times its expected running time and answer YES if it hasn't finished (Markov's inequality)", "source":"J. Gill, Computational complexity of probabilistic Turing machines, SIAM J. Comput. 6(4), 1977"},
-            {"from":"NP", "to":"MA", "complicatedness":0, "info":"Arthur can ignore his randomness and check an NP certificate", "source":"L. Babai, Trading group theory for randomness, STOC 1985"},
-            {"from":"BPP", "to":"MA", "complicatedness":0, "info":"Arthur can ignore Merlin", "source":"L. Babai, Trading group theory for randomness, STOC 1985"},
-            {"from":"MA", "to":"AM", "complicatedness":2, "info":"Arthur can send his random challenge first, after amplifying the error so Merlin's proof is good for almost all challenges", "source":"L. Babai and S. Moran, Arthur-Merlin games: a randomized proof system, and a hierarchy of complexity classes, J. Comput. Syst. Sci. 36(2), 1988"},
-            {"from":"AM", "to":"Π2P", "complicatedness":3, "info":"Similar to the Sipser-Lautemann theorem", "source":"L. Babai and S. Moran, Arthur-Merlin games: a randomized proof system, and a hierarchy of complexity classes, J. Comput. Syst. Sci. 36(2), 1988"},
-            {"from":"MA", "to":"Σ2P", "complicatedness":3, "info":"Follows from $$MA \\subseteq S_2P \\subseteq \\Sigma_2P \\cap \\Pi_2P$$", "source":"A. Russell and R. Sundaram, Symmetric alternation captures BPP, Comput. Complexity 7(2), 1998"},
-            {"from":"AM", "to":"IP", "complicatedness":1, "info":"An Arthur-Merlin protocol is an interactive proof with a constant number of rounds whose verifier reveals its coins", "source":"S. Goldwasser and M. Sipser, Private coins versus public coins in interactive proof systems, STOC 1986"},
-            {"from":"NP", "to":"Σ2P", "complicatedness":0, "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 5"},
-            {"from":"coNP", "to":"Σ2P", "complicatedness":0, "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 5"},
-            {"from":"NP", "to":"Π2P", "complicatedness":0, "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 5"},
-            {"from":"coNP", "to":"Π2P", "complicatedness":0, "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 5"},
-            {"from":"Σ2P", "to":"PH", "complicatedness":0, "source":"L. Stockmeyer, The polynomial-time hierarchy, Theor. Comput. Sci. 3(1), 1976"},
-            {"from":"Π2P", "to":"PH", "complicatedness":0, "source":"L. Stockmeyer, The polynomial-time hierarchy, Theor. Comput. Sci. 3(1), 1976"},
-            {"from":"BPP", "to":"Σ2P", "complicatedness":3, "info":"Sipser-Lautemann theorem", "source":"M. Sipser, A complexity theoretic approach to randomness, STOC 1983; C. Lautemann, BPP and the polynomial hierarchy, Inf. Process. Lett. 17(4), 1983"},
-            {"from":"BPP", "to":"Π2P", "complicatedness":3, "info":"Sipser-Lautemann theorem, using that BPP is closed under complement", "source":"M. Sipser, A complexity theoretic approach to randomness, STOC 1983; C. Lautemann, BPP and the polynomial hierarchy, Inf. Process. Lett. 17(4), 1983"},
-            {"from":"BQP", "to":"QMA", "complicatedness":0, "info":"The verifier can ignore the proof", "source":"Complexity Zoo, QMA: https://complexityzoo.net/Complexity_Zoo:Q#qma"},
-            {"from":"MA", "to":"QMA", "complicatedness":1, "info":"A classical proof is a special case of a quantum proof, and the quantum verifier can simulate Arthur", "source":"Complexity Zoo, QMA: https://complexityzoo.net/Complexity_Zoo:Q#qma"},
-            {"from":"QMA", "to":"PP", "complicatedness":3, "info":"Shown by Kitaev and Watrous (unpublished); Marriott and Watrous give a proof", "source":"C. Marriott and J. Watrous, Quantum Arthur-Merlin games, Comput. Complexity 14(2), 2005"},
-            {"from":"EXP", "to":"NEXP", "complicatedness":0, "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2"},
-            {"from":"NEXP", "to":"EXPSPACE", "complicatedness":1, "info":"Try every branch of the nondeterministic computation one after another, reusing space", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 4"},
-            {"from":"EXPSPACE", "to":"R", "complicatedness":0, "info":"An exponential-space machine can be made to halt on every input by counting its steps", "source":"M. Sipser, Introduction to the Theory of Computation, 3rd ed., 2012, Ch. 4"},
-            {"from":"R", "to":"RE", "complicatedness":0, "strictness":"Known to be strict: the halting problem is in RE but not R", "source":"M. Sipser, Introduction to the Theory of Computation, 3rd ed., 2012, Ch. 4"},
-            {"from":"NEXP", "to":"MIP^*", "complicatedness":4, "info":"Making the multi-prover protocol for NEXP sound against entangled provers", "source":"T. Ito and T. Vidick, A multi-prover interactive proof for NEXP sound against entangled provers, FOCS 2012"}
+            {"from":"P", "to":"QP", "complicatedness":0, "strictComplicatedness":2, "strictness":"Known to be strict due to the deterministic time hierarchy theorem: some problem solvable in time $$2^{(\\log n)^2}$$ isn't solvable in time $$n^k$$ for any $$k$$", "source":"[J. Hartmanis and R. E. Stearns, On the computational complexity of algorithms, Trans. Amer. Math. Soc. 117, 1965](https://doi.org/10.1090/S0002-9947-1965-0170805-7)"},
+            {"from":"QP", "to":"E", "complicatedness":0, "info":"$$(\\log n)^k$$ is eventually below $$n$$, so time $$2^{(\\log n)^k}$$ is within time $$2^n$$.", "strictComplicatedness":2, "strictness":"Known to be strict due to the deterministic time hierarchy theorem: some problem solvable in time $$2^n$$ isn't solvable in time $$2^{n/2}$$, which contains all of QP", "source":"[J. Hartmanis and R. E. Stearns, On the computational complexity of algorithms, Trans. Amer. Math. Soc. 117, 1965](https://doi.org/10.1090/S0002-9947-1965-0170805-7)"},
+            {"from":"P", "to":"E", "complicatedness":0, "strictComplicatedness":2, "strictness":"Known to be strict due to the deterministic time hierarchy theorem: some problem solvable in time $$2^n$$ isn't solvable in time $$n^k$$ for any $$k$$", "source":"[J. Hartmanis and R. E. Stearns, On the computational complexity of algorithms, Trans. Amer. Math. Soc. 117, 1965](https://doi.org/10.1090/S0002-9947-1965-0170805-7)"},
+            {"from":"E", "to":"EXP", "complicatedness":0, "strictComplicatedness":2, "strictness":"Known to be strict due to the deterministic time hierarchy theorem: some problem solvable in time $$2^{n^2}$$ isn't solvable in time $$2^{cn}$$ for any $$c$$", "source":"[J. Hartmanis and R. E. Stearns, On the computational complexity of algorithms, Trans. Amer. Math. Soc. 117, 1965](https://doi.org/10.1090/S0002-9947-1965-0170805-7)"},
+            {"from":"P", "to":"EXP", "complicatedness":0, "strictComplicatedness":2, "strictness":"Known to be strict due to the deterministic time hierarchy theorem", "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 3](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"L", "to":"PSPACE", "complicatedness":0, "strictComplicatedness":2, "strictness":"Known to be strict due to the space hierarchy theorem", "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 4](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"NL", "to":"PSPACE", "complicatedness":2, "info":"Savitch's theorem puts NL in $$\\mathsf{SPACE}(\\log^2 n)$$", "strictComplicatedness":2, "strictness":"Known to be strict: by Savitch's theorem NL is in $$\\mathsf{SPACE}(\\log^2 n)$$, which the space hierarchy theorem separates from PSPACE", "source":"[W. Savitch, Relationships between nondeterministic and deterministic tape complexities, J. Comput. Syst. Sci. 4(2), 1970](https://doi.org/10.1016/S0022-0000(70)80006-X); [R. E. Stearns, J. Hartmanis and P. M. Lewis, Hierarchies of memory limited computations, SWCT 1965](https://doi.org/10.1109/FOCS.1965.11)"},
+            {"from":"P", "to":"PSPACE", "complicatedness":0, "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 4](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"NP", "to":"PSPACE", "complicatedness":0, "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 4](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"coNP", "to":"PSPACE", "complicatedness":0, "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 4](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"BPP", "to":"PSPACE", "complicatedness":0, "source":"[J. Gill, Computational complexity of probabilistic Turing machines, SIAM J. Comput. 6(4), 1977](https://doi.org/10.1137/0206049)"},
+            {"from":"P", "to":"RP", "complicatedness":0, "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 7](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"P", "to":"coRP", "complicatedness":0, "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 7](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"P", "to":"NP", "complicatedness":0, "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"P", "to":"coNP", "complicatedness":0, "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"P", "to":"BPP", "complicatedness":0, "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 7](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"NP", "to":"PH", "complicatedness":0, "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 5](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"coNP", "to":"PH", "complicatedness":0, "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 5](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"RP", "to":"BPP", "complicatedness":1, "info":"Run the RP algorithm twice and accept if either run accepts: NO instances are never accepted, and YES instances are accepted with probability at least $$3/4$$", "source":"[J. Gill, Computational complexity of probabilistic Turing machines, SIAM J. Comput. 6(4), 1977](https://doi.org/10.1137/0206049)"},
+            {"from":"coRP", "to":"BPP", "complicatedness":1, "info":"Run the coRP algorithm twice and reject if either run rejects: YES instances are never rejected, and NO instances are rejected with probability at least $$3/4$$", "source":"[J. Gill, Computational complexity of probabilistic Turing machines, SIAM J. Comput. 6(4), 1977](https://doi.org/10.1137/0206049)"},
+            {"from":"BPP", "to":"PP", "complicatedness":1, "info":"A BPP algorithm already accepts YES instances with probability more than $$1/2$$, and NO instances with probability less than $$1/2$$", "source":"[J. Gill, Computational complexity of probabilistic Turing machines, SIAM J. Comput. 6(4), 1977](https://doi.org/10.1137/0206049)"},
+            {"from":"NP", "to":"PP", "complicatedness":1, "info":"Accept with probability just under $$1/2$$ outright; otherwise guess a certificate and accept if it checks out. A single valid certificate tips the acceptance probability over $$1/2$$", "source":"[J. Gill, Computational complexity of probabilistic Turing machines, SIAM J. Comput. 6(4), 1977](https://doi.org/10.1137/0206049)"},
+            {"from":"coNP", "to":"PP", "complicatedness":1, "info":"PP is closed under complement, so this follows from $$NP \\subseteq PP$$", "source":"[J. Gill, Computational complexity of probabilistic Turing machines, SIAM J. Comput. 6(4), 1977](https://doi.org/10.1137/0206049)"},
+            {"from":"L", "to":"P", "complicatedness":1, "info":"Using only $$O(\\log n)$$ space, a Turing machine can go through only $$2^{O(\\log n)} = poly(n)$$ different configurations before repeating itself", "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 4](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"PSPACE", "to":"EXP", "complicatedness":1, "info":"Similar to $$L \\subseteq P$$, a PSPACE machine cannot go through more than $$2^{poly(n)}$$ configurations before repeating itself", "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 4](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"RP", "to":"NP", "complicatedness":1, "info":"NP can be thought of as being RP where the acceptance probability is merely non-zero", "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 7](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"coRP", "to":"coNP", "complicatedness":1, "info":"coNP can be thought of as being coRP where the rejection probability is merely non-zero", "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 7](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"BPP", "to":"BQP", "complicatedness":1, "info":"A quantum computer can easily simulate deterministic computation and use superposition to simulate randomness", "source":"[E. Bernstein and U. Vazirani, Quantum complexity theory, SIAM J. Comput. 26(5), 1997](https://doi.org/10.1137/S0097539796300921)"},
+            {"from":"BQP", "to":"PSPACE", "complicatedness":1, "info":"Every amplitude of the quantum state can be simulated in polynomial space", "source":"[E. Bernstein and U. Vazirani, Quantum complexity theory, SIAM J. Comput. 26(5), 1997](https://doi.org/10.1137/S0097539796300921)"},
+            {"from":"P^{#P}", "to":"PSPACE", "complicatedness":1, "info":"Trying all possible inputs, keeping track of the number of accepting solutions can be done in PSPACE", "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 17](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"PP", "to":"PSPACE", "complicatedness":1, "info":"Trying all possible inputs, keeping track of the number of accepting solutions can be done in PSPACE", "source":"[J. Gill, Computational complexity of probabilistic Turing machines, SIAM J. Comput. 6(4), 1977](https://doi.org/10.1137/0206049)"},
+            {"from":"IP", "to":"PSPACE", "complicatedness":1, "info":"Simulating all possible prover messages can be done in polynomial space, since the verifier is polynomially bounded", "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 8](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"BQP", "to":"P^{#P}", "complicatedness":3, "info":"The acceptance probability is a sum over pairs of computation paths, i.e. a difference of two #P functions, which a #P oracle can compute", "source":"[E. Bernstein and U. Vazirani, Quantum complexity theory, SIAM J. Comput. 26(5), 1997](https://doi.org/10.1137/S0097539796300921)"},
+            {"from":"BQP", "to":"PP", "complicatedness":3, "info":"The acceptance probability is a difference of two #P functions, and a PP machine can check whether it is above $$1/2$$", "source":"[L. Adleman, J. DeMarrais and M. Huang, Quantum computability, SIAM J. Comput. 26(5), 1997](https://doi.org/10.1137/S0097539795293639)"},
+            {"from":"PH", "to":"P^{#P}", "complicatedness":3, "info":"Toda's Theorem", "source":"[S. Toda, PP is as hard as the polynomial-time hierarchy, SIAM J. Comput. 20(5), 1991](https://doi.org/10.1137/0220053)"},
+            {"from":"PP", "to":"P^{#P}", "complicatedness":1, "info":"A #P oracle counts the accepting paths of the PP machine; accept if they are more than half of all paths", "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 17](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"BPP", "to":"PH", "complicatedness":3, "info":"$$BPP \\subseteq \\Sigma_2P \\cap \\Pi_2P$$ [Sipser-Lautemann]", "source":"[M. Sipser, A complexity theoretic approach to randomness, STOC 1983](https://doi.org/10.1145/800061.808762); [C. Lautemann, BPP and the polynomial hierarchy, Inf. Process. Lett. 17(4), 1983](https://doi.org/10.1016/0020-0190(83)90044-3)"},
+            {"from":"AC0", "to":"NC1", "complicatedness":1, "info":"An unbounded fan-in AND or OR of polynomially many inputs is a fan-in 2 tree of logarithmic depth", "strictComplicatedness":3, "strictness":"Known to be strict: parity is in NC1 but not AC0 [[Furst-Saxe-Sipser 1984](https://doi.org/10.1007/BF01744431); [Ajtai 1983](https://doi.org/10.1016/0168-0072%2883%2990038-6)]", "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 6](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"NC1", "to":"L", "complicatedness":2, "info":"Evaluate the log-depth circuit by depth-first search, storing the current path as one left/right bit per level and recomputing gate names in log space from the uniformity condition", "source":"[A. Borodin, On relating time and space to size and depth, SIAM J. Comput. 6(4), 1977](https://doi.org/10.1137/0206054)"},
+            {"from":"L", "to":"NL", "complicatedness":0, "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 4](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"NL", "to":"NC", "complicatedness":3, "info":"Directed reachability can be solved by repeatedly squaring the adjacency matrix, giving $$NL \\subseteq NC^2$$", "source":"[A. Borodin, On relating time and space to size and depth, SIAM J. Comput. 6(4), 1977](https://doi.org/10.1137/0206054)"},
+            {"from":"NC", "to":"P", "complicatedness":0, "info":"A uniform polynomial-size circuit can be built and evaluated in polynomial time", "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 6](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"NL", "to":"P", "complicatedness":1, "info":"NL reduces to directed graph reachability on the configuration graph, which has polynomially many nodes", "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 4](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"P", "to":"ZPP", "complicatedness":0, "source":"[J. Gill, Computational complexity of probabilistic Turing machines, SIAM J. Comput. 6(4), 1977](https://doi.org/10.1137/0206049)"},
+            {"from":"ZPP", "to":"RP", "complicatedness":1, "info":"Run the zero-error algorithm for a few times its expected running time and answer NO if it hasn't finished (Markov's inequality)", "source":"[J. Gill, Computational complexity of probabilistic Turing machines, SIAM J. Comput. 6(4), 1977](https://doi.org/10.1137/0206049)"},
+            {"from":"ZPP", "to":"coRP", "complicatedness":1, "info":"Run the zero-error algorithm for a few times its expected running time and answer YES if it hasn't finished (Markov's inequality)", "source":"[J. Gill, Computational complexity of probabilistic Turing machines, SIAM J. Comput. 6(4), 1977](https://doi.org/10.1137/0206049)"},
+            {"from":"NP", "to":"MA", "complicatedness":0, "info":"Arthur can ignore his randomness and check an NP certificate", "source":"[L. Babai, Trading group theory for randomness, STOC 1985](https://doi.org/10.1145/22145.22192)"},
+            {"from":"BPP", "to":"MA", "complicatedness":0, "info":"Arthur can ignore Merlin", "source":"[L. Babai, Trading group theory for randomness, STOC 1985](https://doi.org/10.1145/22145.22192)"},
+            {"from":"MA", "to":"AM", "complicatedness":2, "info":"Arthur can send his random challenge first, after amplifying the error so Merlin's proof is good for almost all challenges", "source":"[L. Babai and S. Moran, Arthur-Merlin games: a randomized proof system, and a hierarchy of complexity classes, J. Comput. Syst. Sci. 36(2), 1988](https://doi.org/10.1016/0022-0000(88)90028-1)"},
+            {"from":"AM", "to":"Π2P", "complicatedness":3, "info":"Similar to the Sipser-Lautemann theorem", "source":"[L. Babai and S. Moran, Arthur-Merlin games: a randomized proof system, and a hierarchy of complexity classes, J. Comput. Syst. Sci. 36(2), 1988](https://doi.org/10.1016/0022-0000(88)90028-1)"},
+            {"from":"MA", "to":"Σ2P", "complicatedness":2, "info":"The Sipser-Lautemann theorem applied inside the existential quantifier over Merlin's proof", "source":"[L. Babai, Trading group theory for randomness, STOC 1985](https://doi.org/10.1145/22145.22192); [S. Zachos, Probabilistic quantifiers and games, J. Comput. Syst. Sci. 36(3), 1988](https://doi.org/10.1016/0022-0000(88)90037-2)"},
+            {"from":"AM", "to":"IP", "complicatedness":0, "info":"An Arthur-Merlin protocol is an interactive proof with a constant number of rounds whose verifier reveals its coins", "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 8](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"NP", "to":"Σ2P", "complicatedness":0, "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 5](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"coNP", "to":"Σ2P", "complicatedness":0, "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 5](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"NP", "to":"Π2P", "complicatedness":0, "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 5](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"coNP", "to":"Π2P", "complicatedness":0, "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 5](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"Σ2P", "to":"PH", "complicatedness":0, "source":"[L. Stockmeyer, The polynomial-time hierarchy, Theor. Comput. Sci. 3(1), 1976](https://doi.org/10.1016/0304-3975(76)90061-X)"},
+            {"from":"Π2P", "to":"PH", "complicatedness":0, "source":"[L. Stockmeyer, The polynomial-time hierarchy, Theor. Comput. Sci. 3(1), 1976](https://doi.org/10.1016/0304-3975(76)90061-X)"},
+            {"from":"BPP", "to":"Σ2P", "complicatedness":3, "info":"Sipser-Lautemann theorem", "source":"[M. Sipser, A complexity theoretic approach to randomness, STOC 1983](https://doi.org/10.1145/800061.808762); [C. Lautemann, BPP and the polynomial hierarchy, Inf. Process. Lett. 17(4), 1983](https://doi.org/10.1016/0020-0190(83)90044-3)"},
+            {"from":"BPP", "to":"Π2P", "complicatedness":3, "info":"Sipser-Lautemann theorem, using that BPP is closed under complement", "source":"[M. Sipser, A complexity theoretic approach to randomness, STOC 1983](https://doi.org/10.1145/800061.808762); [C. Lautemann, BPP and the polynomial hierarchy, Inf. Process. Lett. 17(4), 1983](https://doi.org/10.1016/0020-0190(83)90044-3)"},
+            {"from":"BQP", "to":"QMA", "complicatedness":0, "info":"The verifier can ignore the proof", "source":"[A. Kitaev, A. Shen and M. Vyalyi, Classical and Quantum Computation, AMS, 2002](https://doi.org/10.1090/gsm/047)"},
+            {"from":"MA", "to":"QMA", "complicatedness":1, "info":"A classical proof is a special case of a quantum proof, and the quantum verifier can simulate Arthur", "source":"[A. Kitaev, A. Shen and M. Vyalyi, Classical and Quantum Computation, AMS, 2002](https://doi.org/10.1090/gsm/047)"},
+            {"from":"QMA", "to":"PP", "complicatedness":3, "info":"Shown by Kitaev and Watrous (unpublished); Marriott and Watrous give a proof", "source":"[C. Marriott and J. Watrous, Quantum Arthur-Merlin games, Comput. Complexity 14(2), 2005](https://doi.org/10.1007/s00037-005-0194-x)"},
+            {"from":"EXP", "to":"NEXP", "complicatedness":0, "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"NP", "to":"NEXP", "complicatedness":0, "strictComplicatedness":3, "strictness":"Known to be strict due to the nondeterministic time hierarchy theorem: some problem solvable nondeterministically in time $$2^n$$ isn't in nondeterministic time $$n^k$$ for any $$k$$", "source":"[S. Cook, A hierarchy for nondeterministic time complexity, J. Comput. Syst. Sci. 7(4), 1973](https://doi.org/10.1016/S0022-0000(73)80028-5); [J. Seiferas, M. Fischer and A. Meyer, Separating nondeterministic time complexity classes, J. ACM 25(1), 1978](https://doi.org/10.1145/322047.322061); [S. Žák, A Turing machine time hierarchy, Theor. Comput. Sci. 26(3), 1983](https://doi.org/10.1016/0304-3975(83)90015-4)"},
+            {"from":"NEXP", "to":"EXPSPACE", "complicatedness":1, "info":"Try every branch of the nondeterministic computation one after another, reusing space", "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 4](https://theory.cs.princeton.edu/complexity/)"},
+            {"from":"PSPACE", "to":"EXPSPACE", "complicatedness":0, "strictComplicatedness":2, "strictness":"Known to be strict due to the space hierarchy theorem: some problem solvable in space $$2^n$$ isn't solvable in space $$n^k$$ for any $$k$$", "source":"[R. E. Stearns, J. Hartmanis and P. M. Lewis, Hierarchies of memory limited computations, SWCT 1965](https://doi.org/10.1109/FOCS.1965.11)"},
+            {"from":"EXPSPACE", "to":"R", "complicatedness":0, "info":"An exponential-space machine can be made to halt on every input by counting its steps", "strictComplicatedness":2, "strictness":"Known to be strict due to the space hierarchy theorem: some problems decidable in doubly exponential space need more than exponential space (M. Sipser, Introduction to the Theory of Computation, 3rd ed., 2012, Ch. 9)", "source":"M. Sipser, Introduction to the Theory of Computation, 3rd ed., 2012, Ch. 4"},
+            {"from":"R", "to":"RE", "complicatedness":0, "strictComplicatedness":1, "strictness":"Known to be strict: the halting problem is in RE but not R", "source":"M. Sipser, Introduction to the Theory of Computation, 3rd ed., 2012, Ch. 4"},
+            {"from":"NEXP", "to":"MIP^*", "complicatedness":4, "info":"Making the multi-prover protocol for NEXP sound against entangled provers", "source":"[T. Ito and T. Vidick, A multi-prover interactive proof for NEXP sound against entangled provers, FOCS 2012](https://doi.org/10.1109/FOCS.2012.11)"}
         ],
         "equalities":
         [
-            {"classes":["PSPACE", "IP"], "complicatedness":3, "info":"Shamir's theorem. $$IP \\subseteq PSPACE$$ is the easy direction; $$PSPACE \\subseteq IP$$ uses arithmetisation of QBF", "source":"A. Shamir, IP = PSPACE, J. ACM 39(4), 1992"},
-            {"classes":["NL", "coNL"], "complicatedness":3, "info":"Immerman-Szelepcsényi theorem: an NL machine can count the vertices reachable from the start, and so certify unreachability", "source":"N. Immerman, Nondeterministic space is closed under complementation, SIAM J. Comput. 17(5), 1988; R. Szelepcsényi, The method of forced enumeration for nondeterministic automata, Acta Inform. 26(3), 1988"},
-            {"classes":["L", "SL"], "complicatedness":4, "info":"Reingold's theorem: undirected connectivity is in L, using expander graphs", "source":"O. Reingold, Undirected connectivity in log-space, J. ACM 55(4), 2008"},
-            {"classes":["PSPACE", "NPSPACE"], "complicatedness":2, "info":"Savitch's theorem: reachability in the configuration graph can be decided recursively by guessing midpoints, squaring the space used", "source":"W. Savitch, Relationships between nondeterministic and deterministic tape complexities, J. Comput. Syst. Sci. 4(2), 1970"},
-            {"classes":["PSPACE", "QIP"], "complicatedness":4, "info":"$$PSPACE \\subseteq QIP$$ since $$IP \\subseteq QIP$$; the converse simulates the protocol with a parallel algorithm for semidefinite programs", "source":"R. Jain, Z. Ji, S. Upadhyay and J. Watrous, QIP = PSPACE, J. ACM 58(6), 2011"},
-            {"classes":["PP", "PostBQP"], "complicatedness":3, "source":"S. Aaronson, Quantum computing, postselection, and probabilistic polynomial-time, Proc. R. Soc. A 461(2063), 2005"},
-            {"classes":["NEXP", "MIP"], "complicatedness":4, "info":"$$MIP \\subseteq NEXP$$ is easy: guess the provers' strategies. The converse is the Babai-Fortnow-Lund theorem", "source":"L. Babai, L. Fortnow and C. Lund, Non-deterministic exponential time has two-prover interactive protocols, Comput. Complexity 1(1), 1991"},
-            {"classes":["RE", "MIP^*"], "complicatedness":4, "info":"$$MIP^* \\subseteq RE$$ is easy: enumerate strategies of growing dimension. The converse reduces the halting problem to a nonlocal game, via compression of games", "source":"Z. Ji, A. Natarajan, T. Vidick, J. Wright and H. Yuen, MIP* = RE, arXiv:2001.04383, 2020; Commun. ACM 64(11), 2021"}
+            {"classes":["PSPACE", "IP"], "complicatedness":3, "info":"Shamir's theorem. $$IP \\subseteq PSPACE$$ is the easy direction; $$PSPACE \\subseteq IP$$ uses arithmetisation of QBF", "source":"[A. Shamir, IP = PSPACE, J. ACM 39(4), 1992](https://doi.org/10.1145/146585.146609)"},
+            {"classes":["NL", "coNL"], "complicatedness":3, "info":"Immerman-Szelepcsényi theorem: an NL machine can count the vertices reachable from the start, and so certify unreachability", "source":"[N. Immerman, Nondeterministic space is closed under complementation, SIAM J. Comput. 17(5), 1988](https://doi.org/10.1137/0217058); [R. Szelepcsényi, The method of forced enumeration for nondeterministic automata, Acta Inform. 26(3), 1988](https://doi.org/10.1007/BF00299636)"},
+            {"classes":["L", "SL"], "complicatedness":4, "info":"Reingold's theorem: undirected connectivity is in L, using expander graphs", "source":"[O. Reingold, Undirected connectivity in log-space, J. ACM 55(4), 2008](https://doi.org/10.1145/1391289.1391291)"},
+            {"classes":["L", "RL"], "complicatedness":4, "info":"An explicit compiler turns each randomized log-space machine with one-sided error into a deterministic one. Proved with AI and checked in Lean, for binary languages in a log-space Turing-machine model (the compiler's running-time bounds aren't in the Lean statement); not yet refereed", "source":"[OpenAI, Exact derandomization of logarithmic space: L = RL = BPL, Sep 2026](https://github.com/openai/math/tree/main/preprints/Exact-Derandomization-of-Logarithmic-Space-L-equals-RL-equals-BPL-September-23-2026); [Lean scope](https://github.com/openai/math/blob/main/lean/docs/103.md)"},
+            {"classes":["L", "BPL"], "complicatedness":4, "info":"An explicit compiler turns each randomized log-space machine with two-sided bounded error into a deterministic one. Proved with AI and checked in Lean, for binary languages in a log-space Turing-machine model (the compiler's running-time bounds aren't in the Lean statement); not yet refereed", "source":"[OpenAI, Exact derandomization of logarithmic space: L = RL = BPL, Sep 2026](https://github.com/openai/math/tree/main/preprints/Exact-Derandomization-of-Logarithmic-Space-L-equals-RL-equals-BPL-September-23-2026); [Lean scope](https://github.com/openai/math/blob/main/lean/docs/103.md)"},
+            {"classes":["PSPACE", "NPSPACE"], "complicatedness":2, "info":"Savitch's theorem: reachability in the configuration graph can be decided recursively by trying every possible midpoint in turn, reusing space, which squares the space used", "source":"[W. Savitch, Relationships between nondeterministic and deterministic tape complexities, J. Comput. Syst. Sci. 4(2), 1970](https://doi.org/10.1016/S0022-0000(70)80006-X)"},
+            {"classes":["PSPACE", "QIP"], "complicatedness":4, "info":"$$PSPACE \\subseteq QIP$$ since $$IP \\subseteq QIP$$; the converse simulates the protocol with a parallel algorithm for semidefinite programs", "source":"[R. Jain, Z. Ji, S. Upadhyay and J. Watrous, QIP = PSPACE, J. ACM 58(6), 2011](https://doi.org/10.1145/2049697.2049704)"},
+            {"classes":["PP", "PostBQP"], "complicatedness":3, "info":"$$PostBQP \\subseteq PP$$ by simulating the quantum computation with counting, as for $$BQP \\subseteq PP$$. Conversely, postselection lets a quantum computer compare a PP machine's acceptance probability with $$1/2$$", "source":"[S. Aaronson, Quantum computing, postselection, and probabilistic polynomial-time, Proc. R. Soc. A 461(2063), 2005](https://doi.org/10.1098/rspa.2005.1546)"},
+            {"classes":["NEXP", "MIP"], "complicatedness":4, "info":"$$MIP \\subseteq NEXP$$ is easy: guess the provers' strategies (Fortnow-Rompel-Sipser). The converse is the Babai-Fortnow-Lund theorem", "source":"[L. Babai, L. Fortnow and C. Lund, Non-deterministic exponential time has two-prover interactive protocols, Comput. Complexity 1(1), 1991](https://doi.org/10.1007/BF01200056); [L. Fortnow, J. Rompel and M. Sipser, On the power of multi-prover interactive protocols, Structure in Complexity Theory 1988](https://doi.org/10.1109/SCT.1988.5275)"},
+            {"classes":["RE", "MIP^*"], "complicatedness":4, "info":"$$MIP^* \\subseteq RE$$ is easy: enumerate strategies of growing dimension. The converse reduces the halting problem to a nonlocal game, via compression of games", "source":"[Z. Ji, A. Natarajan, T. Vidick, J. Wright and H. Yuen, MIP* = RE, arXiv:2001.04383, 2020](https://arxiv.org/abs/2001.04383); [Commun. ACM 64(11), 2021](https://doi.org/10.1145/3485628)"}
+        ],
+        "inequalities":
+        [
+            {"classes":["E", "NP"], "info":"Padding reduces every problem in EXP to one in E, and $$\\mathsf{E} \\subsetneq \\mathsf{EXP}$$, so E isn't closed under polynomial-time reductions, but NP is", "source":"[R. V. Book, On languages accepted in polynomial time, SIAM J. Comput. 1(4), 1972](https://doi.org/10.1137/0201019)"},
+            {"classes":["E", "PSPACE"], "info":"Padding reduces every problem in EXP to one in E, and $$\\mathsf{E} \\subsetneq \\mathsf{EXP}$$, so E isn't closed under polynomial-time reductions, but PSPACE is", "source":"[R. V. Book, Comparing complexity classes, J. Comput. Syst. Sci. 9(2), 1974](https://doi.org/10.1016/S0022-0000(74)80008-5)"}
         ],
         "conditionals":
         [
-            {"if":[["NP", "P"]], "then":[["coNP", "P"]], "info":"P is closed under complement, so if every NP problem is in P then so is every coNP problem", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2"},
-            {"if":[["coNP", "P"]], "then":[["NP", "P"]], "info":"P is closed under complement, so if every coNP problem is in P then so is every NP problem", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2"},
-            {"if":[["NP", "P"]], "then":[["PH", "P"]], "info":"The polynomial hierarchy collapses: each level is NP with an oracle for the level below, which is P", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 5"},
-            {"if":[["NP", "coNP"]], "then":[["coNP", "NP"]], "info":"Taking complements of $$NP \\subseteq coNP$$", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2"},
-            {"if":[["coNP", "NP"]], "then":[["NP", "coNP"]], "info":"Taking complements of $$coNP \\subseteq NP$$", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2"},
-            {"if":[["NP", "coNP"]], "then":[["PH", "NP"]], "info":"If $$NP = coNP$$ the polynomial hierarchy collapses to its first level", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 5"},
-            {"if":[["Σ2P", "Π2P"]], "then":[["Π2P", "Σ2P"], ["PH", "Σ2P"]], "info":"If $$\\Sigma_2P = \\Pi_2P$$ the polynomial hierarchy collapses to its second level", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 5"},
-            {"if":[["Π2P", "Σ2P"]], "then":[["Σ2P", "Π2P"], ["PH", "Σ2P"]], "info":"If $$\\Sigma_2P = \\Pi_2P$$ the polynomial hierarchy collapses to its second level", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 5"},
-            {"if":[["NP", "BPP"]], "then":[["NP", "RP"]], "info":"If NP is in BPP then NP = RP", "source":"K. Ko, Some observations on the probabilistic algorithms and NP-hard problems, Inf. Process. Lett. 14(1), 1982"},
-            {"if":[["NP", "BPP"]], "then":[["PH", "BPP"]], "info":"If NP is in BPP then so is the whole polynomial hierarchy", "source":"S. Zachos, Probabilistic quantifiers and games, J. Comput. Syst. Sci. 36(3), 1988"},
-            {"if":[["coNP", "AM"]], "then":[["PH", "Σ2P"], ["PH", "Π2P"]], "info":"If coNP has Arthur-Merlin protocols, the polynomial hierarchy collapses to $$\\Sigma_2P \\cap \\Pi_2P$$", "source":"R. Boppana, J. Håstad and S. Zachos, Does co-NP have short interactive proofs?, Inf. Process. Lett. 25(2), 1987"},
-            {"if":[["NP", "P"]], "then":[["NEXP", "EXP"]], "info":"By padding: an exponential-time problem padded to exponential length becomes a polynomial-time one", "source":"S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2"},
-            {"if":[["P", "L"]], "then":[["EXP", "PSPACE"]], "info":"By padding, as for $$P = NP \\implies EXP = NEXP$$", "source":"Complexity Zoo, EXP: https://complexityzoo.net/Complexity_Zoo:E#exp"},
-            {"if":[["PP", "P"]], "then":[["P^{#P}", "P"]], "info":"$$P^{\\#P} = P^{PP}$$, which is $$P^P = P$$ if PP = P", "source":"Complexity Zoo, P^#P: https://complexityzoo.net/Complexity_Zoo:P#psharpp"}
+            {"if":[["NP", "P"]], "then":[["coNP", "P"]], "info":"P is closed under complement, so if every NP problem is in P then so is every coNP problem", "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2](https://theory.cs.princeton.edu/complexity/)"},
+            {"if":[["coNP", "P"]], "then":[["NP", "P"]], "info":"P is closed under complement, so if every coNP problem is in P then so is every NP problem", "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2](https://theory.cs.princeton.edu/complexity/)"},
+            {"if":[["NP", "P"]], "then":[["PH", "P"]], "info":"The polynomial hierarchy collapses: each level is NP with an oracle for the level below, which is P", "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 5](https://theory.cs.princeton.edu/complexity/)"},
+            {"if":[["NP", "coNP"]], "then":[["coNP", "NP"]], "info":"Taking complements of $$NP \\subseteq coNP$$", "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2](https://theory.cs.princeton.edu/complexity/)"},
+            {"if":[["coNP", "NP"]], "then":[["NP", "coNP"]], "info":"Taking complements of $$coNP \\subseteq NP$$", "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2](https://theory.cs.princeton.edu/complexity/)"},
+            {"if":[["NP", "coNP"]], "then":[["PH", "NP"]], "info":"If $$NP = coNP$$ the polynomial hierarchy collapses to its first level", "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 5](https://theory.cs.princeton.edu/complexity/)"},
+            {"if":[["Σ2P", "Π2P"]], "then":[["Π2P", "Σ2P"], ["PH", "Σ2P"]], "info":"If $$\\Sigma_2P = \\Pi_2P$$ the polynomial hierarchy collapses to its second level", "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 5](https://theory.cs.princeton.edu/complexity/)"},
+            {"if":[["Π2P", "Σ2P"]], "then":[["Σ2P", "Π2P"], ["PH", "Σ2P"]], "info":"If $$\\Sigma_2P = \\Pi_2P$$ the polynomial hierarchy collapses to its second level", "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 5](https://theory.cs.princeton.edu/complexity/)"},
+            {"if":[["NP", "BPP"]], "then":[["NP", "RP"]], "info":"If NP is in BPP then NP = RP", "source":"[K. Ko, Some observations on the probabilistic algorithms and NP-hard problems, Inf. Process. Lett. 14(1), 1982](https://doi.org/10.1016/0020-0190(82)90139-9)"},
+            {"if":[["NP", "BPP"]], "then":[["PH", "BPP"]], "info":"If NP is in BPP then so is the whole polynomial hierarchy", "source":"[S. Zachos, Probabilistic quantifiers and games, J. Comput. Syst. Sci. 36(3), 1988](https://doi.org/10.1016/0022-0000(88)90037-2)"},
+            {"if":[["coNP", "AM"]], "then":[["PH", "Σ2P"], ["PH", "Π2P"]], "info":"If coNP has Arthur-Merlin protocols, the polynomial hierarchy collapses to $$\\Sigma_2P \\cap \\Pi_2P$$", "source":"[R. Boppana, J. Håstad and S. Zachos, Does co-NP have short interactive proofs?, Inf. Process. Lett. 25(2), 1987](https://doi.org/10.1016/0020-0190(87)90232-8)"},
+            {"if":[["NP", "P"]], "then":[["NEXP", "EXP"]], "info":"By padding: an exponential-time problem padded to exponential length becomes a polynomial-time one", "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2](https://theory.cs.princeton.edu/complexity/)"},
+            {"if":[["P", "L"]], "then":[["EXP", "PSPACE"]], "info":"By padding, as for $$P = NP \\implies EXP = NEXP$$", "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 2](https://theory.cs.princeton.edu/complexity/)"},
+            {"if":[["PP", "P"]], "then":[["P^{#P}", "P"]], "info":"$$P^{\\#P} = P^{PP}$$, which is $$P^P = P$$ if PP = P", "source":"[S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009, Ch. 17](https://theory.cs.princeton.edu/complexity/)"}
         ]
     }
 }

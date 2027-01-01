@@ -1,72 +1,20 @@
-import React, { useState, useRef, useMemo } from "react";
+import React, { useEffect } from "react";
+import { navigate } from "gatsby";
 
-import 'bootstrap/dist/css/bootstrap.min.css';
-import 'vis-network/styles/vis-network.css';
-import 'katex/dist/katex.min.css';
+import { DEFAULT_LANDSCAPE } from "../landscapes";
 
-import '../styles/panel_styles.css';
+// Speculate's old address: Inspect's credences, with the query carried over, and the classes Speculate
+// started with unless it names some
+const SpecRedirect = () => {
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    params.set("mode", "credences");
+    if (!params.has("classes")) params.set("classes", DEFAULT_LANDSCAPE.credences.defaultClasses.join(","));
+    navigate("/?" + params, { replace: true });
+  }, []);
+  return null;
+};
 
-import Button from 'react-bootstrap/Button';
+export default SpecRedirect;
 
-import { comp_dict, known, conditionals } from "../classes";
-import { deriveInclusions } from "../relations";
-
-import { CheckFormComp, useTickedClasses } from "../components/checkForm";
-import { ClassGraphComp, HYPOTHETICAL_COLOUR } from "../components/classGraph";
-import { ControlButtonComp } from "../components/controlPanel";
-import { NavComp } from "../components/mainNav";
-
-//left: the known landscape, where hypotheses are drawn as arrows. right: everything that follows from them
-const SpecPage = () => {
-
-    const hypothesisGraphRef = useRef();
-    const consequenceGraphRef = useRef();
-
-    const [tickedNodes, changeTicked] = useTickedClasses(["P", "NP", "BPP", "PSPACE", "EXP"]); //these are the default selected nodes for now
-    const [hypotheses, setHypotheses] = useState([]); //drawn inclusions, as {from, to}
-
-    const consequences = useMemo(() => deriveInclusions(known, hypotheses, conditionals), [hypotheses]);
-
-    const hypothesisEdges = useMemo(() => hypotheses.map(({ from, to }, index) => (
-        { id: "hypothesis_" + index, from, to, color: HYPOTHETICAL_COLOUR, dashes: true }
-    )), [hypotheses]);
-
-    const drawingOptions = {
-        manipulation: {
-            enabled: false,
-            addEdge: ({ from, to }, callback) => {
-                if (from !== to) {
-                    setHypotheses((prevHypotheses) => [...prevHypotheses, { from, to }]);
-                }
-                callback(null); //hypotheses are drawn from state, not by vis
-            },
-        },
-    };
-
-    return (
-        <main>
-
-            <div className="everything-container-black">
-                <NavComp />
-
-                <div className="spec-mid">
-                    <ClassGraphComp tickedNodes={tickedNodes} inclusions={known} graphRef={hypothesisGraphRef} extraEdges={hypothesisEdges} options={drawingOptions} />
-                </div>
-
-                <div className="spec-right">
-                    <ClassGraphComp tickedNodes={tickedNodes} inclusions={consequences} graphRef={consequenceGraphRef} />
-                </div>
-
-                <CheckFormComp comp_dict={comp_dict} ticked={tickedNodes} changeFunc={changeTicked} />
-                <ControlButtonComp graphRef={consequenceGraphRef}>
-                    <Button onClick={() => hypothesisGraphRef.current.addEdgeMode()}>Draw hypothesis</Button>
-                    <Button onClick={() => setHypotheses([])}>Clear hypotheses</Button>
-                </ControlButtonComp>
-
-            </div>
-
-        </main>
-    )
-}
-
-export default SpecPage
+export const Head = () => <title>The Problematic Table</title>;

@@ -1,125 +1,225 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 
-import { makeTooltip } from "../utils";
-import { comp_dict, classNames } from "../classes";
-import { graphEdges, graphLevels } from "../graphEdges";
+import { InlineTex } from "react-tex";
 
-import { NodeSidePaneComp, EdgeSidePaneComp } from "./sidePanes";
+import { EDGE_COLOUR, HYPOTHETICAL_INCLUSION_COLOUR, HYPOTHETICAL_EXCLUSION_COLOUR, recentreGraph } from "../utils";
+import { drawArrowheads, drawEdgeMarks } from "../arrowheads";
+import { edgeCurves, curveParallelEdges } from "../edgeCurves";
+import { useLandscape } from "../landscapes";
+import { texNode, NODE_FONT } from "../texNode";
+import { dotGridDrawer } from "../dotGrid";
+import { graphLevels } from "../graphEdges";
+import { EXCLUSION } from "../relations";
+
+import { ClassDetails, ProblemDetails, EdgeDetails, FoldedEdgeDetails } from "./details";
+import { ClassZoomComp } from "./classZoom";
+import { Popup, usePopups } from "./popup";
+import Button from "react-bootstrap/Button";
 import { GraphComp } from "./graph";
+import { HypothesisRemover } from "./hypothesisRemover";
 
-// width of the side panes (bootstrap's default offcanvas width), used to keep a selection visible beside them
-const SIDE_PANE_WIDTH = 400;
 
-export const HYPOTHETICAL_COLOUR = "#e8590c";
-
-// a constant, so the default doesn't count as a change on every render
+// constants, so the defaults don't count as a change on every render
 const NO_EDGES = [];
 
-// arrowheads at both ends, matching the default arrowhead at the "to" end
-const EQUALITY_ARROWS = { from: { enabled: true, scaleFactor: 0.5 } };
+// arrowheads at both ends for "="
+const arrowEnds = (isEquality) => (isEquality ? ["to", "from"] : ["to"]);
 
-//draws the ticked classes and the relations between them that follow from `inclusions`, with side panes explaining them
-export const ClassGraphComp = ({ tickedNodes, inclusions, graphRef, extraEdges = NO_EDGES, options = {} }) => {
+// where a vis-network click event happened on screen, and whether shift was held
+const clickedAt = (event) => ({ ...event.center, separate: event.srcEvent.shiftKey });
 
-  const [selectedNode, setSelectedNode] = useState(""); //for keeping track of selection
-  const [selectedEdge, setSelectedEdge] = useState(""); //for keeping track of selection
-  const [edgeDict, setEdgeDict] = useState({}); //edge id -> the classes it joins and the path explaining it
-  const [graph, setGraph] = useState({nodes: [], edges: []});
+// vis-network's hover tooltip lingers after a click, so it's hidden by hand
+const hideTooltip = () => {
+  for (const tooltip of document.getElementsByClassName("vis-tooltip")) tooltip.style.visibility = "hidden";
+};
+
+// a vis-network node for a class in `comp_dict`, labelled in TeX
+const classNode = (name, level, comp_dict) => ({ id: name, ...texNode(comp_dict[name].tex), title: comp_dict[name].shortDescription, level });
+
+// a vis-network edge for an edge from graphEdges
+const drawnEdge = ({ id, from, to, isEquality, isHypothetical, strict }) => ({
+  id,
+  from,
+  to,
+  isStrict: Boolean(strict),
+  arrowEnds: arrowEnds(isEquality),
+  color: isHypothetical ? HYPOTHETICAL_INCLUSION_COLOUR : EDGE_COLOUR,
+});
+
+// a vis-network edge for a separation from separationEdges: dashed and slashed, and
+// left out of the physics, so the layout is that of the inclusions
+const drawnSeparation = ({ id, from, to }) => ({
+  id,
+  from,
+  to,
+  arrowEnds: ["to"],
+  color: HYPOTHETICAL_EXCLUSION_COLOUR,
+  dashes: true,
+  slashed: true,
+  physics: false,
+});
+
+// whether `font` has loaded (or failed to, so the graph is drawn regardless)
+const NO_GRAPH = { nodes: [], edges: [] };
+
+function useFontLoaded(font) {
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    document.fonts.load(font).finally(() => setLoaded(true));
+  }, [font]);
+  return loaded;
+}
+
+// Fits the graph again whenever `structure` changes, but not when it's first drawn, as vis-network
+// fits the graph it starts with. Anything else, such as resizing, keeps the user's zoom and pan.
+function useFitOnChange(graphRef, structure) {
+  const fittedStructure = useRef(structure);
+  useEffect(() => {
+    if (structure === fittedStructure.current) return;
+    fittedStructure.current = structure;
+    if (graphRef.current) recentreGraph(graphRef.current);
+  }, [graphRef, structure]);
+}
+
+//draws the ticked classes and the relations between them, as useGraphEdges gives them (`inclusions`, `tickedClasses`,
+//`edges` and `separations`), with popups explaining them
+//layoutKey: changing it lays the graph out afresh, undoing any dragging
+//onDrawEdge(from, to), if given, is called when an edge is drawn by dragging from one class to another, instead of moving the class
+//onRemoveEdge(edge), if given, makes extraEdges (hypotheses) removable: it's called with the one to remove
+//edgeStyle(edge), if given, is vis-network options (such as color) for an edge from graphEdges, or undefined
+//edgeSection(edge), if given, leads an edge's popup, with why the edge holds folded away under it (unless it's empty)
+export const ClassGraphComp = ({ tickedNodes, onTick, inclusions, tickedClasses, edges, separations, graphRef, layoutKey, extraEdges = NO_EDGES,
+  onDrawEdge, onRemoveEdge, edgeStyle, edgeSection }) => {
+
+  const [curves, setCurves] = useState({}); //edge id -> curve, for edges that would pass behind a node
+  const { windows, open, close, closeAll, closeTab, selectTab, focus, closeTabsWhere, closeFront } = usePopups();
+  const fontLoaded = useFontLoaded(NODE_FONT);
+  const { comp_dict, texClass, texRelation, problemNamed } = useLandscape();
+
+  //edge id -> the classes it joins and why it holds
+  const edgeDict = useMemo(() => Object.fromEntries([...edges, ...separations].map((edge) => [edge.id, edge])), [edges, separations]);
 
   useEffect(() => {
-    updateGraphDisplay(); // Update the graph when what it shows changes
-  }, [tickedNodes, inclusions, extraEdges]);
+    closeTabsWhere((tab) => tab.kind === "edge" && !(tab.key in edgeDict)); //their edge is gone
+  }, [edgeDict, closeTabsWhere]);
 
-  //draws the ticked classes and the relevant edges between them
-  const updateGraphDisplay = () => {
-    const tickedClasses = classNames.filter((name) => tickedNodes.includes(name));
-    const edges = graphEdges(classNames, tickedClasses, inclusions);
-    const levels = graphLevels(tickedClasses, edges);
+  const levels = useMemo(() => graphLevels(tickedClasses, edges), [tickedClasses, edges]);
 
-    const display_nodes = tickedClasses.map((name) => ({
-      id: name,
-      label: '*' + name + '*', // makes label bold
-      title: makeTooltip(comp_dict[name].shortDescription),
-      level: levels.get(name),
-    }));
+  //the classes' levels and which of them are equal: when they change, the layout can change
+  //entirely (with every class equal, it's one long row), so the graph is fitted again
+  const structure = JSON.stringify([[...levels], edges.filter((edge) => edge.isEquality).map((edge) => edge.id)]);
+  useFitOnChange(graphRef, structure);
 
-    const display_edges = edges.map((edge) => ({
-      id: edge.id,
-      from: edge.from,
-      to: edge.to,
-      arrows: edge.isEquality ? EQUALITY_ARROWS : undefined,
-      color: edge.isHypothetical ? HYPOTHETICAL_COLOUR : undefined,
-    }));
+  //the ticked classes and the relevant edges between them, as vis-network draws them; only in the browser, once the
+  //labels' font has loaded, as their sizes are measured on a canvas (so not while Gatsby renders the page's HTML).
+  //The nodes are made apart from the edges, so that a change to the edges alone (such as their widths) leaves them be,
+  //rather than react-graph-vis updating every node.
+  const nodes = useMemo(() => fontLoaded ? tickedClasses.map((name) => classNode(name, levels.get(name), comp_dict)) : NO_GRAPH.nodes,
+    [fontLoaded, tickedClasses, levels, comp_dict]);
+  const graph = useMemo(() => fontLoaded ? {
+    nodes,
+    edges: curveParallelEdges([...edges.map((edge) => ({ ...drawnEdge(edge), ...edgeStyle?.(edge) })), ...separations.map(drawnSeparation), ...extraEdges]),
+  } : NO_GRAPH, [fontLoaded, nodes, edges, separations, extraEdges, edgeStyle]);
 
-    //closes side panes whose node or edge is no longer drawn
-    if (!tickedClasses.includes(selectedNode)) setSelectedNode("");
-    if (!edges.some((edge) => edge.id === selectedEdge)) setSelectedEdge("");
-
-    setEdgeDict(Object.fromEntries(edges.map((edge) => [edge.id, edge])));
-    setGraph({
-      nodes: display_nodes,
-      edges: [...display_edges, ...extraEdges],
-    });
+  //a class mentioned in a description: adds it to the graph, or opens it if it's there
+  const showMentioned = (name, point) => {
+    if (tickedNodes.includes(name)) open("class", name, point);
+    else onTick([name], true);
   };
 
-  const events = {
-    selectNode: ({ nodes }) => {
-      const node = nodes[0];
+  useEffect(() => {
+    const closeOnEscape = (event) => event.key === "Escape" && closeFront();
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [closeFront]);
 
-      //hide tooltip (otherwise lingers)
-      const tooltips = document.getElementsByClassName("vis-tooltip");
-      if (tooltips.length === 1){
-        const ttip = tooltips.item(0);
-        ttip.style.visibility = 'hidden';
+  const curvedGraph = useMemo(() => ({
+    ...graph,
+    edges: graph.edges.map((edge) => (curves[edge.id] ? { ...edge, curve: curves[edge.id], smooth: { enabled: true, ...curves[edge.id] } } : edge)),
+  }), [graph, curves]);
+
+  //extraEdges as drawn, curved or not
+  const drawnExtraEdges = useMemo(() => {
+    const ids = new Set(extraEdges.map((edge) => edge.id));
+    return curvedGraph.edges.filter((edge) => ids.has(edge.id));
+  }, [curvedGraph, extraEdges]);
+
+  //memoised, as react-graph-vis rebinds every handler whenever `events` changes
+  const events = useMemo(() => {
+    //curves the edges that would pass behind a node, once nodes have settled
+    const updateCurves = () => {
+      const newCurves = edgeCurves(graph.nodes, graph.edges, graphRef.current.getPositions());
+      setCurves((oldCurves) => (JSON.stringify(oldCurves) === JSON.stringify(newCurves) ? oldCurves : newCurves));
+    };
+    return {
+      stabilized: updateCurves,
+      dragEnd: updateCurves,
+      click: ({ nodes, edges, event }) => {
+        hideTooltip();
+        const point = clickedAt(event);
+        if (nodes.length > 0) open("class", nodes[0], point);
+        else if (edges.length > 0 && edges[0] in edgeDict) open("edge", edges[0], point); //extra edges have nothing to explain
+      },
+      doubleClick: ({ nodes, event }) => {
+        if (nodes.length === 0) return;
+        closeTabsWhere((tab) => tab.id === "class:" + nodes[0]); //opened by the double click's first click
+        open("zoom", nodes[0], clickedAt(event));
+      },
+      beforeDrawing: dotGridDrawer(graphRef),
+      afterDrawing: (ctx) => {
+        drawArrowheads(ctx, graphRef.current, curvedGraph.nodes, curvedGraph.edges);
+        drawEdgeMarks(ctx, graphRef.current, curvedGraph.nodes, curvedGraph.edges);
+      },
+    };
+  }, [graph, curvedGraph, edgeDict, graphRef, open, closeTabsWhere]);
+
+  // a popup's title and contents
+  const popupContents = ({ kind, key }) => {
+    switch (kind) {
+      case "class":
+        return [<InlineTex texContent={texClass(key)} />, <ClassDetails name={key} ticked={tickedNodes} onMention={showMentioned} open={open} />];
+      case "zoom":
+        return [<>Inside <InlineTex texContent={texClass(key)} /></>, <ClassZoomComp name={key} inclusions={inclusions} ticked={tickedNodes} open={open} />];
+      case "problem":
+        return [problemNamed(key).name, <ProblemDetails problem={problemNamed(key)} />];
+      case "edge": {
+        const edge = edgeDict[key];
+        if (!edge) return [null, null]; //its edge has just gone, and the effect above closes its tab
+        const relation = edge.isExclusion ? EXCLUSION : edge.isEquality ? "=" : edge.strict ? "⊊" : undefined;
+        const title = <InlineTex texContent={texRelation(edge.from, edge.to, relation)} />;
+        const section = edgeSection?.(edge);
+        return [title, section ? <>{section}<FoldedEdgeDetails edge={edge} title={title} /></> : <EdgeDetails edge={edge} />];
       }
-      else if (tooltips.length > 1){
-        console.warn("mutliple tooltips found, idk what do");
-        console.log(tooltips);
-      }
-
-      //focus onto selected node with offset to account for side pane
-      graphRef.current.focus(node, {
-        animation:{duration:450, easingFunction:"easeInOutQuad"},
-        offset: {x:-SIDE_PANE_WIDTH/4, y:0}
-      });
-
-      setSelectedNode(node);
-    },
-    deselectNode: () => {
-      setSelectedNode("");
-    },
-    selectEdge: ({ edges }) => {
-
-      const edge = edges[0];
-      if (!(edge in edgeDict)) return; //extra edges have nothing to explain
-
-      const [nodeA, nodeB] = graphRef.current.getConnectedNodes(edge);
-      const aPos = graphRef.current.getPosition(nodeA);
-      const bPos = graphRef.current.getPosition(nodeB);
-
-      graphRef.current.moveTo({ //zooms to halfway between two nodes
-        position: {x:(aPos.x + bPos.x)/2, y:(aPos.y + bPos.y)/2},
-
-        offset: {x:-SIDE_PANE_WIDTH/4, y:0},
-        animation: {
-          duration: 450,
-          easingFunction: "easeInOutQuad"
-        }
-      })
-
-      setSelectedEdge(edge);
-    },
-    deselectEdge: () => {
-      setSelectedEdge("");
+      default:
+        throw new Error("Unknown popup kind " + kind);
     }
   };
 
+  // windows are drawn in a fixed order (so focusing one doesn't move it in the page), stacked by when they were focused
+  const stacking = windows.map((win) => win.id);
+
   return (
     <>
-      <GraphComp graphRef={graphRef} graph={graph} events={events} options={options}/>
+      {/* only once the font has loaded, as nodes are sized to their labels in it, and vis-network
+          fits the view to the graph it starts with */}
+      {fontLoaded && (
+        <GraphComp key={layoutKey} graphRef={graphRef} graph={curvedGraph} events={events} onDrawEdge={onDrawEdge}>
+          {onRemoveEdge && <HypothesisRemover graphRef={graphRef} edges={drawnExtraEdges} onRemove={onRemoveEdge} />}
+        </GraphComp>
+      )}
 
-      <NodeSidePaneComp comp_dict={comp_dict} selectedNode={selectedNode} closePanel={() => setSelectedNode("")}/>
-      <EdgeSidePaneComp edge={edgeDict[selectedEdge]} closePanel={() => setSelectedEdge("")}/>
+      {[...windows].sort((a, b) => a.id - b.id).map((win) => {
+        const tabs = win.tabs.map((tab) => ({ id: tab.id, title: popupContents(tab)[0] }));
+        const activeTab = win.tabs.find((tab) => tab.id === win.active);
+        return (
+          <Popup key={win.id} tabs={tabs} active={win.active} anchor={win.anchor} zIndex={100 + stacking.indexOf(win.id)}
+            onSelectTab={(tabId) => selectTab(win.id, tabId)} onCloseTab={(tabId) => closeTab(win.id, tabId)}
+            onClose={() => close(win.id)} onFocus={() => focus(win.id)}>
+            {popupContents(activeTab)[1]}
+          </Popup>
+        );
+      })}
+      {windows.length > 1 && <Button variant="outline-light" size="sm" className="close-all-popups" onClick={closeAll}>Close all</Button>}
     </>
   );
 };

@@ -1,0 +1,71 @@
+/* components/hypotheses.js */
+
+/* the palette of tools, a segmented control (panel_styles.css): lighter, with the chosen one filled in the colour it draws in */
+.hypothesis-tools .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  padding: 1px 7px;
+  font-size: 0.95em;
+  color: #888888;
+}
+
+.hypothesis-tools svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hypothesis-tools .btn-check:checked + .hypothesis-tool-move {
+  background-color: #777777;
+  border-color: #777777;
+}
+
+.hypothesis-tools .btn-check:checked + .hypothesis-tool-inclusion {
+  background-color: var(--inclusion);
+  border-color: var(--inclusion);
+}
+
+.hypothesis-tools .btn-check:checked + .hypothesis-tool-exclusion {
+  background-color: var(--exclusion);
+  border-color: var(--exclusion);
+}
+
+/* removing a hypothesis: a × over the middle of a drawn arrow under the pointer (components/hypothesisRemover.js);
+   grey, turning the exclusions' red on hover */
+.hypothesis-remover {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  font-size: 14px;
+  line-height: 16px;
+  color: #888888;
+  background-color: #FFFFFF;
+  border: 1px solid #CCCCCC;
+  border-radius: 50%;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.hypothesis-remover:hover {
+  color: #FFFFFF;
+  background-color: var(--exclusion);
+  border-color: var(--exclusion);
+}
+
+/* "⊢" on the line between hypotheses and their implications: the one entails the other */
+.turnstile {
+  position: absolute;
+  z-index: 2;
+  padding: 4px 0;
+  font-size: 3em;
+  line-height: 1;
+  background-color: #FFFFFF;
+  pointer-events: none;
+}
