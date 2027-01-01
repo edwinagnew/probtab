@@ -8,7 +8,8 @@
             "extraInfos": [
                 "The most fundamental complexity class. The home of tractable algorithms.", 
                 "Considered to capture the notion of efficient deterministic computation.",
-                "Even though a complexity of $$O(n^{1000})$$ appears intractable, once a problem is in P it is often the case that the constant factors can be trimmed down."]
+                "Even though a complexity of $$O(n^{1000})$$ appears intractable, once a problem is in P it is often the case that the constant factors can be trimmed down.",
+                "In late 2026 new algorithms refuted three standard fine-grained hypotheses: 3SUM in $$O(n^{1.9992})$$ and APSP in $$O(n^{2.9995})$$ time ([J. Alman and V. Vassilevska Williams, 2026](https://arxiv.org/abs/2610.06783); [Lean](https://github.com/anthropics/formal-math/tree/main/3sum-apsp)), and k-SAT in time $$2^{o(n)}$$, refuting the Exponential Time Hypothesis ([Anthropic](https://github.com/anthropics/formal-math/tree/main/eth); [OpenAI](https://github.com/openai/math/tree/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026)). All were found with AI and checked in Lean, and none is refereed yet; OpenAI's ETH proof is being examined by Russell Impagliazzo, Mohan Paturi and Ryan Williams ([Fortnow 2026](https://blog.computationalcomplexity.org/2026/10/the-exponential-time-refutation.html))."]
         },  
         
         {
@@ -32,6 +33,8 @@
             "extraInfos":[
                 "The second most fundamental complexity class.",
                 "Whether $$P=NP$$ is the largest open problem in complexity theory.",
+                "The Unique Games Conjecture is now a theorem: telling nearly satisfiable unique games from those of small value is NP-hard ([OpenAI, The Unique Games Theorem, 2026](https://github.com/openai/math/tree/main/preprints/The-Unique-Games-Theorem-September-23-2026); proved with AI and checked in Lean, not yet refereed). So unless $$P=NP$$, no efficient algorithm beats the Goemans-Williamson ratio for Max-Cut or approximates Vertex Cover within a factor below 2.",
+                "Colouring a 3-colourable graph with any constant number of colours is NP-hard ([OpenAI, 2026](https://github.com/openai/math/tree/main/preprints/Hardness-of-finding-large-independent-sets-in-three-colorable-graphs-September-24-2026); proved with AI and checked in Lean, not yet refereed).",
                 "An equivalent definition is the class of languages $$L$$ such that $$x \\in L$$ iff $$\\exists y \\; M(x, y)$$ accepts, for some polynomial-time Turing machine $$M$$ and some polynomial $$p$$ bounding $$|y| \\leq p(|x|)$$."]
         },
         {
@@ -149,7 +152,8 @@
             "formalDefinition":"The class of decision problems solved by a Turing machine in time $$2^{p(n)}$$ for some polynomial $$p$$.",
             "extraInfos":[
                 "Strictly contains P by the time hierarchy theorem.",
-                "If $$L = P$$ then $$PSPACE = EXP$$."
+                "If $$L = P$$ then $$PSPACE = EXP$$.",
+                "Deciding whether Weisfeiler-Leman refinement, with its dimension given in binary, identifies a graph is EXP-complete ([OpenAI, 2026](https://github.com/openai/math/tree/main/preprints/The-complexity-of-identifying-a-graph-by-Weisfeiler-Leman-refinement-September-25-2026); proved with AI and checked in Lean, not yet refereed)."
             ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:E#exp"}
         },
@@ -158,7 +162,8 @@
             "informalDefinition":"Problems solvable with a constant number of pointers into the input",
             "formalDefinition":"The class of decision problems solved by a Turing machine using $$O(\\log n)$$ space, not counting the read-only input.",
             "extraInfos":[
-                "Equals SL [[Reingold 2008](https://doi.org/10.1145/1391289.1391291)], so undirected graph connectivity is in L."
+                "Equals SL [[Reingold 2008](https://doi.org/10.1145/1391289.1391291)], so undirected graph connectivity is in L.",
+                "Equals RL and BPL ([OpenAI, 2026](https://github.com/openai/math/tree/main/preprints/Exact-Derandomization-of-Logarithmic-Space-L-equals-RL-equals-BPL-September-23-2026); proved with AI and checked in Lean, not yet refereed): coin flips don't help log-space machines that run in polynomial time."
             ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:L#l"}
         },
@@ -284,7 +289,8 @@
             "informalDefinition":"NP with a quantum proof and a quantum verifier",
             "formalDefinition":"The class of decision problems where a BQP verifier is given a quantum state as proof, so that:\n1. If the answer is \"yes\", some state makes the verifier accept with probability at least $$2/3$$\n2. If the answer is \"no\", every state makes the verifier reject with probability at least $$2/3$$",
             "extraInfos":[
-                "The local Hamiltonian problem is QMA-complete [[Kitaev-Shen-Vyalyi 2002](https://doi.org/10.1090/gsm/047)]."
+                "The local Hamiltonian problem is QMA-complete [[Kitaev-Shen-Vyalyi 2002](https://doi.org/10.1090/gsm/047)].",
+                "Approximating the ground-state energy of electrons around fixed nuclei in continuous space, with the true Coulomb interaction, is QMA-hard ([OpenAI, 2026](https://github.com/openai/math/tree/main/preprints/QMA-hardness-of-continuum-Coulomb-energy-with-unit-nuclear-charges-September-24-2026); proved with AI and checked in Lean, not yet refereed)."
             ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:Q#qma"}
         },
@@ -382,6 +388,28 @@
                 "Equals RE [[Ji-Natarajan-Vidick-Wright-Yuen 2020](https://arxiv.org/abs/2001.04383); [Commun. ACM 2021](https://doi.org/10.1145/3485628)], which also refuted Connes' embedding conjecture."
             ],
             "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:M#mipstar"}
+        },
+
+        {
+            "name": "RL", "shortDescription":"Randomized log space", "family":"Space",
+            "informalDefinition":"Like L, but able to flip coins: it says yes to a yes-instance at least half the time, and never says yes to a no-instance.",
+            "formalDefinition":"The class of decision problems solved by a probabilistic Turing machine using $$O(\\log n)$$ space (not counting the read-only input) that always halts in polynomial time, accepts every yes-instance with probability at least $$1/2$$ and rejects every no-instance.",
+            "extraInfos":[
+                "Undirected connectivity was the classic example, by a random walk [[Aleliunas-Karp-Lipton-Lovász-Rackoff 1979](https://doi.org/10.1109/SFCS.1979.34)], until Reingold put it in L.",
+                "Equals L ([OpenAI, 2026](https://github.com/openai/math/tree/main/preprints/Exact-Derandomization-of-Logarithmic-Space-L-equals-RL-equals-BPL-September-23-2026); proved with AI and checked in Lean, not yet refereed)."
+            ],
+            "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:R#rl"}
+        },
+
+        {
+            "name": "BPL", "shortDescription":"Bounded-error probabilistic log space", "family":"Space",
+            "informalDefinition":"Like RL, but it may err on either side, at most a third of the time.",
+            "formalDefinition":"The class of decision problems solved by a probabilistic Turing machine using $$O(\\log n)$$ space (not counting the read-only input) that always halts in polynomial time, accepting every yes-instance with probability at least $$2/3$$ and every no-instance with probability at most $$1/3$$.",
+            "extraInfos":[
+                "The best unconditional derandomisation before 2026 was $$BPL \\subseteq \\mathsf{SPACE}(\\log^{3/2} n)$$ [[Saks-Zhou 1999](https://doi.org/10.1006/jcss.1998.1616)].",
+                "Equals L ([OpenAI, 2026](https://github.com/openai/math/tree/main/preprints/Exact-Derandomization-of-Logarithmic-Space-L-equals-RL-equals-BPL-September-23-2026); proved with AI and checked in Lean, not yet refereed)."
+            ],
+            "source":{"name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:B#bpl"}
         }
         
     ],
@@ -715,6 +743,8 @@
             {"classes":["PSPACE", "IP"], "complicatedness":3, "info":"Shamir's theorem. $$IP \\subseteq PSPACE$$ is the easy direction; $$PSPACE \\subseteq IP$$ uses arithmetisation of QBF", "source":"[A. Shamir, IP = PSPACE, J. ACM 39(4), 1992](https://doi.org/10.1145/146585.146609)"},
             {"classes":["NL", "coNL"], "complicatedness":3, "info":"Immerman-Szelepcsényi theorem: an NL machine can count the vertices reachable from the start, and so certify unreachability", "source":"[N. Immerman, Nondeterministic space is closed under complementation, SIAM J. Comput. 17(5), 1988](https://doi.org/10.1137/0217058); [R. Szelepcsényi, The method of forced enumeration for nondeterministic automata, Acta Inform. 26(3), 1988](https://doi.org/10.1007/BF00299636)"},
             {"classes":["L", "SL"], "complicatedness":4, "info":"Reingold's theorem: undirected connectivity is in L, using expander graphs", "source":"[O. Reingold, Undirected connectivity in log-space, J. ACM 55(4), 2008](https://doi.org/10.1145/1391289.1391291)"},
+            {"classes":["L", "RL"], "complicatedness":4, "info":"An explicit compiler turns each randomized log-space machine with one-sided error into a deterministic one. Proved with AI and checked in Lean, for binary languages in a log-space Turing-machine model (the compiler's running-time bounds aren't in the Lean statement); not yet refereed", "source":"[OpenAI, Exact derandomization of logarithmic space: L = RL = BPL, Sep 2026](https://github.com/openai/math/tree/main/preprints/Exact-Derandomization-of-Logarithmic-Space-L-equals-RL-equals-BPL-September-23-2026); [Lean scope](https://github.com/openai/math/blob/main/lean/docs/103.md)"},
+            {"classes":["L", "BPL"], "complicatedness":4, "info":"An explicit compiler turns each randomized log-space machine with two-sided bounded error into a deterministic one. Proved with AI and checked in Lean, for binary languages in a log-space Turing-machine model (the compiler's running-time bounds aren't in the Lean statement); not yet refereed", "source":"[OpenAI, Exact derandomization of logarithmic space: L = RL = BPL, Sep 2026](https://github.com/openai/math/tree/main/preprints/Exact-Derandomization-of-Logarithmic-Space-L-equals-RL-equals-BPL-September-23-2026); [Lean scope](https://github.com/openai/math/blob/main/lean/docs/103.md)"},
             {"classes":["PSPACE", "NPSPACE"], "complicatedness":2, "info":"Savitch's theorem: reachability in the configuration graph can be decided recursively by trying every possible midpoint in turn, reusing space, which squares the space used", "source":"[W. Savitch, Relationships between nondeterministic and deterministic tape complexities, J. Comput. Syst. Sci. 4(2), 1970](https://doi.org/10.1016/S0022-0000(70)80006-X)"},
             {"classes":["PSPACE", "QIP"], "complicatedness":4, "info":"$$PSPACE \\subseteq QIP$$ since $$IP \\subseteq QIP$$; the converse simulates the protocol with a parallel algorithm for semidefinite programs", "source":"[R. Jain, Z. Ji, S. Upadhyay and J. Watrous, QIP = PSPACE, J. ACM 58(6), 2011](https://doi.org/10.1145/2049697.2049704)"},
             {"classes":["PP", "PostBQP"], "complicatedness":3, "info":"$$PostBQP \\subseteq PP$$ by simulating the quantum computation with counting, as for $$BQP \\subseteq PP$$. Conversely, postselection lets a quantum computer compare a PP machine's acceptance probability with $$1/2$$", "source":"[S. Aaronson, Quantum computing, postselection, and probabilistic polynomial-time, Proc. R. Soc. A 461(2063), 2005](https://doi.org/10.1098/rspa.2005.1546)"},

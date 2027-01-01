@@ -42,7 +42,7 @@
       "extraInfos": [
         "Nonuniform: each $$f_n$$ may have its own circuit, with no algorithm needed to produce it.",
         "Depth reduction: a circuit of size $$s$$ computing a polynomial of degree $$d$$ can be made to have depth $$O(\\log s \\cdot \\log d)$$ and size polynomial in $$s$$ and $$d$$ ([L. G. Valiant, S. Skyum, S. Berkowitz and C. Rackoff, Fast parallel computation of polynomials using few processors, SIAM J. Comput. 12(4), 1983](https://doi.org/10.1137/0212043)). So every family in VP has formulas of quasipolynomial size, as [L. Hyafil, On the parallel evaluation of multivariate polynomials, SIAM J. Comput. 8(2), 1979](https://doi.org/10.1137/0208010) first showed.",
-        "Whether the determinant, which is complete for VBP, is also complete for VP is open."
+        "The determinant is complete for VBP, so it can be complete for VP only if VBP = VP, which an AI-written manuscript disproved in November 2026 ([OpenAI, Paths, trees and grids separate Valiant's hierarchy](https://github.com/openai/math/tree/main/preprints/Paths-trees-and-grids-separate-Valiants-hierarchy-November-24-2026); checked in Lean, not yet refereed)."
       ],
       "source": { "name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:V#vp" }
     },
@@ -53,7 +53,7 @@
       "informalDefinition": "Polynomials computed by arithmetic circuits of quasipolynomial size, $$2^{(\\log n)^{O(1)}}$$ — a little beyond VP, as QP is a little beyond P.",
       "formalDefinition": "The class of families $$(f_n)$$ of polynomials over a fixed field, of degree polynomial in $$n$$, computed by arithmetic circuits of size $$2^{(\\log n)^{O(1)}}$$.",
       "extraInfos": [
-        "The determinant is complete for VQP under qp-projections ([P. Bürgisser, Completeness and Reduction in Algebraic Complexity Theory, Springer, 2000](https://doi.org/10.1007/978-3-662-04179-6)). It is an open problem whether it is complete for VP.",
+        "The determinant is complete for VQP under qp-projections ([P. Bürgisser, Completeness and Reduction in Algebraic Complexity Theory, Springer, 2000](https://doi.org/10.1007/978-3-662-04179-6)). Under p-projections it is complete only for VBP, which is strictly smaller than VP (see VP).",
         "Bürgisser's extended Valiant hypothesis is that VNP is not contained in VQP: that the permanent has no circuits of quasipolynomial size."
       ],
       "source": { "name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:V#vqp" }
@@ -66,9 +66,9 @@
       "formalDefinition": "A family $$(f_n)$$ is in VNP if there is a family $$(g_n)$$ in VP and a polynomially bounded $$m$$ such that $$f_n(X) = \\sum_{e \\in \\{0,1\\}^{m(n)}} g_n(X, e)$$: summing $$g_n$$ over all $$2^{m(n)}$$ assignments of 0 and 1 to its extra variables gives $$f_n$$.",
       "extraInfos": [
         "The permanent is complete for VNP under p-projections over any field of characteristic other than 2, and the Hamiltonian cycle polynomial over every field.",
-        "Valiant's hypothesis is that VP is not equal to VNP, over every field. It is open. Unconditional lower bounds for explicit polynomials in VNP are known only for restricted models, such as superpolynomial lower bounds for circuits of constant depth ([N. Limaye, S. Srinivasan and S. Tavenas, Superpolynomial lower bounds against low-depth algebraic circuits, FOCS 2021](https://doi.org/10.1109/FOCS52979.2021.00083)).",
+        "Valiant's hypothesis is that VP is not equal to VNP, over every field. It was long open (but see below). Unconditional lower bounds for explicit polynomials in VNP are known only for restricted models, such as superpolynomial lower bounds for circuits of constant depth ([N. Limaye, S. Srinivasan and S. Tavenas, Superpolynomial lower bounds against low-depth algebraic circuits, FOCS 2021](https://doi.org/10.1109/FOCS52979.2021.00083)).",
         "Bürgisser showed that VP = VNP would collapse Boolean non-uniform complexity: over a finite field it gives P/poly = NP/poly (and PH = Σ₂P); in characteristic 0 the same holds assuming the Generalized Riemann Hypothesis ([P. Bürgisser, Completeness and Reduction in Algebraic Complexity Theory, Springer, 2000](https://doi.org/10.1007/978-3-662-04179-6); [P. Bürgisser, Cook's versus Valiant's hypothesis, Theor. Comput. Sci. 235(1), 2000](https://doi.org/10.1016/S0304-3975%2899%2900183-8)).",
-        "In November 2026 AI-written manuscripts with Lean proofs claimed VP ≠ VNP over every field ([Anthropic](https://github.com/anthropics/formal-math/tree/main/vp-vnp); OpenAI's [first](https://github.com/openai/math/tree/main/preprints/VP-and-VNP-are-different-November-23-2026), then [Paths, trees and grids](https://github.com/openai/math/tree/main/preprints/Paths-trees-and-grids-separate-Valiants-hierarchy-November-24-2026) and [Circuit lower bounds](https://github.com/openai/math/tree/main/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026)), via lower bounds of the form $$\\exp(\\Omega((\\log n)^c))$$ for some $$c > 1$$: superpolynomial, but short of VNP ⊄ VQP. The proofs are checked in Lean; as far as we know they haven't been refereed."
+        "In November 2026 AI-written manuscripts with Lean proofs claimed VP ≠ VNP over every field ([Anthropic](https://github.com/anthropics/formal-math/tree/main/vp-vnp); OpenAI's [first](https://github.com/openai/math/tree/main/preprints/VP-and-VNP-are-different-November-23-2026), then [Paths, trees and grids](https://github.com/openai/math/tree/main/preprints/Paths-trees-and-grids-separate-Valiants-hierarchy-November-24-2026) and [Circuit lower bounds](https://github.com/openai/math/tree/main/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026)), via lower bounds of the form $$\\exp(\\Omega((\\log n)^c))$$ for some $$c > 1$$: superpolynomial, but short of VNP ⊄ VQP. Paths, trees and grids proves the whole chain VF ⊊ VBP ⊊ VP ⊊ VNP. The proofs are checked in Lean; as far as we know they haven't been refereed."
       ],
       "source": { "name": "Complexity Zoo", "url": "https://complexityzoo.net/Complexity_Zoo:V#vnp" }
     }
@@ -180,6 +180,20 @@
         "complicatedness": 4,
         "info": "The permanent (and the Hamiltonian cycle polynomial) needs algebraic circuits of size $$\\exp(\\Omega((\\log n)^c))$$ for some $$c > 1$$, over every field. Proved with AI and checked in Lean; not yet refereed.",
         "source": "[Anthropic, VP ≠ VNP over every field, Nov 2026](https://github.com/anthropics/formal-math/tree/main/vp-vnp); [OpenAI, Circuit lower bounds for Hamiltonian cycle and the permanent, Nov 2026](https://github.com/openai/math/tree/main/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026)"
+      },
+      {
+        "from": "VBP",
+        "to": "VF",
+        "complicatedness": 4,
+        "info": "The state sum of a tensor network on a path, in VBP, needs formulas of superpolynomial size, over every field. Proved with AI and checked in Lean; not yet refereed.",
+        "source": "[OpenAI, Paths, trees and grids separate Valiant's hierarchy, Nov 2026](https://github.com/openai/math/tree/main/preprints/Paths-trees-and-grids-separate-Valiants-hierarchy-November-24-2026); [Lean scope](https://github.com/openai/math/blob/main/lean/docs/379.md)"
+      },
+      {
+        "from": "VP",
+        "to": "VBP",
+        "complicatedness": 4,
+        "info": "The state sum of a tensor network on a complete binary tree, in VP, needs branching programs of superpolynomial size, over every field. Proved with AI and checked in Lean; not yet refereed.",
+        "source": "[OpenAI, Paths, trees and grids separate Valiant's hierarchy, Nov 2026](https://github.com/openai/math/tree/main/preprints/Paths-trees-and-grids-separate-Valiants-hierarchy-November-24-2026); [Lean scope](https://github.com/openai/math/blob/main/lean/docs/379.md)"
       }
     ],
     "equalities": [
